@@ -2,321 +2,2032 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="theme-color" content="#142747">
-<title>MoneyMate - 나만의 AI 가계부</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F7FC">
+
+<title>MoneyMate 3.0</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f3f6fb;color:#172b4d;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif}
-header{background:#142747;color:white;padding:25px 20px 30px;border-radius:0 0 25px 25px}
-header h1{margin:0;font-size:25px}
-header p{font-size:12px;color:#b9c8dd}
-.container{padding:16px;max-width:650px;margin:auto}
-.balance{background:white;border-radius:17px;padding:20px;margin-top:-12px;box-shadow:0 4px 15px #10294c12}
-.label{font-size:12px;color:#8290a5}
-.big{font-size:29px;font-weight:800;margin:8px 0 18px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:#f4f7fb;padding:13px;border-radius:12px}
-.stat strong{display:block;margin-top:7px;font-size:17px}
-.income{color:#238b72}
-.expense{color:#e05b68}
-nav{display:flex;overflow-x:auto;gap:7px;margin:20px 0}
-nav button{white-space:nowrap;border:0;background:white;padding:11px 14px;border-radius:10px;color:#63738a;font-weight:700}
-nav button.active{background:#142747;color:white}
-.panel{display:none}
-.panel.active{display:block}
-.card{background:white;border-radius:16px;padding:17px;margin-bottom:13px;box-shadow:0 3px 12px #152d4c0a}
-h2{font-size:18px;margin:4px 0 15px}
-h3{font-size:15px;margin:0 0 12px}
-input,select{width:100%;padding:13px;border:1px solid #e1e7ef;border-radius:10px;background:#fff;font-size:14px;margin:5px 0 12px}
-button{cursor:pointer}
-.primary{width:100%;border:0;background:#2455a0;color:white;padding:14px;border-radius:11px;font-weight:700;font-size:14px}
-.secondary{border:0;background:#eaf0fa;color:#244d89;padding:10px 13px;border-radius:9px;font-weight:700}
-.danger{border:0;background:#fff0f0;color:#cf5050;padding:7px 10px;border-radius:8px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.item{padding:13px 0;border-bottom:1px solid #edf0f5}
-.item:last-child{border:0}
-.small{font-size:12px;color:#8794a8}
-.amount{font-weight:800}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.progress{height:8px;background:#edf1f7;border-radius:10px;overflow:hidden;margin:9px 0}
-.progress div{height:100%;background:#3975ca;border-radius:10px}
-.bar{display:flex;justify-content:space-between;font-size:12px}
-.empty{text-align:center;padding:25px;color:#9aa6b7;font-size:13px}
-footer{text-align:center;padding:20px;color:#a0aaba;font-size:11px}
+:root{
+ --bg:#F5F7FC;
+ --white:#FFFFFF;
+ --blue:#4779D1;
+ --blue-light:#EAF1FF;
+ --navy:#203451;
+ --text:#27364D;
+ --gray:#8794A8;
+ --line:#EDF0F5;
+ --green:#20A47A;
+ --red:#E76B76;
+ --orange:#F2A94A;
+ --radius:20px;
+}
+
+*{
+ box-sizing:border-box;
+}
+
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:-apple-system,BlinkMacSystemFont,
+ "Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+ font-size:14px;
+ padding-bottom:100px;
+}
+
+button,input,select{
+ font:inherit;
+}
+
+button{
+ cursor:pointer;
+}
+
+.app{
+ max-width:600px;
+ margin:auto;
+ min-height:100vh;
+}
+
+/* 상단 */
+
+.top{
+ padding:24px 20px 15px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+
+.logo{
+ font-size:22px;
+ font-weight:900;
+ color:var(--navy);
+ letter-spacing:-1px;
+}
+
+.logo span{
+ color:var(--blue);
+}
+
+.top-date{
+ color:var(--gray);
+ font-size:12px;
+}
+
+/* 페이지 제목 */
+
+.page-title{
+ padding:8px 20px 18px;
+}
+
+.page-title h1{
+ font-size:25px;
+ margin:0 0 7px;
+ font-weight:850;
+ letter-spacing:-1px;
+}
+
+.page-title p{
+ margin:0;
+ color:var(--gray);
+ font-size:13px;
+}
+
+/* 콘텐츠 */
+
+.content{
+ padding:0 16px 25px;
+}
+
+.view{
+ display:none;
+}
+
+.view.active{
+ display:block;
+}
+
+/* 카드 */
+
+.card{
+ background:var(--white);
+ border-radius:var(--radius);
+ padding:20px;
+ margin-bottom:14px;
+ box-shadow:0 4px 18px rgba(35,65,110,.035);
+}
+
+.card-title{
+ font-size:16px;
+ font-weight:800;
+ margin:0 0 17px;
+}
+
+.sub{
+ font-size:12px;
+ color:var(--gray);
+ margin-top:-10px;
+ margin-bottom:15px;
+}
+
+/* 홈 자산 카드 */
+
+.hero{
+ background:linear-gradient(135deg,#4779D1,#315DAA);
+ color:white;
+ border-radius:24px;
+ padding:23px;
+ margin-bottom:15px;
+ box-shadow:0 8px 22px rgba(71,121,209,.18);
+}
+
+.hero-label{
+ color:#DCE8FF;
+ font-size:13px;
+}
+
+.hero-value{
+ font-size:32px;
+ font-weight:850;
+ margin:10px 0 23px;
+ letter-spacing:-1px;
+}
+
+.hero-bottom{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+ border-top:1px solid rgba(255,255,255,.2);
+ padding-top:17px;
+}
+
+.hero-bottom small{
+ color:#DCE8FF;
+ display:block;
+ margin-bottom:7px;
+}
+
+.hero-bottom strong{
+ font-size:17px;
+}
+
+.summary-grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:11px;
+ margin-bottom:15px;
+}
+
+.summary{
+ background:white;
+ padding:17px;
+ border-radius:17px;
+}
+
+.summary small{
+ color:var(--gray);
+ display:block;
+ margin-bottom:10px;
+}
+
+.summary strong{
+ font-size:19px;
+ font-weight:850;
+}
+
+.green{color:var(--green)}
+.red{color:var(--red)}
+.blue{color:var(--blue)}
+
+/* 버튼 */
+
+.btn{
+ border:0;
+ border-radius:13px;
+ padding:14px 16px;
+ font-weight:750;
+}
+
+.btn-primary{
+ background:var(--blue);
+ color:white;
+ width:100%;
+}
+
+.btn-light{
+ background:var(--blue-light);
+ color:var(--blue);
+}
+
+.btn-danger{
+ background:#FFF0F0;
+ color:var(--red);
+ border:0;
+ border-radius:9px;
+ padding:8px 11px;
+ font-size:12px;
+}
+
+.quick-grid{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:10px;
+}
+
+.quick{
+ border:0;
+ background:#F4F7FD;
+ border-radius:15px;
+ padding:16px 5px;
+ color:var(--navy);
+ font-weight:750;
+}
+
+.quick span{
+ display:block;
+ font-size:23px;
+ margin-bottom:8px;
+}
+
+/* 폼 */
+
+input,select{
+ width:100%;
+ border:1px solid var(--line);
+ background:#F9FAFD;
+ border-radius:12px;
+ padding:14px;
+ margin:6px 0 13px;
+ outline:none;
+ color:var(--text);
+}
+
+input:focus,select:focus{
+ border-color:var(--blue);
+ background:white;
+ box-shadow:0 0 0 3px rgba(71,121,209,.09);
+}
+
+label{
+ font-size:12px;
+ color:var(--gray);
+ font-weight:700;
+}
+
+.grid2{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+}
+
+.grid3{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:9px;
+}
+
+/* 거래 */
+
+.transaction{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:14px 0;
+ border-bottom:1px solid var(--line);
+ gap:10px;
+}
+
+.transaction:last-child{
+ border:0;
+}
+
+.tx-left{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ min-width:0;
+}
+
+.tx-icon{
+ width:43px;
+ height:43px;
+ border-radius:14px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ background:#EFF3FC;
+ font-size:19px;
+ flex-shrink:0;
+}
+
+.tx-name{
+ font-weight:800;
+ overflow-wrap:anywhere;
+}
+
+.tx-date{
+ font-size:11px;
+ color:var(--gray);
+ margin-top:5px;
+}
+
+.tx-right{
+ text-align:right;
+ flex-shrink:0;
+}
+
+.tx-amount{
+ font-weight:850;
+ font-size:14px;
+}
+
+/* 메뉴 */
+
+.menu-grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+
+.menu-item{
+ background:white;
+ border:0;
+ border-radius:17px;
+ padding:20px 15px;
+ text-align:left;
+ color:var(--navy);
+ box-shadow:0 3px 14px rgba(35,65,110,.035);
+}
+
+.menu-icon{
+ font-size:26px;
+ display:block;
+ margin-bottom:13px;
+}
+
+.menu-item strong{
+ font-size:14px;
+ display:block;
+ margin-bottom:6px;
+}
+
+.menu-item small{
+ color:var(--gray);
+ font-size:11px;
+ line-height:1.5;
+}
+
+/* 진행바 */
+
+.progress{
+ height:8px;
+ border-radius:20px;
+ background:#EEF1F6;
+ overflow:hidden;
+ margin:11px 0;
+}
+
+.progress div{
+ height:100%;
+ background:var(--blue);
+ border-radius:20px;
+}
+
+/* 그래프 */
+
+.chart-box{
+ position:relative;
+ width:100%;
+ height:250px;
+}
+
+.chart-box canvas{
+ max-width:100%;
+}
+
+/* 리스트 */
+
+.list-item{
+ padding:15px 0;
+ border-bottom:1px solid var(--line);
+}
+
+.list-item:last-child{
+ border:0;
+}
+
+.row{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+}
+
+.muted{
+ color:var(--gray);
+ font-size:12px;
+}
+
+.empty{
+ padding:28px 10px;
+ text-align:center;
+ color:#A6B0BF;
+ line-height:1.8;
+}
+
+/* 하단 메뉴 */
+
+.bottom-nav{
+ position:fixed;
+ bottom:0;
+ left:50%;
+ transform:translateX(-50%);
+ width:100%;
+ max-width:600px;
+ background:rgba(255,255,255,.97);
+ backdrop-filter:blur(15px);
+ border-top:1px solid var(--line);
+ display:grid;
+ grid-template-columns:repeat(5,1fr);
+ padding:10px 5px calc(10px + env(safe-area-inset-bottom));
+ z-index:100;
+}
+
+.nav-btn{
+ border:0;
+ background:transparent;
+ color:#9AA5B5;
+ font-size:10px;
+ font-weight:700;
+ padding:5px 0;
+}
+
+.nav-btn span{
+ display:block;
+ font-size:21px;
+ margin-bottom:5px;
+}
+
+.nav-btn.active{
+ color:var(--blue);
+}
+
+/* 뒤로가기 */
+
+.back{
+ border:0;
+ background:var(--blue-light);
+ color:var(--blue);
+ border-radius:10px;
+ padding:9px 13px;
+ font-weight:750;
+ margin-bottom:15px;
+}
+
+/* 안내 */
+
+.guide{
+ background:#F2F6FF;
+ padding:15px;
+ border-radius:14px;
+ line-height:1.8;
+ margin-bottom:11px;
+}
+
+.guide strong{
+ color:var(--blue);
+}
+
+footer{
+ text-align:center;
+ color:#AAB3C0;
+ font-size:11px;
+ padding:20px;
+}
+
+@media(min-width:500px){
+ .content{padding-left:22px;padding-right:22px}
+}
 </style>
 </head>
+
 <body>
 
-<header>
-<h1>MoneyMate 💙</h1>
-<p>나만의 스마트 자산관리 · 가계부</p>
-</header>
+<div class="app">
 
-<div class="container">
+<div class="top">
+ <div class="logo">Money<span>Mate.</span></div>
+ <div class="top-date" id="todayText"></div>
+</div>
 
-<section class="balance">
-<div class="label">이번 달 총 지출</div>
-<div class="big" id="totalExpense">0원</div>
-<div class="stats">
-<div class="stat">
-<div class="label">이번 달 수입</div>
-<strong class="income" id="totalIncome">0원</strong>
+<div class="page-title">
+ <h1 id="pageTitle">안녕하세요 👋</h1>
+ <p id="pageDesc">오늘의 금융 생활을 확인해 보세요.</p>
 </div>
-<div class="stat">
-<div class="label">현재 등록 자산</div>
-<strong id="totalAssets">0원</strong>
-</div>
-</div>
-</section>
 
-<nav>
-<button class="active" onclick="tab('home',this)">홈</button>
-<button onclick="tab('ledger',this)">가계부</button>
-<button onclick="tab('budget',this)">예산</button>
-<button onclick="tab('travel',this)">여행</button>
-<button onclick="tab('assets',this)">자산</button>
-<button onclick="tab('ai',this)">AI 분석</button>
-</nav>
+<div class="content">
 
 <!-- 홈 -->
-<section id="home" class="panel active">
-<div class="card">
-<h2>이번 달 소비 현황</h2>
-<div id="homeSummary"></div>
+
+<section id="home" class="view active">
+
+<div class="hero">
+ <div class="hero-label">나의 순자산</div>
+ <div class="hero-value" id="netAssets">0원</div>
+
+ <div class="hero-bottom">
+  <div>
+   <small>총자산</small>
+   <strong id="totalAssets">0원</strong>
+  </div>
+
+  <div>
+   <small>대출 잔액</small>
+   <strong id="totalLoans">0원</strong>
+  </div>
+ </div>
 </div>
-<div class="card">
-<h3>최근 거래 내역</h3>
-<div id="recent"></div>
+
+<div class="summary-grid">
+
+ <div class="summary">
+  <small>📥 이번 달 수입</small>
+  <strong class="green" id="income">0원</strong>
+ </div>
+
+ <div class="summary">
+  <small>📤 이번 달 지출</small>
+  <strong class="red" id="expense">0원</strong>
+ </div>
+
 </div>
+
 <div class="card">
-<h3>데이터 관리</h3>
-<button class="secondary" onclick="exportExcel()">📥 엑셀 다운로드</button>
-<button class="secondary" onclick="backup()">백업</button>
-<button class="secondary" onclick="restore()">복원</button>
+ <h3 class="card-title">빠른 등록</h3>
+
+ <div class="quick-grid">
+  <button class="quick" onclick="quickAdd('expense')">
+   <span>💸</span>지출 등록
+  </button>
+
+  <button class="quick" onclick="quickAdd('income')">
+   <span>💰</span>수입 등록
+  </button>
+
+  <button class="quick" onclick="showView('assets')">
+   <span>🏦</span>자산 관리
+  </button>
+ </div>
 </div>
+
+<div class="card">
+ <div class="row">
+  <h3 class="card-title">이번 달 소비</h3>
+  <button class="btn btn-light" onclick="showView('stats')">통계 보기</button>
+ </div>
+
+ <div class="chart-box" style="height:210px">
+  <canvas id="homeChart"></canvas>
+ </div>
+</div>
+
+<div class="card">
+ <h3 class="card-title">최근 거래 내역</h3>
+ <div id="recentTransactions"></div>
+</div>
+
 </section>
 
 <!-- 가계부 -->
-<section id="ledger" class="panel">
+
+<section id="ledger" class="view">
+
 <div class="card">
-<h2>거래 내역 등록</h2>
-<form id="txForm">
-<select id="txType">
-<option value="expense">지출</option>
-<option value="income">수입</option>
-</select>
-<input id="txAmount" type="number" placeholder="금액 (원)" required min="1">
-<select id="txCategory"></select>
-<input id="txDate" type="date" required>
-<input id="txMemo" placeholder="내용 및 메모">
-<select id="txTrip"><option value="">일반 생활비</option></select>
-<button class="primary">거래 등록하기</button>
-</form>
+
+ <h3 class="card-title">새로운 거래 등록</h3>
+
+ <form id="txForm">
+
+ <label>거래 종류</label>
+ <select id="txType">
+  <option value="expense">지출</option>
+  <option value="income">수입</option>
+ </select>
+
+ <label>금액</label>
+ <input type="number" id="txAmount" min="1" placeholder="금액을 입력하세요" required>
+
+ <label>카테고리</label>
+ <select id="txCategory"></select>
+
+ <label>날짜</label>
+ <input type="date" id="txDate" required>
+
+ <label>사용처 / 메모</label>
+ <input id="txMemo" placeholder="예: 스타벅스, 점심 식사">
+
+ <label>여행 연결</label>
+ <select id="txTrip">
+  <option value="">일반 생활비</option>
+ </select>
+
+ <button class="btn btn-primary">등록하기</button>
+
+ </form>
 </div>
+
 <div class="card">
-<h2>전체 거래 내역</h2>
-<div id="transactions"></div>
+ <div class="row">
+  <h3 class="card-title">거래 내역</h3>
+ </div>
+
+ <input type="month" id="ledgerMonth">
+
+ <div id="transactionList"></div>
 </div>
+
 </section>
 
-<!-- 예산 -->
-<section id="budget" class="panel">
-<div class="card">
-<h2>월별 예산 설정</h2>
-<input type="month" id="budgetMonth">
-<select id="budgetCategory"></select>
-<input type="number" id="budgetAmount" placeholder="예산 금액">
-<button class="primary" onclick="saveBudget()">예산 저장</button>
-</div>
-<div class="card">
-<h2>예산 사용 현황</h2>
-<div id="budgetList"></div>
-</div>
-</section>
+<!-- 통계 -->
 
-<!-- 여행 -->
-<section id="travel" class="panel">
+<section id="stats" class="view">
+
 <div class="card">
-<h2>✈️ 새 여행 계획</h2>
-<form id="tripForm">
-<input id="tripName" placeholder="여행 이름 (예: 일본 오사카)" required>
-<input id="tripDestination" placeholder="여행 국가 및 도시">
-<div class="grid2">
-<div><label class="small">출발일</label><input id="tripStart" type="date"></div>
-<div><label class="small">귀국일</label><input id="tripEnd" type="date"></div>
+ <h3 class="card-title">월별 수입과 지출</h3>
+ <p class="sub">최근 6개월 소비 흐름</p>
+ <div class="chart-box">
+  <canvas id="monthlyChart"></canvas>
+ </div>
 </div>
-<input id="tripBudget" type="number" placeholder="총 여행 예산 (원)">
-<h3>항목별 계획 예산</h3>
-<div class="grid2" id="tripPlanInputs"></div>
-<button class="primary">여행 등록하기</button>
-</form>
-</div>
+
 <div class="card">
-<h2>나의 여행</h2>
-<div id="tripList"></div>
+ <h3 class="card-title">카테고리별 지출</h3>
+ <p class="sub">이번 달 어디에 돈을 사용했을까요?</p>
+ <div class="chart-box">
+  <canvas id="categoryChart"></canvas>
+ </div>
 </div>
+
+<div class="card">
+ <h3 class="card-title">자산 구성</h3>
+ <div class="chart-box">
+  <canvas id="assetChart"></canvas>
+ </div>
+</div>
+
+<div class="card">
+ <h3 class="card-title">대출 현황</h3>
+ <div class="chart-box">
+  <canvas id="loanChart"></canvas>
+ </div>
+</div>
+
 </section>
 
 <!-- 자산 -->
-<section id="assets" class="panel">
+
+<section id="assets" class="view">
+
 <div class="card">
-<h2>자산 등록</h2>
-<form id="assetForm">
-<input id="assetName" placeholder="자산 이름 (예: 국민은행 적금)" required>
-<select id="assetType">
-<option>현금</option>
-<option>예금</option>
-<option>적금</option>
-<option>주식</option>
-<option>ETF</option>
-<option>기타</option>
-</select>
-<input id="assetAmount" type="number" placeholder="현재 금액 (원)" required>
-<button class="primary">자산 등록</button>
-</form>
+ <h3 class="card-title">나의 자산</h3>
+
+ <div class="summary-grid">
+  <div class="summary">
+   <small>총자산</small>
+   <strong id="assetTotal">0원</strong>
+  </div>
+
+  <div class="summary">
+   <small>대출 잔액</small>
+   <strong class="red" id="loanTotalAsset">0원</strong>
+  </div>
+ </div>
+
+ <div class="muted">자산에서 대출을 제외하면 실제 순자산을 확인할 수 있습니다.</div>
 </div>
+
 <div class="card">
-<h2>보유 자산</h2>
-<div id="assetList"></div>
+ <h3 class="card-title">자산 등록</h3>
+
+ <form id="assetForm">
+
+ <label>자산 이름</label>
+ <input id="assetName" placeholder="예: 국민은행 예금" required>
+
+ <label>자산 종류</label>
+ <select id="assetType">
+  <option>현금</option>
+  <option>예금</option>
+  <option>적금</option>
+  <option>주식</option>
+  <option>ETF</option>
+  <option>기타</option>
+ </select>
+
+ <label>현재 금액</label>
+ <input id="assetAmount" type="number" min="0" placeholder="현재 보유 금액" required>
+
+ <button class="btn btn-primary">자산 등록</button>
+
+ </form>
 </div>
+
+<div class="card">
+ <h3 class="card-title">보유 자산 목록</h3>
+ <div id="assetList"></div>
+</div>
+
+<div class="card">
+ <h3 class="card-title">🏦 대출 관리</h3>
+
+ <p class="muted">대출 정보와 상환 현황을 관리하세요.</p>
+
+ <button class="btn btn-primary" onclick="showView('loans')">대출 관리 바로가기</button>
+</div>
+
+</section>
+
+<!-- 더보기 -->
+
+<section id="more" class="view">
+
+<div class="card">
+ <h3 class="card-title">MoneyMate 메뉴</h3>
+ <p class="muted">필요한 기능을 선택해 주세요.</p>
+</div>
+
+<div class="menu-grid">
+
+ <button class="menu-item" onclick="showView('budget')">
+  <span class="menu-icon">🎯</span>
+  <strong>예산 관리</strong>
+  <small>월별 소비 한도 설정</small>
+ </button>
+
+ <button class="menu-item" onclick="showView('travel')">
+  <span class="menu-icon">✈️</span>
+  <strong>여행 관리</strong>
+  <small>여행 계획과 경비 관리</small>
+ </button>
+
+ <button class="menu-item" onclick="showView('loans')">
+  <span class="menu-icon">🏦</span>
+  <strong>대출 관리</strong>
+  <small>대출 잔액과 상환 관리</small>
+ </button>
+
+ <button class="menu-item" onclick="showView('ai')">
+  <span class="menu-icon">🤖</span>
+  <strong>AI 소비 분석</strong>
+  <small>나의 소비 습관 확인</small>
+ </button>
+
+ <button class="menu-item" onclick="showView('guide')">
+  <span class="menu-icon">📖</span>
+  <strong>사용 설명서</strong>
+  <small>기능별 사용 방법</small>
+ </button>
+
+ <button class="menu-item" onclick="showView('backup')">
+  <span class="menu-icon">🔐</span>
+  <strong>데이터 관리</strong>
+  <small>엑셀 저장 및 백업</small>
+ </button>
+
+</div>
+
+</section>
+
+<!-- 예산 -->
+
+<section id="budget" class="view">
+
+<button class="back" onclick="showView('more')">← 더보기</button>
+
+<div class="card">
+ <h3 class="card-title">🎯 예산 설정</h3>
+
+ <label>관리할 월</label>
+ <input type="month" id="budgetMonth">
+
+ <label>카테고리</label>
+ <select id="budgetCategory"></select>
+
+ <label>예산 금액</label>
+ <input type="number" id="budgetAmount" placeholder="예산 입력">
+
+ <button class="btn btn-primary" onclick="saveBudget()">예산 저장</button>
+</div>
+
+<div class="card">
+ <h3 class="card-title">예산 사용 현황</h3>
+ <div id="budgetList"></div>
+</div>
+
+</section>
+
+<!-- 여행 -->
+
+<section id="travel" class="view">
+
+<button class="back" onclick="showView('more')">← 더보기</button>
+
+<div class="card">
+ <h3 class="card-title">✈️ 여행 계획 등록</h3>
+
+ <form id="tripForm">
+
+ <label>여행 이름</label>
+ <input id="tripName" placeholder="예: 일본 오사카 여행" required>
+
+ <label>여행지</label>
+ <input id="tripDestination" placeholder="국가 및 도시">
+
+ <div class="grid2">
+  <div>
+   <label>출발일</label>
+   <input type="date" id="tripStart">
+  </div>
+  <div>
+   <label>귀국일</label>
+   <input type="date" id="tripEnd">
+  </div>
+ </div>
+
+ <label>총 여행 예산</label>
+ <input type="number" id="tripBudget" placeholder="예산">
+
+ <h3 class="card-title">항목별 예산</h3>
+
+ <div id="tripPlanInputs" class="grid2"></div>
+
+ <button class="btn btn-primary">여행 등록하기</button>
+
+ </form>
+</div>
+
+<div class="card">
+ <h3 class="card-title">나의 여행</h3>
+ <div id="tripList"></div>
+</div>
+
+</section>
+
+<!-- 대출 -->
+
+<section id="loans" class="view">
+
+<button class="back" onclick="showView('more')">← 더보기</button>
+
+<div class="card">
+ <h3 class="card-title">🏦 대출 정보 등록</h3>
+
+ <form id="loanForm">
+
+ <label>대출 이름</label>
+ <input id="loanName" placeholder="예: 주택담보대출" required>
+
+ <label>금융기관</label>
+ <input id="loanBank" placeholder="은행 이름">
+
+ <label>대출 종류</label>
+ <select id="loanType">
+  <option>주택담보대출</option>
+  <option>신용대출</option>
+  <option>전세자금대출</option>
+  <option>학자금대출</option>
+  <option>자동차대출</option>
+  <option>기타</option>
+ </select>
+
+ <label>최초 대출금</label>
+ <input id="loanOriginal" type="number" min="0" placeholder="최초 대출금">
+
+ <label>현재 남은 원금</label>
+ <input id="loanBalance" type="number" min="0" placeholder="현재 잔액" required>
+
+ <div class="grid2">
+  <div>
+   <label>연 이자율 (%)</label>
+   <input id="loanRate" type="number" min="0" step="0.01" placeholder="예: 4.5">
+  </div>
+
+  <div>
+   <label>월 상환액</label>
+   <input id="loanPayment" type="number" min="0" placeholder="월 상환액">
+  </div>
+ </div>
+
+ <label>상환일</label>
+ <input id="loanDue" type="date">
+
+ <button class="btn btn-primary">대출 등록하기</button>
+
+ </form>
+</div>
+
+<div class="card">
+ <h3 class="card-title">대출 현황</h3>
+
+ <div class="summary-grid">
+  <div class="summary">
+   <small>남은 대출금</small>
+   <strong class="red" id="loanTotal">0원</strong>
+  </div>
+
+  <div class="summary">
+   <small>월 상환액</small>
+   <strong id="loanMonthly">0원</strong>
+  </div>
+ </div>
+</div>
+
+<div class="card">
+ <h3 class="card-title">등록된 대출</h3>
+ <div id="loanList"></div>
+</div>
+
 </section>
 
 <!-- AI -->
-<section id="ai" class="panel">
+
+<section id="ai" class="view">
+
+<button class="back" onclick="showView('more')">← 더보기</button>
+
 <div class="card">
-<h2>🤖 AI 소비 분석</h2>
-<p class="small">현재 등록된 데이터를 바탕으로 소비 패턴을 분석합니다.</p>
-<button class="primary" onclick="analyze()">이번 달 소비 분석하기</button>
-<div id="analysis" style="margin-top:18px;line-height:1.8"></div>
+ <h3 class="card-title">🤖 나의 소비 분석</h3>
+
+ <p class="muted">이번 달 소비 데이터를 분석합니다.</p>
+
+ <button class="btn btn-primary" onclick="analyze()">소비 분석하기</button>
+
+ <div id="analysis" style="line-height:2;margin-top:18px"></div>
 </div>
-<div class="card">
-<h3>AI 분석 기능 안내</h3>
-<p class="small">현재 버전은 별도 AI API 연결 없이 소비 통계를 기반으로 분석합니다. 실제 대화형 AI 기능은 후속 버전에서 연결할 수 있습니다.</p>
-</div>
+
 </section>
 
-<footer>MoneyMate 1.0 · 나만의 무료 가계부</footer>
+<!-- 사용법 -->
+
+<section id="guide" class="view">
+
+<button class="back" onclick="showView('more')">← 더보기</button>
+
+<div class="card">
+ <h3 class="card-title">📖 머니메이트 사용 설명서</h3>
+ <p class="muted">각 기능의 사용 방법을 확인하세요.</p>
+</div>
+
+<div class="card">
+ <h3>🏠 홈</h3>
+ <div class="guide">
+ <strong>나의 순자산</strong><br>
+ 총자산에서 대출 잔액을 뺀 금액입니다.<br><br>
+ <strong>이번 달 수입·지출</strong><br>
+ 이번 달 등록한 거래를 자동으로 합산합니다.<br><br>
+ <strong>빠른 등록</strong><br>
+ 지출이나 수입을 빠르게 입력할 수 있습니다.
+ </div>
+</div>
+
+<div class="card">
+ <h3>💳 가계부</h3>
+ <div class="guide">
+ 지출 또는 수입을 선택하고 금액, 카테고리, 날짜를 입력하세요.<br><br>
+ 여행 지출은 여행 항목을 연결하면 여행별로 따로 집계됩니다.
+ </div>
+</div>
+
+<div class="card">
+ <h3>📊 통계</h3>
+ <div class="guide">
+ 월별 수입과 지출, 카테고리별 소비, 자산 구성, 대출 잔액을 그래프로 확인할 수 있습니다.
+ </div>
+</div>
+
+<div class="card">
+ <h3>💰 자산</h3>
+ <div class="guide">
+ 현금, 예금, 적금, 주식, ETF 등의 현재 평가금액을 등록하세요.<br><br>
+ 보유 금액이 변경되면 기존 자산을 삭제하고 다시 등록하거나 다음 업데이트에서 수정 기능을 이용할 수 있습니다.
+ </div>
+</div>
+
+<div class="card">
+ <h3>🎯 예산</h3>
+ <div class="guide">
+ 월별 카테고리 예산을 설정하면 실제 지출과 비교할 수 있습니다.
+ </div>
+</div>
+
+<div class="card">
+ <h3>✈️ 여행</h3>
+ <div class="guide">
+ 여행 이름과 목적지, 날짜, 예산을 입력하세요.<br><br>
+ 가계부에서 해당 여행을 선택해 지출을 기록하면 여행별 사용 금액이 계산됩니다.
+ </div>
+</div>
+
+<div class="card">
+ <h3>🏦 대출</h3>
+ <div class="guide">
+ 최초 대출금과 현재 잔액, 금리, 월 상환액을 입력하세요.<br><br>
+ 원금 상환 후에는 잔액 수정 기능으로 남은 원금을 갱신할 수 있습니다.
+ </div>
+</div>
+
+<div class="card">
+ <h3>🔐 데이터 관리</h3>
+ <div class="guide">
+ JSON 백업은 전체 데이터를 보관합니다.<br><br>
+ 엑셀 저장은 거래내역과 자산, 대출, 여행 등을 파일로 저장합니다.<br><br>
+ 브라우저 데이터를 삭제하기 전에 반드시 백업하세요.
+ </div>
+</div>
+
+</section>
+
+<!-- 데이터 관리 -->
+
+<section id="backup" class="view">
+
+<button class="back" onclick="showView('more')">← 더보기</button>
+
+<div class="card">
+ <h3 class="card-title">🔐 데이터 관리</h3>
+
+ <p class="muted">소중한 가계부 데이터를 안전하게 보관하세요.</p>
+
+ <button class="btn btn-primary" onclick="exportExcel()">📊 엑셀 파일 저장</button>
+
+ <button class="btn btn-light" style="width:100%;margin-top:10px" onclick="backup()">JSON 백업 저장</button>
+
+ <button class="btn btn-light" style="width:100%;margin-top:10px" onclick="restore()">백업 파일 복원</button>
+
+</div>
+
+<div class="card">
+ <h3 class="card-title">보안 안내</h3>
+
+ <div class="guide">
+ 현재 데이터는 아이폰 브라우저 내부에 저장됩니다.<br><br>
+ GitHub에 저장되는 코드와 실제 가계부 데이터는 별개입니다.<br><br>
+ 카드번호, CVC, 비밀번호, 금융 인증정보는 입력하지 마세요.<br><br>
+ 공용 기기에서는 사용하지 않는 것을 권장합니다.
+ </div>
+</div>
+
+</section>
+
+</div>
+
+<!-- 하단 메뉴 -->
+
+<nav class="bottom-nav">
+
+ <button class="nav-btn active" data-view="home">
+  <span>🏠</span>홈
+ </button>
+
+ <button class="nav-btn" data-view="ledger">
+  <span>💳</span>가계부
+ </button>
+
+ <button class="nav-btn" data-view="stats">
+  <span>📊</span>통계
+ </button>
+
+ <button class="nav-btn" data-view="assets">
+  <span>💰</span>자산
+ </button>
+
+ <button class="nav-btn" data-view="more">
+  <span>☰</span>더보기
+ </button>
+
+</nav>
+
 </div>
 
 <script>
-const categories=["식비","카페","교통","쇼핑","주거","통신","의료","문화·여가","여행","교육","생활","기타"];
+
+/* 기본 설정 */
+
+const KEY="moneyMate";
+
+const categories=[
+"식비","카페","교통","쇼핑","주거",
+"통신","의료","문화·여가","여행",
+"교육","생활","기타"
+];
+
 const tripCats=["항공","숙박","식비","교통","쇼핑","관광","기타"];
+
 const $=id=>document.getElementById(id);
+
 const money=n=>(Number(n)||0).toLocaleString("ko-KR")+"원";
-const today=()=>new Date().toISOString().slice(0,10);
-const month=()=>today().slice(0,7);
 
-let db=JSON.parse(localStorage.getItem("moneyMate")||'{"tx":[],"budgets":{},"trips":[],"assets":[]}');
-
-function save(){localStorage.setItem("moneyMate",JSON.stringify(db));render()}
-function tab(id,btn){
-document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
-document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
-$(id).classList.add("active");btn.classList.add("active");render();
+function today(){
+ const d=new Date();
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
+
+function month(){
+ return today().slice(0,7);
+}
+
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+/* 데이터 */
+
+function emptyDB(){
+ return {
+  tx:[],
+  assets:[],
+  loans:[],
+  trips:[],
+  budgets:{}
+ };
+}
+
+function loadDB(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"{}");
+  return {
+   ...emptyDB(),
+   ...d,
+   tx:Array.isArray(d.tx)?d.tx:[],
+   assets:Array.isArray(d.assets)?d.assets:[],
+   loans:Array.isArray(d.loans)?d.loans:[],
+   trips:Array.isArray(d.trips)?d.trips:[],
+   budgets:d.budgets&&typeof d.budgets==="object"?d.budgets:{}
+  };
+ }catch(e){
+  return emptyDB();
+ }
+}
+
+let db=loadDB();
+let charts={};
+
+function save(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(db));
+  renderAll();
+ }catch(e){
+  alert("저장 공간이 부족합니다. 데이터를 먼저 백업해 주세요.");
+ }
+}
+
+/* 화면 이동 */
+
+const titles={
+ home:["안녕하세요 👋","오늘의 금융 생활을 확인해 보세요."],
+ ledger:["가계부","수입과 지출을 간편하게 기록하세요."],
+ stats:["소비 통계","나의 소비 흐름을 확인하세요."],
+ assets:["나의 자산","자산과 대출을 한눈에 관리하세요."],
+ more:["더보기","필요한 기능을 선택하세요."],
+ budget:["예산 관리","계획적인 소비를 시작하세요."],
+ travel:["여행 관리","여행 예산과 지출을 관리하세요."],
+ loans:["대출 관리","대출 잔액과 상환 현황을 확인하세요."],
+ ai:["AI 소비 분석","나의 소비 습관을 확인하세요."],
+ guide:["사용 설명서","머니메이트의 사용 방법을 알아보세요."],
+ backup:["데이터 관리","가계부 데이터를 백업하세요."]
+};
+
+function showView(id){
+
+ document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
+ $(id).classList.add("active");
+
+ const t=titles[id]||titles.home;
+
+ $("pageTitle").textContent=t[0];
+ $("pageDesc").textContent=t[1];
+
+ const main=["home","ledger","stats","assets","more"].includes(id);
+ const navId=main?id:"more";
+
+ document.querySelectorAll(".nav-btn").forEach(x=>{
+  x.classList.toggle("active",x.dataset.view===navId);
+ });
+
+ if(id==="stats"){
+  setTimeout(renderCharts,100);
+ }
+
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.querySelector(".bottom-nav").addEventListener("click",e=>{
+ const b=e.target.closest("[data-view]");
+ if(b)showView(b.dataset.view);
+});
+
+/* 빠른 등록 */
+
+function quickAdd(type){
+ showView("ledger");
+ $("txType").value=type;
+ setTimeout(()=> $("txAmount").focus(),300);
+}
+
+/* 초기화 */
+
 function init(){
-$("txDate").value=today();
-$("budgetMonth").value=month();
-$("txCategory").innerHTML=categories.map(x=>`<option>${x}</option>`).join("");
-$("budgetCategory").innerHTML=categories.map(x=>`<option>${x}</option>`).join("");
-$("tripPlanInputs").innerHTML=tripCats.map(x=>`<div><label class="small">${x}</label><input type="number" data-plan="${x}" placeholder="예산"></div>`).join("");
-$("txForm").onsubmit=e=>{
-e.preventDefault();
-db.tx.push({id:Date.now(),type:$("txType").value,amount:+$("txAmount").value,category:$("txCategory").value,date:$("txDate").value,memo:$("txMemo").value,trip:$("txTrip").value});
-e.target.reset();$("txDate").value=today();save();
-};
-$("assetForm").onsubmit=e=>{
-e.preventDefault();
-db.assets.push({id:Date.now(),name:$("assetName").value,type:$("assetType").value,amount:+$("assetAmount").value});
-e.target.reset();save();
-};
-$("tripForm").onsubmit=e=>{
-e.preventDefault();
-let plan={};
-document.querySelectorAll("[data-plan]").forEach(x=>plan[x.dataset.plan]=+x.value||0);
-db.trips.push({id:Date.now(),name:$("tripName").value,destination:$("tripDestination").value,start:$("tripStart").value,end:$("tripEnd").value,budget:+$("tripBudget").value||0,plan});
-e.target.reset();save();
-};
-render();
+
+ $("todayText").textContent=today();
+
+ $("txDate").value=today();
+ $("ledgerMonth").value=month();
+ $("budgetMonth").value=month();
+
+ $("txCategory").innerHTML=categories.map(x=>
+ `<option>${x}</option>`
+ ).join("");
+
+ $("budgetCategory").innerHTML=categories.map(x=>
+ `<option>${x}</option>`
+ ).join("");
+
+ $("tripPlanInputs").innerHTML=tripCats.map(x=>`
+ <div>
+  <label>${x}</label>
+  <input type="number" min="0" data-plan="${x}" placeholder="예산">
+ </div>
+ `).join("");
+
+ $("txForm").onsubmit=e=>{
+  e.preventDefault();
+
+  const amount=Number($("txAmount").value);
+
+  if(!Number.isFinite(amount)||amount<=0){
+   alert("올바른 금액을 입력하세요.");
+   return;
+  }
+
+  db.tx.push({
+   id:Date.now()+Math.random(),
+   type:$("txType").value,
+   amount,
+   category:$("txCategory").value,
+   date:$("txDate").value,
+   memo:$("txMemo").value,
+   trip:$("txTrip").value
+  });
+
+  e.target.reset();
+  $("txDate").value=today();
+
+  save();
+
+  alert("거래가 등록되었습니다.");
+ };
+
+ $("assetForm").onsubmit=e=>{
+  e.preventDefault();
+
+  db.assets.push({
+   id:Date.now()+Math.random(),
+   name:$("assetName").value,
+   type:$("assetType").value,
+   amount:Number($("assetAmount").value)
+  });
+
+  e.target.reset();
+  save();
+
+  alert("자산이 등록되었습니다.");
+ };
+
+ $("tripForm").onsubmit=e=>{
+  e.preventDefault();
+
+  const plan={};
+
+  document.querySelectorAll("[data-plan]").forEach(x=>{
+   plan[x.dataset.plan]=Number(x.value)||0;
+  });
+
+  db.trips.push({
+   id:Date.now()+Math.random(),
+   name:$("tripName").value,
+   destination:$("tripDestination").value,
+   start:$("tripStart").value,
+   end:$("tripEnd").value,
+   budget:Number($("tripBudget").value)||0,
+   plan
+  });
+
+  e.target.reset();
+  save();
+
+  alert("여행 계획이 등록되었습니다.");
+ };
+
+ $("loanForm").onsubmit=e=>{
+  e.preventDefault();
+
+  const balance=Number($("loanBalance").value);
+  const original=Number($("loanOriginal").value)||balance;
+
+  if(!Number.isFinite(balance)||balance<0){
+   alert("올바른 대출 잔액을 입력하세요.");
+   return;
+  }
+
+  if(balance>original){
+   alert("현재 잔액은 최초 대출금보다 클 수 없습니다.");
+   return;
+  }
+
+  db.loans.push({
+   id:Date.now()+Math.random(),
+   name:$("loanName").value,
+   bank:$("loanBank").value,
+   type:$("loanType").value,
+   original,
+   balance,
+   rate:Number($("loanRate").value)||0,
+   payment:Number($("loanPayment").value)||0,
+   due:$("loanDue").value
+  });
+
+  e.target.reset();
+  save();
+
+  alert("대출이 등록되었습니다.");
+ };
+
+ $("budgetMonth").onchange=renderBudget;
+ $("ledgerMonth").onchange=renderTransactions;
+
+ renderAll();
 }
-function removeItem(type,id){
-if(!confirm("삭제하시겠습니까?"))return;
-db[type]=db[type].filter(x=>x.id!==id);save();
+
+/* 홈 */
+
+function renderHome(){
+
+ const m=month();
+
+ const tx=db.tx.filter(x=>String(x.date||"").startsWith(m));
+
+ const income=tx.filter(x=>x.type==="income")
+ .reduce((a,x)=>a+Number(x.amount),0);
+
+ const expense=tx.filter(x=>x.type==="expense")
+ .reduce((a,x)=>a+Number(x.amount),0);
+
+ const assets=db.assets.reduce((a,x)=>a+Number(x.amount||0),0);
+
+ const loans=db.loans.reduce((a,x)=>a+Number(x.balance||0),0);
+
+ $("netAssets").textContent=money(assets-loans);
+ $("totalAssets").textContent=money(assets);
+ $("totalLoans").textContent=money(loans);
+ $("income").textContent=money(income);
+ $("expense").textContent=money(expense);
+
+ const recent=[...db.tx]
+ .sort((a,b)=>String(b.date).localeCompare(String(a.date)))
+ .slice(0,5);
+
+ $("recentTransactions").innerHTML=recent.map(txHTML).join("")||
+ '<div class="empty">아직 등록된 거래가 없어요.<br>첫 지출을 기록해 보세요!</div>';
+
+ renderHomeChart();
 }
-function render(){
-let m=month(),tx=db.tx.filter(x=>x.date.startsWith(m));
-let income=tx.filter(x=>x.type==="income").reduce((a,x)=>a+x.amount,0);
-let expense=tx.filter(x=>x.type==="expense").reduce((a,x)=>a+x.amount,0);
-$("totalIncome").textContent=money(income);
-$("totalExpense").textContent=money(expense);
-$("totalAssets").textContent=money(db.assets.reduce((a,x)=>a+x.amount,0));
-$("homeSummary").innerHTML=`<div class="row"><span>수입</span><b class="income">${money(income)}</b></div><div class="row"><span>지출</span><b class="expense">${money(expense)}</b></div><div class="row"><span>수입-지출</span><b>${money(income-expense)}</b></div>`;
-let recent=[...db.tx].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
-$("recent").innerHTML=recent.length?recent.map(txHTML).join(""):'<div class="empty">거래 내역이 없습니다.</div>';
-$("transactions").innerHTML=[...db.tx].sort((a,b)=>b.date.localeCompare(a.date)).map(txHTML).join("")||'<div class="empty">등록된 내역이 없습니다.</div>';
-$("txTrip").innerHTML='<option value="">일반 생활비</option>'+db.trips.map(t=>`<option value="${t.id}">${t.name}</option>`).join("");
-renderBudgets(m);renderTrips();renderAssets();
+
+/* 거래 */
+
+function iconFor(cat){
+ const icons={
+ 식비:"🍚",카페:"☕",교통:"🚗",쇼핑:"🛍️",
+ 주거:"🏠",통신:"📱",의료:"🏥",
+ "문화·여가":"🎬",여행:"✈️",교육:"📚",
+ 생활:"🧺",기타:"📌"
+ };
+ return icons[cat]||"💳";
 }
+
 function txHTML(x){
-return `<div class="item row"><div><b>${x.memo||x.category}</b><div class="small">${x.date} · ${x.category}${x.trip?" · 여행":""}</div></div><div style="text-align:right"><div class="amount ${x.type==="income"?"income":"expense"}">${x.type==="income"?"+":"-"}${money(x.amount)}</div><button class="danger" onclick="removeItem('tx',${x.id})">삭제</button></div></div>`;
+
+ const trip=db.trips.find(t=>String(t.id)===String(x.trip));
+
+ return `
+ <div class="transaction">
+  <div class="tx-left">
+   <div class="tx-icon">${iconFor(x.category)}</div>
+   <div>
+    <div class="tx-name">${esc(x.memo||x.category)}</div>
+    <div class="tx-date">${esc(x.date)} · ${esc(x.category)}${trip?" · "+esc(trip.name):""}</div>
+   </div>
+  </div>
+
+  <div class="tx-right">
+   <div class="tx-amount ${x.type==="income"?"green":"red"}">
+    ${x.type==="income"?"+":"-"}${money(x.amount)}
+   </div>
+   <button class="btn-danger" data-action="delete-tx" data-id="${esc(x.id)}">삭제</button>
+  </div>
+ </div>
+ `;
 }
-function saveBudget(){
-let key=$("budgetMonth").value+"_"+$("budgetCategory").value;
-db.budgets[key]=+$("budgetAmount").value||0;save();
+
+function renderTransactions(){
+
+ const m=$("ledgerMonth").value||month();
+
+ const list=[...db.tx]
+ .filter(x=>String(x.date||"").startsWith(m))
+ .sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+
+ $("transactionList").innerHTML=list.map(txHTML).join("")||
+ '<div class="empty">해당 월의 거래 내역이 없습니다.</div>';
+
+ $("txTrip").innerHTML=
+ '<option value="">일반 생활비</option>'+
+ db.trips.map(t=>`
+ <option value="${esc(t.id)}">${esc(t.name)}</option>
+ `).join("");
 }
-function renderBudgets(m){
-let entries=Object.entries(db.budgets).filter(([k])=>k.startsWith(m+"_"));
-$("budgetList").innerHTML=entries.map(([k,v])=>{
-let cat=k.split("_")[1];
-let used=db.tx.filter(x=>x.date.startsWith(m)&&x.type==="expense"&&x.category===cat).reduce((a,x)=>a+x.amount,0);
-let pct=v?Math.min(100,used/v*100):0;
-return `<div class="item"><div class="bar"><b>${cat}</b><span>${money(used)} / ${money(v)}</span></div><div class="progress"><div style="width:${pct}%"></div></div><div class="small">사용률 ${Math.round(pct)}%</div></div>`;
-}).join("")||'<div class="empty">설정한 예산이 없습니다.</div>';
-}
-function renderTrips(){
-$("tripList").innerHTML=db.trips.map(t=>{
-let used=db.tx.filter(x=>String(x.trip)===String(t.id)&&x.type==="expense").reduce((a,x)=>a+x.amount,0);
-let pct=t.budget?Math.min(100,used/t.budget*100):0;
-let plans=Object.entries(t.plan||{}).map(([k,v])=>`${k}: ${money(v)}`).join(" · ");
-return `<div class="item"><div class="row"><b>${t.name}</b><button class="danger" onclick="removeItem('trips',${t.id})">삭제</button></div><div class="small">${t.destination||""} · ${t.start||""} ~ ${t.end||""}</div><p>예산 ${money(t.budget)}<br>사용 ${money(used)}<br>잔액 ${money(t.budget-used)}</p><div class="progress"><div style="width:${pct}%"></div></div><div class="small">항목별 계획: ${plans||"미설정"}</div></div>`;
-}).join("")||'<div class="empty">등록된 여행이 없습니다.</div>';
-}
+
+/* 자산 */
+
 function renderAssets(){
-$("assetList").innerHTML=db.assets.map(x=>`<div class="item row"><div><b>${x.name}</b><div class="small">${x.type}</div></div><div><b>${money(x.amount)}</b> <button class="danger" onclick="removeItem('assets',${x.id})">삭제</button></div></div>`).join("")||'<div class="empty">등록된 자산이 없습니다.</div>';
+
+ const total=db.assets.reduce((a,x)=>a+Number(x.amount||0),0);
+
+ const loans=db.loans.reduce((a,x)=>a+Number(x.balance||0),0);
+
+ $("assetTotal").textContent=money(total);
+ $("loanTotalAsset").textContent=money(loans);
+
+ $("assetList").innerHTML=db.assets.map(x=>`
+ <div class="list-item row">
+  <div>
+   <b>${esc(x.name)}</b>
+   <div class="muted">${esc(x.type)}</div>
+  </div>
+  <div style="text-align:right">
+   <b>${money(x.amount)}</b>
+   <br>
+   <button class="btn-danger" data-action="delete-asset" data-id="${esc(x.id)}">삭제</button>
+  </div>
+ </div>
+ `).join("")||'<div class="empty">등록된 자산이 없습니다.</div>';
 }
+
+/* 예산 */
+
+function saveBudget(){
+
+ const m=$("budgetMonth").value;
+ const cat=$("budgetCategory").value;
+ const amount=Number($("budgetAmount").value);
+
+ if(!m||!Number.isFinite(amount)||amount<=0){
+  alert("올바른 예산을 입력하세요.");
+  return;
+ }
+
+ db.budgets[m+"_"+cat]=amount;
+
+ $("budgetAmount").value="";
+ save();
+}
+
+function renderBudget(){
+
+ const m=$("budgetMonth").value||month();
+
+ const list=Object.entries(db.budgets)
+ .filter(([k])=>k.startsWith(m+"_"));
+
+ $("budgetList").innerHTML=list.map(([k,v])=>{
+
+  const cat=k.slice(m.length+1);
+
+  const used=db.tx.filter(x=>
+   String(x.date||"").startsWith(m)&&
+   x.type==="expense"&&
+   x.category===cat
+  ).reduce((a,x)=>a+Number(x.amount),0);
+
+  const pct=v?used/v*100:0;
+
+  return `
+  <div class="list-item">
+   <div class="row">
+    <b>${esc(cat)}</b>
+    <b>${money(used)} / ${money(v)}</b>
+   </div>
+
+   <div class="progress">
+    <div style="width:${Math.min(100,pct)}%;background:${pct>100?"#E76B76":"#4779D1"}"></div>
+   </div>
+
+   <div class="row">
+    <span class="muted">예산 사용률 ${Math.round(pct)}%</span>
+    <button class="btn-danger" data-action="delete-budget" data-key="${esc(k)}">삭제</button>
+   </div>
+  </div>
+  `;
+ }).join("")||'<div class="empty">아직 예산을 설정하지 않았어요.</div>';
+}
+
+/* 여행 */
+
+function renderTrips(){
+
+ $("tripList").innerHTML=db.trips.map(t=>{
+
+  const used=db.tx.filter(x=>
+   String(x.trip)===String(t.id)&&x.type==="expense"
+  ).reduce((a,x)=>a+Number(x.amount),0);
+
+  const pct=t.budget?used/t.budget*100:0;
+
+  return `
+  <div class="list-item">
+   <div class="row">
+    <b>${esc(t.name)}</b>
+    <button class="btn-danger" data-action="delete-trip" data-id="${esc(t.id)}">삭제</button>
+   </div>
+
+   <div class="muted">${esc(t.destination)} · ${esc(t.start)} ~ ${esc(t.end)}</div>
+
+   <p>총예산 <b>${money(t.budget)}</b></p>
+   <p>사용금액 <b class="red">${money(used)}</b></p>
+   <p>남은 금액 <b class="green">${money(t.budget-used)}</b></p>
+
+   <div class="progress">
+    <div style="width:${Math.min(100,pct)}%"></div>
+   </div>
+
+   <div class="muted">예산 사용률 ${Math.round(pct)}%</div>
+  </div>
+  `;
+ }).join("")||'<div class="empty">등록된 여행이 없습니다.</div>';
+}
+
+/* 대출 */
+
+function renderLoans(){
+
+ const total=db.loans.reduce((a,x)=>a+Number(x.balance||0),0);
+
+ const monthly=db.loans.reduce((a,x)=>a+Number(x.payment||0),0);
+
+ $("loanTotal").textContent=money(total);
+ $("loanMonthly").textContent=money(monthly);
+
+ $("loanList").innerHTML=db.loans.map(x=>{
+
+  const paid=Math.max(0,Number(x.original||0)-Number(x.balance||0));
+
+  const pct=x.original?paid/x.original*100:0;
+
+  return `
+  <div class="list-item">
+
+   <div class="row">
+    <b>${esc(x.name)}</b>
+    <button class="btn-danger" data-action="delete-loan" data-id="${esc(x.id)}">삭제</button>
+   </div>
+
+   <div class="muted">${esc(x.bank)} · ${esc(x.type)}</div>
+
+   <p>최초 대출금: ${money(x.original)}</p>
+   <p>현재 잔액: <b class="red">${money(x.balance)}</b></p>
+   <p>연 이자율: ${Number(x.rate||0)}%</p>
+   <p>월 상환액: ${money(x.payment)}</p>
+   <p>상환일: ${esc(x.due||"미설정")}</p>
+
+   <div class="progress">
+    <div style="width:${Math.min(100,pct)}%;background:#20A47A"></div>
+   </div>
+
+   <div class="muted">원금 상환 진행률 ${Math.round(pct)}%</div>
+
+   <button class="btn btn-light" style="width:100%;margin-top:12px"
+    data-action="edit-loan" data-id="${esc(x.id)}">
+    남은 잔액 수정
+   </button>
+
+  </div>
+  `;
+ }).join("")||'<div class="empty">등록된 대출이 없습니다.</div>';
+}
+
+/* 삭제 및 수정 */
+
+document.addEventListener("click",e=>{
+
+ const b=e.target.closest("[data-action]");
+ if(!b)return;
+
+ const id=b.dataset.id;
+
+ switch(b.dataset.action){
+
+ case "delete-tx":
+  if(confirm("거래 내역을 삭제할까요?")){
+   db.tx=db.tx.filter(x=>String(x.id)!==String(id));
+   save();
+  }
+  break;
+
+ case "delete-asset":
+  if(confirm("자산을 삭제할까요?")){
+   db.assets=db.assets.filter(x=>String(x.id)!==String(id));
+   save();
+  }
+  break;
+
+ case "delete-trip":
+  if(confirm("여행 계획을 삭제할까요?")){
+   db.trips=db.trips.filter(x=>String(x.id)!==String(id));
+   save();
+  }
+  break;
+
+ case "delete-loan":
+  if(confirm("대출 정보를 삭제할까요?")){
+   db.loans=db.loans.filter(x=>String(x.id)!==String(id));
+   save();
+  }
+  break;
+
+ case "delete-budget":
+  if(confirm("예산을 삭제할까요?")){
+   delete db.budgets[b.dataset.key];
+   save();
+  }
+  break;
+
+ case "edit-loan":{
+  const loan=db.loans.find(x=>String(x.id)===String(id));
+  if(!loan)return;
+
+  const value=prompt("현재 남은 원금을 입력하세요.",loan.balance);
+
+  if(value===null)return;
+
+  const amount=Number(value);
+
+  if(!Number.isFinite(amount)||amount<0){
+   alert("올바른 금액을 입력하세요.");
+   return;
+  }
+
+  loan.balance=amount;
+  save();
+  break;
+ }
+
+ }
+
+});
+
+/* 그래프 */
+
+function destroyCharts(){
+ Object.values(charts).forEach(c=>c.destroy());
+ charts={};
+}
+
+function renderHomeChart(){
+
+ if(typeof Chart==="undefined")return;
+
+ if(charts.home)charts.home.destroy();
+
+ const m=month();
+
+ const income=db.tx.filter(x=>
+  String(x.date||"").startsWith(m)&&x.type==="income"
+ ).reduce((a,x)=>a+Number(x.amount),0);
+
+ const expense=db.tx.filter(x=>
+  String(x.date||"").startsWith(m)&&x.type==="expense"
+ ).reduce((a,x)=>a+Number(x.amount),0);
+
+ charts.home=new Chart($("homeChart"),{
+  type:"bar",
+  data:{
+   labels:["수입","지출"],
+   datasets:[{
+    data:[income,expense],
+    backgroundColor:["#20A47A","#E76B76"],
+    borderRadius:10,
+    barThickness:55
+   }]
+  },
+  options:{
+   responsive:true,
+   maintainAspectRatio:false,
+   plugins:{legend:{display:false}},
+   scales:{
+    y:{beginAtZero:true},
+    x:{grid:{display:false}}
+   }
+  }
+ });
+}
+
+function renderCharts(){
+
+ if(typeof Chart==="undefined")return;
+
+ destroyCharts();
+
+ const months=[];
+
+ for(let i=5;i>=0;i--){
+  const d=new Date();
+  d.setDate(1);
+  d.setMonth(d.getMonth()-i);
+  months.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`);
+ }
+
+ const incomes=months.map(m=>db.tx.filter(x=>
+  String(x.date||"").startsWith(m)&&x.type==="income"
+ ).reduce((a,x)=>a+Number(x.amount),0));
+
+ const expenses=months.map(m=>db.tx.filter(x=>
+  String(x.date||"").startsWith(m)&&x.type==="expense"
+ ).reduce((a,x)=>a+Number(x.amount),0));
+
+ const common={
+  responsive:true,
+  maintainAspectRatio:false,
+  plugins:{legend:{position:"bottom"}}
+ };
+
+ charts.monthly=new Chart($("monthlyChart"),{
+  type:"bar",
+  data:{
+   labels:months,
+   datasets:[
+    {label:"수입",data:incomes,backgroundColor:"#20A47A",borderRadius:6},
+    {label:"지출",data:expenses,backgroundColor:"#E76B76",borderRadius:6}
+   ]
+  },
+  options:common
+ });
+
+ const cat={};
+
+ db.tx.filter(x=>
+  String(x.date||"").startsWith(month())&&x.type==="expense"
+ ).forEach(x=>{
+  cat[x.category]=(cat[x.category]||0)+Number(x.amount);
+ });
+
+ charts.category=new Chart($("categoryChart"),{
+  type:"doughnut",
+  data:{
+   labels:Object.keys(cat),
+   datasets:[{
+    data:Object.values(cat),
+    backgroundColor:[
+     "#4779D1","#20A47A","#E76B76","#F2A94A",
+     "#9478D3","#48A8B8","#E59A6C","#8794A8",
+     "#C67D9E","#91AA78","#6F8FC0","#B5A6A0"
+    ]
+   }]
+  },
+  options:{...common,cutout:"65%"}
+ });
+
+ const assets={};
+
+ db.assets.forEach(x=>{
+  assets[x.type]=(assets[x.type]||0)+Number(x.amount);
+ });
+
+ charts.asset=new Chart($("assetChart"),{
+  type:"doughnut",
+  data:{
+   labels:Object.keys(assets),
+   datasets:[{
+    data:Object.values(assets),
+    backgroundColor:["#4779D1","#20A47A","#F2A94A","#9478D3","#48A8B8","#8794A8"]
+   }]
+  },
+  options:{...common,cutout:"65%"}
+ });
+
+ charts.loan=new Chart($("loanChart"),{
+  type:"bar",
+  data:{
+   labels:db.loans.map(x=>x.name),
+   datasets:[{
+    label:"대출 잔액",
+    data:db.loans.map(x=>Number(x.balance)),
+    backgroundColor:"#E76B76",
+    borderRadius:7
+   }]
+  },
+  options:{
+   ...common,
+   indexAxis:"y"
+  }
+ });
+}
+
+/* AI 분석 */
+
 function analyze(){
-let tx=db.tx.filter(x=>x.date.startsWith(month())&&x.type==="expense");
-let total=tx.reduce((a,x)=>a+x.amount,0),by={};
-tx.forEach(x=>by[x.category]=(by[x.category]||0)+x.amount);
-let top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
-let budgetTotal=Object.entries(db.budgets).filter(([k])=>k.startsWith(month()+"_")).reduce((a,x)=>a+x[1],0);
-$("analysis").innerHTML=`이번 달 지출은 <b>${money(total)}</b>입니다.<br><br>${top?`가장 많이 지출한 항목은 <b>${top[0]}</b>이며 ${money(top[1])}을 사용했습니다.`:"아직 지출 데이터가 없습니다."}<br><br>설정된 전체 예산은 ${money(budgetTotal)}입니다.<br><br>${budgetTotal&&total>budgetTotal?"⚠️ 전체 예산을 초과했습니다. 다음 지출을 점검해 보세요.":"👍 지출을 꾸준히 기록하고 예산을 확인해 보세요."}`;
+
+ const tx=db.tx.filter(x=>
+  String(x.date||"").startsWith(month())&&x.type==="expense"
+ );
+
+ const total=tx.reduce((a,x)=>a+Number(x.amount),0);
+
+ const cat={};
+
+ tx.forEach(x=>{
+  cat[x.category]=(cat[x.category]||0)+Number(x.amount);
+ });
+
+ const top=Object.entries(cat).sort((a,b)=>b[1]-a[1])[0];
+
+ $("analysis").innerHTML=`
+ <div class="guide">
+ 이번 달 총 지출은<br>
+ <strong>${money(total)}</strong>입니다.
+ </div>
+
+ ${top?`
+ <div class="guide">
+ 가장 많이 소비한 항목은<br>
+ <strong>${esc(top[0])}</strong>입니다.<br>
+ 총 ${money(top[1])}을 사용했습니다.
+ </div>
+ `:"아직 분석할 소비 내역이 충분하지 않습니다."}
+
+ <div class="guide">
+ ${total>0?
+ "소비 내역을 꾸준히 기록하고 카테고리별 지출을 확인해 보세요."
+ :"거래를 등록하면 소비 분석을 이용할 수 있습니다."}
+ </div>
+ `;
 }
+
+/* 엑셀 */
+
 function exportExcel(){
-if(!window.XLSX){alert("엑셀 모듈을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.");return}
-let wb=XLSX.utils.book_new();
-function sheet(name,data){XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),name)}
-sheet("거래내역",db.tx.map(x=>({날짜:x.date,유형:x.type==="income"?"수입":"지출",금액:x.amount,분류:x.category,메모:x.memo,여행:x.trip?db.trips.find(t=>t.id==x.trip)?.name||"":""})));
-sheet("자산",db.assets.map(x=>({이름:x.name,종류:x.type,금액:x.amount})));
-sheet("예산",Object.entries(db.budgets).map(([k,v])=>({월_분류:k,예산:v})));
-sheet("여행",db.trips.map(t=>({여행명:t.name,목적지:t.destination,출발일:t.start,귀국일:t.end,총예산:t.budget})));
-sheet("여행지출",db.tx.filter(x=>x.trip).map(x=>({날짜:x.date,여행:db.trips.find(t=>t.id==x.trip)?.name||"",분류:x.category,금액:x.amount,메모:x.memo})));
-XLSX.writeFile(wb,"MoneyMate_가계부.xlsx");
+
+ if(typeof XLSX==="undefined"){
+  alert("엑셀 모듈을 불러오지 못했습니다.");
+  return;
+ }
+
+ const wb=XLSX.utils.book_new();
+
+ function sheet(name,data){
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),name);
+ }
+
+ sheet("거래내역",db.tx.map(x=>({
+  날짜:x.date,
+  유형:x.type==="income"?"수입":"지출",
+  금액:x.amount,
+  카테고리:x.category,
+  메모:x.memo
+ })));
+
+ sheet("자산",db.assets.map(x=>({
+  이름:x.name,
+  종류:x.type,
+  금액:x.amount
+ })));
+
+ sheet("대출",db.loans.map(x=>({
+  이름:x.name,
+  금융기관:x.bank,
+  종류:x.type,
+  최초대출금:x.original,
+  잔액:x.balance,
+  이자율:x.rate,
+  월상환액:x.payment
+ })));
+
+ sheet("여행",db.trips.map(x=>({
+  여행명:x.name,
+  목적지:x.destination,
+  예산:x.budget,
+  출발일:x.start,
+  귀국일:x.end
+ })));
+
+ sheet("예산",Object.entries(db.budgets).map(([k,v])=>({
+  월_카테고리:k,
+  예산:v
+ })));
+
+ XLSX.writeFile(wb,"MoneyMate_3.0.xlsx");
 }
+
+/* 백업 */
+
 function backup(){
-let blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
-let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="MoneyMate_backup.json";a.click();
+
+ const blob=new Blob(
+  [JSON.stringify(db,null,2)],
+  {type:"application/json"}
+ );
+
+ const a=document.createElement("a");
+
+ a.href=URL.createObjectURL(blob);
+ a.download="MoneyMate_backup.json";
+ a.click();
+
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
+
+/* 복원 */
+
 function restore(){
-let input=document.createElement("input");input.type="file";input.accept=".json";
-input.onchange=async()=>{
-try{db=JSON.parse(await input.files[0].text());save();alert("복원 완료")}
-catch(e){alert("올바른 백업 파일이 아닙니다")}
-};input.click();
+
+ const input=document.createElement("input");
+
+ input.type="file";
+ input.accept=".json,application/json";
+
+ input.onchange=async()=>{
+
+  try{
+
+   const file=input.files[0];
+   if(!file)return;
+
+   const data=JSON.parse(await file.text());
+
+   if(!data||!Array.isArray(data.tx)||
+      !Array.isArray(data.assets)||
+      !Array.isArray(data.trips)){
+    throw new Error("invalid");
+   }
+
+   if(!confirm("현재 데이터가 백업 파일로 교체됩니다. 계속할까요?"))return;
+
+   db={
+    ...emptyDB(),
+    ...data,
+    tx:data.tx,
+    assets:data.assets,
+    trips:data.trips,
+    loans:Array.isArray(data.loans)?data.loans:[],
+    budgets:data.budgets||{}
+   };
+
+   save();
+
+   alert("복원이 완료되었습니다.");
+
+  }catch(e){
+   alert("올바른 백업 파일이 아닙니다.");
+  }
+ };
+
+ input.click();
 }
+
+/* 전체 갱신 */
+
+function renderAll(){
+
+ renderHome();
+ renderTransactions();
+ renderAssets();
+ renderBudget();
+ renderTrips();
+ renderLoans();
+
+ if($("stats").classList.contains("active")){
+  setTimeout(renderCharts,50);
+ }
+}
+
 init();
+
 </script>
+
 </body>
 </html>
