@@ -804,6 +804,134 @@ body[data-theme="dark"] .event-custom {
 
 }
 
+/* =========================================
+   CHAGOK 6.1
+   TYPOGRAPHY & MOBILE INPUT FIX
+========================================= */
+
+/* 통일된 글씨체 */
+
+:root {
+  --chagok-font:
+    -apple-system,
+    BlinkMacSystemFont,
+    "Apple SD Gothic Neo",
+    "Noto Sans KR",
+    "Malgun Gothic",
+    sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body,
+body * {
+  font-family: var(--chagok-font);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: var(--chagok-font);
+}
+
+/* =========================================
+   하단 메뉴 글씨체 및 크기 통일
+========================================= */
+
+.mobile-nav button {
+  font-family: var(--chagok-font) !important;
+  font-size: 12px !important;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.2px;
+}
+
+.mobile-nav button span:first-child {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.mobile-nav button span:not(:first-child) {
+  font-size: 12px;
+}
+
+/* =========================================
+   여행 세부 예산 입력창 디자인 통일
+========================================= */
+
+.budget-item-row input {
+  width: 100%;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--chagok-font);
+  font-size: 13px;
+  outline: none;
+}
+
+.budget-item-row input:focus {
+  border-color: var(--secondary);
+}
+
+/* =========================================
+   MOBILE INPUT ZOOM FIX
+========================================= */
+
+@media (max-width: 700px) {
+
+  /* 모든 입력창 자동 확대 방지 */
+
+  input,
+  select,
+  textarea,
+  .form-group input,
+  .form-group select,
+  .form-group textarea,
+  .budget-item-row input,
+  #tripForm input,
+  #tripForm select,
+  #tripForm textarea {
+    font-size: 16px !important;
+    line-height: 1.4;
+    font-family: var(--chagok-font) !important;
+  }
+
+  /* 날짜 및 시간 입력 */
+
+  input[type="date"],
+  input[type="datetime-local"],
+  input[type="time"],
+  input[type="month"] {
+    font-size: 16px !important;
+    min-height: 46px;
+  }
+
+  /* 여행 등록 입력창 */
+
+  .budget-item-row input {
+    min-height: 46px;
+    padding: 11px;
+  }
+
+  /* 하단 메뉴 */
+
+  .mobile-nav button {
+    font-size: 12px !important;
+    font-weight: 500;
+  }
+
+  .mobile-nav button span:not(:first-child) {
+    font-size: 12px !important;
+  }
+
+}
 </style>
 </head>
 
