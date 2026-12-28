@@ -3,27 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#252B27">
-<title>FINORA 5.0</title>
+<meta name="theme-color" content="#29352F">
+
+<title>차곡 | 나의 가계부</title>
 
 <style>
 :root {
-  --bg: #F5F5F0;
-  --surface: #FFFFFF;
-  --primary: #29352F;
-  --secondary: #829487;
-  --accent: #C3A77A;
-  --text: #29312C;
-  --muted: #8B928C;
-  --border: #E8EAE4;
-  --red: #C56E65;
-  --blue: #71899A;
-  --green: #718D79;
-  --radius: 16px;
-  --shadow: 0 4px 20px rgba(30,40,32,.045);
+  --bg:#F5F5F0;
+  --surface:#FFFFFF;
+  --primary:#29352F;
+  --primary-light:#3D4B42;
+  --secondary:#829487;
+  --accent:#C3A77A;
+  --text:#29312C;
+  --muted:#8B928C;
+  --border:#E8EAE4;
+  --red:#C56E65;
+  --blue:#71899A;
+  --green:#718D79;
+  --radius:16px;
+  --shadow:0 4px 20px rgba(30,40,32,.045);
 }
 
-* { box-sizing:border-box; }
+* {
+  box-sizing:border-box;
+}
 
 body {
   margin:0;
@@ -37,7 +41,98 @@ button,input,select,textarea {
   font:inherit;
 }
 
-button { cursor:pointer; }
+button {
+  cursor:pointer;
+}
+
+/* =================================
+   SPLASH SCREEN
+================================= */
+
+#splash {
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  background:#29352F;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:white;
+  transition:opacity .7s ease, visibility .7s ease;
+}
+
+#splash.hide {
+  opacity:0;
+  visibility:hidden;
+}
+
+.splash-content {
+  text-align:center;
+  animation:splashFade 1.2s ease;
+}
+
+.splash-logo {
+  font-size:58px;
+  font-weight:800;
+  letter-spacing:12px;
+  padding-left:12px;
+}
+
+.splash-line {
+  width:38px;
+  height:2px;
+  background:var(--accent);
+  margin:28px auto;
+}
+
+.splash-subtitle {
+  font-size:14px;
+  line-height:2;
+  letter-spacing:1px;
+  color:#D4DBD4;
+}
+
+.loading-bar {
+  width:110px;
+  height:2px;
+  background:#526158;
+  margin:48px auto 15px;
+  overflow:hidden;
+  border-radius:5px;
+}
+
+.loading-progress {
+  width:40%;
+  height:100%;
+  background:var(--accent);
+  animation:loading 1.5s ease-in-out infinite;
+}
+
+.loading-text {
+  color:#A9B5AA;
+  font-size:10px;
+  letter-spacing:3px;
+}
+
+@keyframes loading {
+  0% { transform:translateX(-120%); }
+  100% { transform:translateX(280%); }
+}
+
+@keyframes splashFade {
+  from {
+    opacity:0;
+    transform:translateY(12px);
+  }
+  to {
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+/* =================================
+   APP LAYOUT
+================================= */
 
 .app {
   display:flex;
@@ -59,9 +154,9 @@ button { cursor:pointer; }
 }
 
 .logo {
-  font-size:25px;
+  font-size:29px;
   font-weight:800;
-  letter-spacing:3px;
+  letter-spacing:5px;
   padding:5px 15px;
 }
 
@@ -70,7 +165,7 @@ button { cursor:pointer; }
   font-size:10px;
   color:#A9B5AA;
   letter-spacing:2px;
-  margin-top:7px;
+  margin-top:8px;
   font-weight:400;
 }
 
@@ -98,7 +193,7 @@ button { cursor:pointer; }
 
 .nav-item:hover,
 .nav-item.active {
-  background:#3D4B42;
+  background:var(--primary-light);
   color:white;
 }
 
@@ -113,7 +208,7 @@ button { cursor:pointer; }
   padding:15px;
   font-size:11px;
   color:#A2ADA4;
-  line-height:1.8;
+  line-height:1.9;
 }
 
 /* MAIN */
@@ -153,6 +248,10 @@ button { cursor:pointer; }
   max-width:1400px;
 }
 
+/* =================================
+   PANELS
+================================= */
+
 .section-title {
   font-size:17px;
   font-weight:700;
@@ -164,9 +263,17 @@ button { cursor:pointer; }
   gap:18px;
 }
 
-.grid-4 { grid-template-columns:repeat(4,1fr); }
-.grid-3 { grid-template-columns:repeat(3,1fr); }
-.grid-2 { grid-template-columns:repeat(2,1fr); }
+.grid-4 {
+  grid-template-columns:repeat(4,1fr);
+}
+
+.grid-3 {
+  grid-template-columns:repeat(3,1fr);
+}
+
+.grid-2 {
+  grid-template-columns:repeat(2,1fr);
+}
 
 .panel {
   background:var(--surface);
@@ -186,6 +293,7 @@ button { cursor:pointer; }
   font-size:26px;
   font-weight:750;
   letter-spacing:-1px;
+  word-break:break-all;
 }
 
 .amount small {
@@ -193,13 +301,19 @@ button { cursor:pointer; }
   font-weight:500;
 }
 
-.positive { color:var(--green); }
-.negative { color:var(--red); }
+.positive {
+  color:var(--green);
+}
+
+.negative {
+  color:var(--red);
+}
 
 .sub-text {
   color:var(--muted);
   font-size:11px;
   margin-top:10px;
+  line-height:1.8;
 }
 
 .primary-panel {
@@ -234,11 +348,13 @@ button { cursor:pointer; }
   border-color:var(--primary);
 }
 
-.btn:hover { opacity:.85; }
-
 .btn-danger {
   color:var(--red);
   border-color:#EAD5D2;
+}
+
+.btn:hover {
+  opacity:.85;
 }
 
 .actions {
@@ -274,7 +390,9 @@ td {
   border-bottom:1px solid var(--border);
 }
 
-tr:last-child td { border-bottom:0; }
+tr:last-child td {
+  border-bottom:0;
+}
 
 .tag {
   padding:5px 9px;
@@ -293,7 +411,7 @@ tr:last-child td { border-bottom:0; }
   background:#F8EFED;
 }
 
-/* ASSET */
+/* ASSETS */
 
 .asset-card {
   position:relative;
@@ -309,11 +427,13 @@ tr:last-child td { border-bottom:0; }
   background:rgba(130,148,135,.08);
   right:-35px;
   top:-35px;
+  pointer-events:none;
 }
 
 .asset-type {
   font-size:11px;
   color:var(--muted);
+  letter-spacing:1px;
 }
 
 .asset-name {
@@ -330,9 +450,10 @@ tr:last-child td { border-bottom:0; }
 .asset-info {
   border-top:1px solid var(--border);
   padding-top:15px;
-  margin-top:20px;
+  margin-top:15px;
   display:flex;
   justify-content:space-between;
+  gap:10px;
   font-size:12px;
 }
 
@@ -356,6 +477,7 @@ tr:last-child td { border-bottom:0; }
   border:1px solid var(--border);
   background:white;
   font-size:12px;
+  overflow:hidden;
 }
 
 .calendar .weekday {
@@ -415,7 +537,9 @@ tr:last-child td { border-bottom:0; }
   padding:15px;
 }
 
-.modal-overlay.show { display:flex; }
+.modal-overlay.show {
+  display:flex;
+}
 
 .modal {
   width:100%;
@@ -432,7 +556,9 @@ tr:last-child td { border-bottom:0; }
   margin:0 0 25px;
 }
 
-.form-group { margin-bottom:17px; }
+.form-group {
+  margin-bottom:17px;
+}
 
 .form-group label {
   display:block;
@@ -486,40 +612,94 @@ tr:last-child td { border-bottom:0; }
   line-height:2;
 }
 
+/* GUIDE */
+
+.guide-item {
+  padding:19px 0;
+  border-bottom:1px solid var(--border);
+}
+
+.guide-item:last-child {
+  border-bottom:0;
+}
+
+.guide-number {
+  color:var(--accent);
+  font-size:11px;
+  font-weight:750;
+  letter-spacing:1px;
+  margin-bottom:9px;
+}
+
+.guide-item h3 {
+  font-size:15px;
+  margin:0 0 10px;
+}
+
+.guide-item p {
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.9;
+  margin:0;
+}
+
 /* MOBILE */
 
 .mobile-nav {
   display:none;
 }
 
+/* =================================
+   RESPONSIVE
+================================= */
+
 @media(max-width:1100px) {
-  .grid-4 { grid-template-columns:repeat(2,1fr); }
-  .main { padding:30px 25px; }
+  .grid-4 {
+    grid-template-columns:repeat(2,1fr);
+  }
+
+  .main {
+    padding:30px 25px;
+  }
 }
 
 @media(max-width:700px) {
-  .sidebar { display:none; }
+
+  .sidebar {
+    display:none;
+  }
 
   .main {
     margin:0;
     width:100%;
-    padding:23px 17px 100px;
+    padding:23px 17px 110px;
   }
 
-  .topbar { margin-bottom:25px; }
+  .topbar {
+    margin-bottom:25px;
+  }
 
-  .page-title { font-size:21px; }
+  .page-title {
+    font-size:21px;
+  }
 
-  .grid-4,.grid-3 {
+  .grid-4,
+  .grid-3 {
     grid-template-columns:repeat(2,1fr);
     gap:10px;
   }
 
-  .grid-2 { grid-template-columns:1fr; }
+  .grid-2 {
+    grid-template-columns:1fr;
+  }
 
-  .panel { padding:17px; }
+  .panel {
+    padding:17px;
+  }
 
-  .amount { font-size:20px; }
+  .amount {
+    font-size:20px;
+  }
 
   .mobile-nav {
     display:flex;
@@ -527,13 +707,13 @@ tr:last-child td { border-bottom:0; }
     bottom:0;
     left:0;
     right:0;
-    height:70px;
+    min-height:70px;
     background:white;
     border-top:1px solid var(--border);
     justify-content:space-around;
     align-items:center;
     z-index:20;
-    padding-bottom:env(safe-area-inset-bottom);
+    padding:7px 2px env(safe-area-inset-bottom);
   }
 
   .mobile-nav button {
@@ -545,6 +725,8 @@ tr:last-child td { border-bottom:0; }
     gap:4px;
     font-size:10px;
     align-items:center;
+    flex:1;
+    padding:5px 0;
   }
 
   .mobile-nav button.active {
@@ -552,7 +734,9 @@ tr:last-child td { border-bottom:0; }
     font-weight:700;
   }
 
-  .mobile-nav span { font-size:19px; }
+  .mobile-nav span {
+    font-size:19px;
+  }
 
   .calendar div {
     min-height:55px;
@@ -560,20 +744,66 @@ tr:last-child td { border-bottom:0; }
     font-size:10px;
   }
 
-  .calendar-event { font-size:7px; }
+  .calendar-event {
+    font-size:7px;
+  }
 
-  .form-row { grid-template-columns:1fr; }
+  .form-row {
+    grid-template-columns:1fr;
+  }
+
+  .splash-logo {
+    font-size:48px;
+  }
+
+  .splash-subtitle {
+    font-size:13px;
+  }
 }
+
 </style>
 </head>
 
 <body>
 
+<!-- =================================
+     SPLASH SCREEN
+================================= -->
+
+<div id="splash">
+
+  <div class="splash-content">
+
+    <div class="splash-logo">차곡</div>
+
+    <div class="splash-line"></div>
+
+    <div class="splash-subtitle">
+      나의 소비를 기록하고,<br>
+      자산의 흐름을 관리하다.
+    </div>
+
+    <div class="loading-bar">
+      <div class="loading-progress"></div>
+    </div>
+
+    <div class="loading-text">
+      LOADING...
+    </div>
+
+  </div>
+
+</div>
+
+
 <div class="app">
 
+<!-- SIDEBAR -->
+
 <aside class="sidebar">
+
   <div class="logo">
-    FINORA
+    차곡
     <small>PERSONAL FINANCE</small>
   </div>
 
@@ -602,27 +832,34 @@ tr:last-child td { border-bottom:0; }
   <div class="nav-label">SYSTEM</div>
 
   <button class="nav-item" data-page="settings">
-    <span class="nav-icon">⚙</span> 설정 및 사용설명서
+    <span class="nav-icon">⚙</span> 설정 및 사용가이드
   </button>
 
   <div class="sidebar-bottom">
-    FINORA PERSONAL FINANCE<br>
+    차곡 PERSONAL FINANCE<br>
     VERSION 5.0<br>
     LOCAL DATA STORAGE
   </div>
+
 </aside>
+
+
+<!-- MAIN -->
 
 <main class="main">
 
   <header class="topbar">
+
     <div>
       <div class="page-title" id="pageTitle">대시보드</div>
+
       <div class="page-subtitle" id="pageSubtitle">
         나의 금융 현황을 한눈에 확인하세요.
       </div>
     </div>
 
     <div class="date-label" id="today"></div>
+
   </header>
 
   <section class="content" id="content"></section>
@@ -631,357 +868,729 @@ tr:last-child td { border-bottom:0; }
 
 </div>
 
+
+<!-- MOBILE NAV -->
+
 <nav class="mobile-nav">
+
   <button data-page="dashboard" class="active">
     <span>⌂</span>홈
   </button>
+
   <button data-page="assets">
     <span>▤</span>자산
   </button>
+
   <button data-page="transactions">
     <span>↕</span>내역
   </button>
+
   <button data-page="calendar">
     <span>▦</span>일정
   </button>
+
   <button data-page="travel">
     <span>✈</span>여행
   </button>
+
+  <button data-page="settings">
+    <span>⚙</span>설정
+  </button>
+
 </nav>
 
+
+<!-- MODAL -->
+
 <div class="modal-overlay" id="modalOverlay">
+
   <div class="modal" id="modal"></div>
+
 </div>
+
 
 <script>
 
 /* =================================
-   FINORA 5.0
-   IndexedDB LOCAL DATABASE
+   차곡 5.0
+   INDEXEDDB LOCAL DATABASE
 ================================= */
 
 const DB_NAME = "FINORA_DATABASE";
 const DB_VERSION = 1;
 
 let db;
+
 let state = {
-  assets: [],
-  transactions: [],
-  trips: [],
-  categories: {
-    income: ["급여","부수입","용돈","이자","기타"],
-    expense: ["식비","카페","교통","쇼핑","생활비","주거비","통신비","의료","여행","문화생활","기타"]
+
+  assets:[],
+
+  transactions:[],
+
+  trips:[],
+
+  categories:{
+
+    income:[
+      "급여","부수입","용돈","이자","기타"
+    ],
+
+    expense:[
+      "식비","카페","교통","쇼핑",
+      "생활비","주거비","통신비",
+      "의료","여행","문화생활","기타"
+    ]
+
   }
+
 };
 
 let currentPage = "dashboard";
+
 let calendarDate = new Date();
 
 const $ = id => document.getElementById(id);
 
-const money = n => new Intl.NumberFormat("ko-KR").format(Number(n)||0);
+const money = n =>
+  new Intl.NumberFormat("ko-KR").format(Number(n)||0);
 
 const today = () => {
+
   const d = new Date();
+
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+
 };
 
-const uid = () => crypto.randomUUID
+const uid = () =>
+
+  crypto.randomUUID
   ? crypto.randomUUID()
   : Date.now().toString(36)+Math.random().toString(36).slice(2);
 
+
 function esc(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
+
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+
     "&":"&amp;",
     "<":"&lt;",
     ">":"&gt;",
     '"':"&quot;",
     "'":"&#39;"
+
   }[c]));
+
 }
 
-function monthKey(date = today()) {
+
+function monthKey(date=today()) {
+
   return date.slice(0,7);
+
 }
 
-function sum(arr, fn) {
+
+function sum(arr,fn) {
+
   return arr.reduce((a,b)=>a+fn(b),0);
+
 }
 
-/* DATABASE */
+
+/* =================================
+   DATABASE
+================================= */
 
 function openDatabase() {
+
   return new Promise((resolve,reject)=>{
+
     const request = indexedDB.open(DB_NAME,DB_VERSION);
 
-    request.onupgradeneeded = e => {
+    request.onupgradeneeded = e=>{
+
       const database = e.target.result;
+
       if(!database.objectStoreNames.contains("storage")) {
+
         database.createObjectStore("storage");
+
       }
+
     };
 
-    request.onsuccess = e => resolve(e.target.result);
-    request.onerror = () => reject(request.error);
+    request.onsuccess = e=>resolve(e.target.result);
+
+    request.onerror = ()=>reject(request.error);
+
   });
+
 }
+
 
 function dbGet(key) {
+
   return new Promise((resolve,reject)=>{
+
     const tx = db.transaction("storage","readonly");
+
     const req = tx.objectStore("storage").get(key);
+
     req.onsuccess = ()=>resolve(req.result);
+
     req.onerror = ()=>reject(req.error);
+
   });
+
 }
+
 
 function dbPut(key,value) {
+
   return new Promise((resolve,reject)=>{
+
     const tx = db.transaction("storage","readwrite");
+
     tx.objectStore("storage").put(value,key);
+
     tx.oncomplete = resolve;
+
     tx.onerror = ()=>reject(tx.error);
+
   });
+
 }
+
 
 async function save() {
+
   await dbPut("appState",state);
+
 }
 
+
+/* 기존 데이터 구조 유지 및 보완 */
+
+function normalizeState(saved) {
+
+  const defaults = {
+
+    assets:[],
+
+    transactions:[],
+
+    trips:[],
+
+    categories:{
+
+      income:["급여","부수입","용돈","이자","기타"],
+
+      expense:[
+        "식비","카페","교통","쇼핑",
+        "생활비","주거비","통신비",
+        "의료","여행","문화생활","기타"
+      ]
+
+    }
+
+  };
+
+  return {
+
+    ...defaults,
+
+    ...saved,
+
+    assets:Array.isArray(saved.assets)?saved.assets:[],
+
+    transactions:Array.isArray(saved.transactions)?saved.transactions:[],
+
+    trips:Array.isArray(saved.trips)?saved.trips:[],
+
+    categories:{
+
+      income:saved.categories?.income || defaults.categories.income,
+
+      expense:saved.categories?.expense || defaults.categories.expense
+
+    }
+
+  };
+
+}
+
+
 async function initialize() {
+
+  const startTime = Date.now();
+
   try {
+
     db = await openDatabase();
 
     const saved = await dbGet("appState");
 
     if(saved) {
-      state = saved;
+
+      state = normalizeState(saved);
+
     }
 
-    render();
-  } catch(error) {
-    document.body.innerHTML = `
-      <div style="padding:30px">
-        <h2>데이터베이스 연결 실패</h2>
-        <p>브라우저에서 IndexedDB 사용이 가능한지 확인해주세요.</p>
-      </div>`;
+    const elapsed = Date.now()-startTime;
+
+    const remaining = Math.max(0,1500-elapsed);
+
+    setTimeout(()=>{
+
+      render();
+
+      $("splash").classList.add("hide");
+
+    },remaining);
+
   }
+
+  catch(error) {
+
+    $("splash").innerHTML = `
+
+      <div style="text-align:center;padding:25px">
+
+        <h2>데이터 연결 실패</h2>
+
+        <p style="font-size:13px;line-height:2;color:#D4DBD4">
+          기기 내부 데이터베이스에 연결할 수 없습니다.<br>
+          HTTPS 환경 또는 브라우저의 IndexedDB 설정을 확인해주세요.
+        </p>
+
+        <button onclick="location.reload()"
+        style="padding:12px 25px;border:0;border-radius:8px;background:#C3A77A;color:#29352F">
+          다시 시도
+        </button>
+
+      </div>
+
+    `;
+
+  }
+
 }
 
-/* NAVIGATION */
+
+/* =================================
+   NAVIGATION
+================================= */
 
 const pageInfo = {
-  dashboard:["대시보드","나의 금융 현황을 한눈에 확인하세요."],
-  assets:["자산관리","보유 계좌와 카드 정보를 관리하세요."],
-  transactions:["수입 · 지출","모든 금융 거래를 기록하고 관리하세요."],
-  calendar:["일정관리","예정된 결제일과 금융 일정을 확인하세요."],
-  travel:["여행관리","여행 계획과 예산을 관리하세요."],
-  settings:["설정","FINORA 환경설정 및 사용 설명서."]
+
+  dashboard:[
+    "대시보드",
+    "나의 금융 현황을 한눈에 확인하세요."
+  ],
+
+  assets:[
+    "자산관리",
+    "보유 계좌와 카드 정보를 관리하세요."
+  ],
+
+  transactions:[
+    "수입 · 지출",
+    "모든 금융 거래를 기록하고 관리하세요."
+  ],
+
+  calendar:[
+    "일정관리",
+    "예정된 결제일과 금융 일정을 확인하세요."
+  ],
+
+  travel:[
+    "여행관리",
+    "여행 계획과 예산을 관리하세요."
+  ],
+
+  settings:[
+    "설정 및 사용가이드",
+    "차곡의 사용 방법과 데이터를 관리하세요."
+  ]
+
 };
 
+
 function navigate(page) {
+
   currentPage = page;
 
   document.querySelectorAll("[data-page]").forEach(btn=>{
-    btn.classList.toggle("active",btn.dataset.page===page);
+
+    btn.classList.toggle(
+      "active",
+      btn.dataset.page===page
+    );
+
   });
 
   render();
+
   window.scrollTo(0,0);
+
 }
+
 
 document.addEventListener("click",e=>{
+
   const nav = e.target.closest("[data-page]");
+
   if(nav) navigate(nav.dataset.page);
+
 });
 
-/* RENDER */
+
+/* =================================
+   RENDER
+================================= */
 
 function render() {
-  $("pageTitle").textContent = pageInfo[currentPage][0];
-  $("pageSubtitle").textContent = pageInfo[currentPage][1];
 
-  $("today").textContent =
-    new Date().toLocaleDateString("ko-KR",{
-      year:"numeric",month:"long",day:"numeric"
-    });
+  $("pageTitle").textContent=pageInfo[currentPage][0];
 
-  const renderers = {
+  $("pageSubtitle").textContent=pageInfo[currentPage][1];
+
+  $("today").textContent=new Date().toLocaleDateString(
+    "ko-KR",
+    {
+      year:"numeric",
+      month:"long",
+      day:"numeric"
+    }
+  );
+
+  const renderers={
+
     dashboard:renderDashboard,
+
     assets:renderAssets,
+
     transactions:renderTransactions,
+
     calendar:renderCalendar,
+
     travel:renderTravel,
+
     settings:renderSettings
+
   };
 
-  $("content").innerHTML = renderers[currentPage]();
+  $("content").innerHTML=renderers[currentPage]();
+
 }
 
-/* DASHBOARD */
+
+/* =================================
+   DASHBOARD
+================================= */
 
 function renderDashboard() {
 
-  const mk = monthKey();
+  const mk=monthKey();
 
-  const tx = state.transactions.filter(t=>t.date.startsWith(mk));
-
-  const income = sum(tx.filter(t=>t.type==="income"),t=>t.amount);
-  const expense = sum(tx.filter(t=>t.type==="expense"),t=>t.amount);
-
-  const bankBalance = sum(
-    state.assets.filter(a=>a.type==="bank"),a=>a.balance
+  const tx=state.transactions.filter(
+    t=>t.date.startsWith(mk)
   );
 
-  const installment = sum(
-    state.assets.filter(a=>a.type==="card"),a=>a.installmentBalance
+  const income=sum(
+    tx.filter(t=>t.type==="income"),
+    t=>t.amount
   );
 
-  const totalAssets = bankBalance-installment;
+  const expense=sum(
+    tx.filter(t=>t.type==="expense"),
+    t=>t.amount
+  );
 
-  const upcoming = state.transactions
+  const bankBalance=sum(
+    state.assets.filter(a=>a.type==="bank"),
+    a=>a.balance
+  );
+
+  const installment=sum(
+    state.assets.filter(a=>a.type==="card"),
+    a=>a.installmentBalance
+  );
+
+  const totalAssets=bankBalance-installment;
+
+  const upcoming=state.transactions
+
     .filter(t=>t.dueDate && t.dueDate>=today())
+
     .sort((a,b)=>a.dueDate.localeCompare(b.dueDate))
+
     .slice(0,5);
 
-  const recent = [...state.transactions]
+  const recent=[...state.transactions]
+
     .sort((a,b)=>b.date.localeCompare(a.date))
+
     .slice(0,6);
+
 
   return `
 
   <div class="grid grid-4">
 
     <div class="panel primary-panel">
+
       <div class="panel-title">등록 계좌 기준 순자산</div>
-      <div class="amount">${money(totalAssets)}<small> 원</small></div>
-      <div class="sub-text">은행 잔액 - 등록된 할부 잔액</div>
+
+      <div class="amount">
+        ${money(totalAssets)}<small> 원</small>
+      </div>
+
+      <div class="sub-text">
+        은행 잔액 - 등록된 할부 잔액
+      </div>
+
     </div>
 
+
     <div class="panel">
+
       <div class="panel-title">이번 달 수입</div>
-      <div class="amount positive">${money(income)}<small> 원</small></div>
+
+      <div class="amount positive">
+        ${money(income)}<small> 원</small>
+      </div>
+
       <div class="sub-text">이번 달 등록된 수입</div>
+
     </div>
 
+
     <div class="panel">
+
       <div class="panel-title">이번 달 지출</div>
-      <div class="amount negative">${money(expense)}<small> 원</small></div>
+
+      <div class="amount negative">
+        ${money(expense)}<small> 원</small>
+      </div>
+
       <div class="sub-text">이번 달 등록된 지출</div>
+
     </div>
 
+
     <div class="panel">
+
       <div class="panel-title">이번 달 잔액</div>
-      <div class="amount">${money(income-expense)}<small> 원</small></div>
+
+      <div class="amount">
+        ${money(income-expense)}<small> 원</small>
+      </div>
+
       <div class="sub-text">수입 - 지출</div>
+
     </div>
 
   </div>
+
 
   <div class="section-title">빠른 등록</div>
 
   <div class="actions">
-    <button class="btn btn-primary" onclick="openTransaction('income')">
+
+    <button class="btn btn-primary"
+    onclick="openTransaction('income')">
       + 수입 등록
     </button>
-    <button class="btn btn-primary" onclick="openTransaction('expense')">
+
+    <button class="btn btn-primary"
+    onclick="openTransaction('expense')">
       + 지출 등록
     </button>
-    <button class="btn" onclick="openAsset()">
+
+    <button class="btn"
+    onclick="openAsset()">
       + 자산 등록
     </button>
-    <button class="btn" onclick="openTrip()">
+
+    <button class="btn"
+    onclick="openTrip()">
       + 여행 등록
     </button>
+
   </div>
+
 
   <div class="section-title">최근 거래 내역</div>
 
   <div class="panel">
+
     ${transactionTable(recent)}
+
   </div>
+
 
   <div class="section-title">다가오는 일정</div>
 
   <div class="panel">
+
     ${
+
       upcoming.length
+
       ? upcoming.map(t=>`
-        <div style="display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border)">
+
+        <div style="
+          display:flex;
+          justify-content:space-between;
+          padding:13px 0;
+          border-bottom:1px solid var(--border)">
+
           <div>
-            <b style="font-size:13px">${esc(t.title)}</b>
-            <div class="sub-text">${esc(t.dueDate)} · ${esc(t.category)}</div>
+
+            <b style="font-size:13px">
+              ${esc(t.title)}
+            </b>
+
+            <div class="sub-text">
+              ${esc(t.dueDate)} · ${esc(t.category)}
+            </div>
+
           </div>
+
           <b>${money(t.amount)}원</b>
+
         </div>
+
       `).join("")
+
       : `<div class="empty">등록된 예정 일정이 없습니다.</div>`
+
     }
+
   </div>
 
   `;
+
 }
 
-/* TABLE */
+
+/* =================================
+   TRANSACTION TABLE
+================================= */
 
 function transactionTable(list) {
 
   if(!list.length) {
+
     return `<div class="empty">아직 등록된 거래 내역이 없습니다.</div>`;
+
   }
 
   return `
+
   <div class="table-wrap">
+
   <table>
+
     <thead>
+
       <tr>
+
         <th>거래일</th>
         <th>내용</th>
         <th>분류</th>
         <th>수단</th>
         <th>금액</th>
         <th>관리</th>
+
       </tr>
+
     </thead>
+
     <tbody>
+
       ${list.map(t=>`
+
         <tr>
+
           <td>${esc(t.date)}</td>
+
           <td><b>${esc(t.title)}</b></td>
+
           <td>${esc(t.category)}</td>
+
           <td>${esc(assetName(t.assetId))}</td>
+
           <td class="${t.type==="income"?"positive":"negative"}">
+
             ${t.type==="income"?"+":"-"}${money(t.amount)}원
+
           </td>
+
           <td>
-            <button class="btn" onclick="editTransaction('${t.id}')">수정</button>
-            <button class="btn btn-danger" onclick="deleteTransaction('${t.id}')">삭제</button>
+
+            <button class="btn"
+            onclick="editTransaction('${t.id}')">
+              수정
+            </button>
+
+            <button class="btn btn-danger"
+            onclick="deleteTransaction('${t.id}')">
+              삭제
+            </button>
+
           </td>
+
         </tr>
+
       `).join("")}
+
     </tbody>
+
   </table>
-  </div>`;
+
+  </div>
+
+  `;
+
 }
 
-/* ASSETS */
+
+/* =================================
+   ASSETS
+================================= */
 
 function assetName(id) {
-  const a = state.assets.find(x=>x.id===id);
-  return a ? a.name : "미지정";
+
+  const a=state.assets.find(x=>x.id===id);
+
+  return a?a.name:"미지정";
+
 }
+
 
 function renderAssets() {
 
-  const cards = state.assets.filter(a=>a.type==="card");
-  const banks = state.assets.filter(a=>a.type==="bank");
+  const cards=state.assets.filter(a=>a.type==="card");
+
+  const banks=state.assets.filter(a=>a.type==="bank");
+
 
   function cardHTML(a) {
+
     return `
+
       <div class="panel asset-card">
+
         <div class="asset-type">CREDIT CARD</div>
+
         <div class="asset-name">${esc(a.name)}</div>
-        <div class="asset-number">${esc(a.bankName||"")} · ${esc(a.number||"번호 미등록")}</div>
+
+        <div class="asset-number">
+          ${esc(a.bankName||"")} · ${esc(a.number||"번호 미등록")}
+        </div>
 
         <div class="asset-info">
           <span>결제일</span>
@@ -1004,18 +1613,39 @@ function renderAssets() {
         </div>
 
         <div class="actions" style="margin-top:18px">
-          <button class="btn" onclick="editAsset('${a.id}')">수정</button>
-          <button class="btn btn-danger" onclick="deleteAsset('${a.id}')">삭제</button>
+
+          <button class="btn"
+          onclick="editAsset('${a.id}')">
+            수정
+          </button>
+
+          <button class="btn btn-danger"
+          onclick="deleteAsset('${a.id}')">
+            삭제
+          </button>
+
         </div>
-      </div>`;
+
+      </div>
+
+    `;
+
   }
 
+
   function bankHTML(a) {
+
     return `
+
       <div class="panel asset-card">
+
         <div class="asset-type">BANK ACCOUNT</div>
+
         <div class="asset-name">${esc(a.name)}</div>
-        <div class="asset-number">${esc(a.bankName||"")} · ${esc(a.number||"번호 미등록")}</div>
+
+        <div class="asset-number">
+          ${esc(a.bankName||"")} · ${esc(a.number||"번호 미등록")}
+        </div>
 
         <div class="asset-info">
           <span>현재 잔액</span>
@@ -1023,863 +1653,1889 @@ function renderAssets() {
         </div>
 
         <div class="actions" style="margin-top:18px">
-          <button class="btn" onclick="editAsset('${a.id}')">수정</button>
-          <button class="btn btn-danger" onclick="deleteAsset('${a.id}')">삭제</button>
+
+          <button class="btn"
+          onclick="editAsset('${a.id}')">
+            수정
+          </button>
+
+          <button class="btn btn-danger"
+          onclick="deleteAsset('${a.id}')">
+            삭제
+          </button>
+
         </div>
-      </div>`;
+
+      </div>
+
+    `;
+
   }
 
+
   return `
+
     <div class="actions">
-      <button class="btn btn-primary" onclick="openAsset('bank')">+ 은행 계좌 등록</button>
-      <button class="btn btn-primary" onclick="openAsset('card')">+ 카드 등록</button>
+
+      <button class="btn btn-primary"
+      onclick="openAsset('bank')">
+        + 은행 계좌 등록
+      </button>
+
+      <button class="btn btn-primary"
+      onclick="openAsset('card')">
+        + 카드 등록
+      </button>
+
     </div>
 
-    <div class="section-title">은행 계좌 (${banks.length})</div>
+
+    <div class="section-title">
+      은행 계좌 (${banks.length})
+    </div>
 
     <div class="grid grid-3">
-      ${banks.map(bankHTML).join("") || `
-        <div class="panel empty">등록된 은행 계좌가 없습니다.</div>
+
+      ${banks.map(bankHTML).join("")||`
+
+        <div class="panel empty">
+          등록된 은행 계좌가 없습니다.
+        </div>
+
       `}
+
     </div>
 
-    <div class="section-title">보유 카드 (${cards.length})</div>
+
+    <div class="section-title">
+      보유 카드 (${cards.length})
+    </div>
 
     <div class="grid grid-3">
-      ${cards.map(cardHTML).join("") || `
-        <div class="panel empty">등록된 카드가 없습니다.</div>
+
+      ${cards.map(cardHTML).join("")||`
+
+        <div class="panel empty">
+          등록된 카드가 없습니다.
+        </div>
+
       `}
+
     </div>
+
   `;
+
 }
 
-/* ASSET FORM */
+
+/* =================================
+   ASSET FORM
+================================= */
 
 function openAsset(type="bank",id=null) {
 
-  const old = id ? state.assets.find(a=>a.id===id) : {};
+  const old=id?state.assets.find(a=>a.id===id):{};
 
-  $("modal").innerHTML = `
+  $("modal").innerHTML=`
+
     <h2>${id?"자산 정보 수정":"자산 등록"}</h2>
 
     <form id="assetForm">
 
       <div class="form-group">
+
         <label>자산 종류</label>
+
         <select name="type" id="assetType">
-          <option value="bank" ${type==="bank"?"selected":""}>은행 계좌</option>
-          <option value="card" ${type==="card"?"selected":""}>신용카드</option>
+
+          <option value="bank"
+          ${type==="bank"?"selected":""}>
+            은행 계좌
+          </option>
+
+          <option value="card"
+          ${type==="card"?"selected":""}>
+            신용카드
+          </option>
+
         </select>
+
       </div>
 
+
       <div class="form-group">
+
         <label>은행 / 카드사</label>
-        <input name="bankName" value="${esc(old.bankName)}" placeholder="예: 국민은행">
+
+        <input name="bankName"
+        value="${esc(old.bankName)}"
+        placeholder="예: 국민은행">
+
       </div>
 
+
       <div class="form-group">
+
         <label>계좌 / 카드 이름</label>
-        <input name="name" required value="${esc(old.name)}" placeholder="예: 생활비 통장">
+
+        <input name="name"
+        required
+        value="${esc(old.name)}"
+        placeholder="예: 생활비 통장">
+
       </div>
+
 
       <div class="form-group">
+
         <label>계좌 / 카드 번호 (선택)</label>
-        <input name="number" value="${esc(old.number)}" placeholder="개인정보 보호를 위해 일부 번호만 입력하세요.">
+
+        <input name="number"
+        value="${esc(old.number)}"
+        placeholder="개인정보 보호를 위해 일부 번호만 입력하세요.">
+
       </div>
 
-      <div id="bankFields" style="${type==="bank"?"":"display:none"}">
+
+      <div id="bankFields"
+      style="${type==="bank"?"":"display:none"}">
+
         <div class="form-group">
+
           <label>현재 계좌 잔액</label>
-          <input name="balance" class="money-input" inputmode="numeric" value="${old.balance?money(old.balance):""}">
+
+          <input name="balance"
+          class="money-input"
+          inputmode="numeric"
+          value="${old.balance?money(old.balance):""}">
+
         </div>
+
       </div>
 
-      <div id="cardFields" style="${type==="card"?"":"display:none"}">
+
+      <div id="cardFields"
+      style="${type==="card"?"":"display:none"}">
 
         <div class="form-row">
+
           <div class="form-group">
+
             <label>카드 결제일</label>
-            <input name="paymentDay" type="number" min="1" max="31" value="${old.paymentDay||""}" placeholder="예: 14">
+
+            <input name="paymentDay"
+            type="number"
+            min="1"
+            max="31"
+            value="${old.paymentDay||""}"
+            placeholder="예: 14">
+
           </div>
 
+
           <div class="form-group">
+
             <label>카드 한도</label>
-            <input name="limit" class="money-input" inputmode="numeric" value="${old.limit?money(old.limit):""}">
+
+            <input name="limit"
+            class="money-input"
+            inputmode="numeric"
+            value="${old.limit?money(old.limit):""}">
+
           </div>
+
         </div>
 
+
         <div class="form-row">
-          <div class="form-group">
-            <label>현재 할부 잔액</label>
-            <input name="installmentBalance" class="money-input" inputmode="numeric" value="${old.installmentBalance?money(old.installmentBalance):""}">
-          </div>
 
           <div class="form-group">
-            <label>월 할부 납부액</label>
-            <input name="monthlyInstallment" class="money-input" inputmode="numeric" value="${old.monthlyInstallment?money(old.monthlyInstallment):""}">
+
+            <label>현재 할부 잔액</label>
+
+            <input name="installmentBalance"
+            class="money-input"
+            inputmode="numeric"
+            value="${old.installmentBalance?money(old.installmentBalance):""}">
+
           </div>
+
+
+          <div class="form-group">
+
+            <label>월 할부 납부액</label>
+
+            <input name="monthlyInstallment"
+            class="money-input"
+            inputmode="numeric"
+            value="${old.monthlyInstallment?money(old.monthlyInstallment):""}">
+
+          </div>
+
         </div>
 
       </div>
+
 
       <div class="modal-actions">
-        <button type="button" class="btn" onclick="closeModal()">취소</button>
-        <button class="btn btn-primary">저장하기</button>
+
+        <button type="button"
+        class="btn"
+        onclick="closeModal()">
+          취소
+        </button>
+
+        <button class="btn btn-primary">
+          저장하기
+        </button>
+
       </div>
 
     </form>
+
   `;
+
 
   $("assetType").addEventListener("change",e=>{
-    $("bankFields").style.display=e.target.value==="bank"?"":"none";
-    $("cardFields").style.display=e.target.value==="card"?"":"none";
+
+    $("bankFields").style.display=
+      e.target.value==="bank"?"":"none";
+
+    $("cardFields").style.display=
+      e.target.value==="card"?"":"none";
+
   });
 
+
   bindMoneyInputs();
+
 
   $("assetForm").onsubmit=async e=>{
-    e.preventDefault();
 
-    const f = new FormData(e.target);
-    const selectedType = f.get("type");
-
-    const data = {
-      id:id||uid(),
-      type:selectedType,
-      bankName:f.get("bankName"),
-      name:f.get("name"),
-      number:f.get("number"),
-      balance:selectedType==="bank"?num(f.get("balance")):0,
-      paymentDay:selectedType==="card"?num(f.get("paymentDay")):0,
-      limit:selectedType==="card"?num(f.get("limit")):0,
-      installmentBalance:selectedType==="card"?num(f.get("installmentBalance")):0,
-      monthlyInstallment:selectedType==="card"?num(f.get("monthlyInstallment")):0
-    };
-
-    if(id) {
-      state.assets=state.assets.map(a=>a.id===id?data:a);
-    } else {
-      state.assets.push(data);
-    }
-
-    await save();
-    closeModal();
-    render();
-  };
-
-  showModal();
-}
-
-function editAsset(id) {
-  const a=state.assets.find(x=>x.id===id);
-  if(a) openAsset(a.type,id);
-}
-
-async function deleteAsset(id) {
-  if(!confirm("해당 자산을 삭제할까요?\n연결된 거래 내역의 기록은 유지됩니다.")) return;
-  state.assets=state.assets.filter(a=>a.id!==id);
-  await save();
-  render();
-}
-
-/* TRANSACTIONS */
-
-function renderTransactions() {
-
-  const list=[...state.transactions].sort((a,b)=>b.date.localeCompare(a.date));
-
-  return `
-    <div class="actions">
-      <button class="btn btn-primary" onclick="openTransaction('income')">+ 수입 등록</button>
-      <button class="btn btn-primary" onclick="openTransaction('expense')">+ 지출 등록</button>
-    </div>
-
-    <div class="section-title">전체 거래 내역</div>
-
-    <div class="panel">
-      <div class="form-row" style="margin-bottom:20px">
-        <div class="form-group">
-          <label>거래 검색</label>
-          <input id="txSearch" placeholder="내용 또는 카테고리 검색">
-        </div>
-
-        <div class="form-group">
-          <label>거래 종류</label>
-          <select id="txFilter">
-            <option value="all">전체</option>
-            <option value="income">수입</option>
-            <option value="expense">지출</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="transactionList">
-        ${transactionTable(list)}
-      </div>
-    </div>
-  `;
-}
-
-function openTransaction(type="expense",id=null) {
-
-  const old=id?state.transactions.find(t=>t.id===id):{};
-
-  const options=state.assets.map(a=>`
-    <option value="${a.id}" ${old.assetId===a.id?"selected":""}>
-      ${esc(a.name)} (${a.type==="card"?"카드":"은행"})
-    </option>
-  `).join("");
-
-  const tripOptions=state.trips.map(t=>`
-    <option value="${t.id}" ${old.tripId===t.id?"selected":""}>
-      ${esc(t.destination)}
-    </option>
-  `).join("");
-
-  const categories=state.categories[old.type||type]||[];
-
-  $("modal").innerHTML=`
-    <h2>${id?"거래 내역 수정":"거래 등록"}</h2>
-
-    <form id="txForm">
-
-      <div class="form-group">
-        <label>거래 종류</label>
-        <select name="type" id="txType">
-          <option value="income" ${(old.type||type)==="income"?"selected":""}>수입</option>
-          <option value="expense" ${(old.type||type)==="expense"?"selected":""}>지출</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label>거래 내용</label>
-        <input name="title" required value="${esc(old.title)}" placeholder="예: 월급, 식비, 쇼핑">
-      </div>
-
-      <div class="form-group">
-        <label>금액 (원)</label>
-        <input name="amount" required class="money-input" inputmode="numeric"
-        value="${old.amount?money(old.amount):""}" placeholder="0">
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label>거래 날짜</label>
-          <input name="date" type="date" required value="${old.date||today()}">
-        </div>
-
-        <div class="form-group">
-          <label>결제일 / 입금 예정일</label>
-          <input name="dueDate" type="date" value="${old.dueDate||""}">
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>카테고리</label>
-        <select name="category" id="txCategory">
-          ${categories.map(c=>`
-            <option ${old.category===c?"selected":""}>${esc(c)}</option>
-          `).join("")}
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label>결제 수단 / 입금 계좌</label>
-        <select name="assetId">
-          <option value="">선택 안 함</option>
-          ${options}
-        </select>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label>할부 개월 수</label>
-          <input name="installments" type="number" min="1" value="${old.installments||1}">
-        </div>
-
-        <div class="form-group">
-          <label>월 할부금</label>
-          <input name="installmentMonthly" class="money-input" inputmode="numeric"
-          value="${old.installmentMonthly?money(old.installmentMonthly):""}">
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>연결 여행</label>
-        <select name="tripId">
-          <option value="">선택 안 함</option>
-          ${tripOptions}
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label>메모</label>
-        <textarea name="memo" rows="2">${esc(old.memo)}</textarea>
-      </div>
-
-      <div class="modal-actions">
-        <button type="button" class="btn" onclick="closeModal()">취소</button>
-        <button class="btn btn-primary">저장하기</button>
-      </div>
-
-    </form>
-  `;
-
-  $("txType").addEventListener("change",e=>{
-    const list=state.categories[e.target.value]||[];
-    $("txCategory").innerHTML=list.map(c=>`<option>${esc(c)}</option>`).join("");
-  });
-
-  bindMoneyInputs();
-
-  $("txForm").onsubmit=async e=>{
     e.preventDefault();
 
     const f=new FormData(e.target);
 
+    const selectedType=f.get("type");
+
     const data={
+
       id:id||uid(),
-      type:f.get("type"),
-      title:f.get("title"),
-      amount:num(f.get("amount")),
-      date:f.get("date"),
-      dueDate:f.get("dueDate"),
-      category:f.get("category"),
-      assetId:f.get("assetId"),
-      installments:num(f.get("installments"))||1,
-      installmentMonthly:num(f.get("installmentMonthly")),
-      tripId:f.get("tripId"),
-      memo:f.get("memo")
+
+      type:selectedType,
+
+      bankName:f.get("bankName"),
+
+      name:f.get("name"),
+
+      number:f.get("number"),
+
+      balance:selectedType==="bank"
+        ?num(f.get("balance")):0,
+
+      paymentDay:selectedType==="card"
+        ?num(f.get("paymentDay")):0,
+
+      limit:selectedType==="card"
+        ?num(f.get("limit")):0,
+
+      installmentBalance:selectedType==="card"
+        ?num(f.get("installmentBalance")):0,
+
+      monthlyInstallment:selectedType==="card"
+        ?num(f.get("monthlyInstallment")):0
+
     };
 
-    if(!data.amount || data.amount<0) {
-      alert("금액을 입력해주세요.");
+
+    if(selectedType==="card" &&
+       data.paymentDay>31) {
+
+      alert("결제일은 31일 이하로 입력해주세요.");
+
       return;
+
     }
+
 
     if(id) {
-      state.transactions=state.transactions.map(t=>t.id===id?data:t);
+
+      state.assets=state.assets.map(
+        a=>a.id===id?data:a
+      );
+
     } else {
-      state.transactions.push(data);
+
+      state.assets.push(data);
+
     }
 
+
     await save();
+
     closeModal();
+
     render();
+
   };
 
+
   showModal();
+
 }
+
+
+function editAsset(id) {
+
+  const a=state.assets.find(x=>x.id===id);
+
+  if(a) openAsset(a.type,id);
+
+}
+
+
+async function deleteAsset(id) {
+
+  if(!confirm(
+    "해당 자산을 삭제할까요?\n연결된 거래 내역의 기록은 유지됩니다."
+  )) return;
+
+  state.assets=state.assets.filter(a=>a.id!==id);
+
+  await save();
+
+  render();
+
+}
+
+
+/* =================================
+   TRANSACTIONS
+================================= */
+
+function renderTransactions() {
+
+  const list=[...state.transactions]
+
+    .sort((a,b)=>b.date.localeCompare(a.date));
+
+
+  return `
+
+    <div class="actions">
+
+      <button class="btn btn-primary"
+      onclick="openTransaction('income')">
+        + 수입 등록
+      </button>
+
+      <button class="btn btn-primary"
+      onclick="openTransaction('expense')">
+        + 지출 등록
+      </button>
+
+    </div>
+
+
+    <div class="section-title">
+      전체 거래 내역
+    </div>
+
+
+    <div class="panel">
+
+      <div class="form-row"
+      style="margin-bottom:20px">
+
+        <div class="form-group">
+
+          <label>거래 검색</label>
+
+          <input id="txSearch"
+          placeholder="내용 또는 카테고리 검색">
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label>거래 종류</label>
+
+          <select id="txFilter">
+
+            <option value="all">전체</option>
+
+            <option value="income">수입</option>
+
+            <option value="expense">지출</option>
+
+          </select>
+
+        </div>
+
+      </div>
+
+
+      <div id="transactionList">
+
+        ${transactionTable(list)}
+
+      </div>
+
+    </div>
+
+  `;
+
+}
+
+
+/* TRANSACTION FORM */
+
+function openTransaction(type="expense",id=null) {
+
+  const old=id
+    ?state.transactions.find(t=>t.id===id)
+    :{};
+
+
+  const options=state.assets.map(a=>`
+
+    <option value="${a.id}"
+    ${old.assetId===a.id?"selected":""}>
+
+      ${esc(a.name)}
+      (${a.type==="card"?"카드":"은행"})
+
+    </option>
+
+  `).join("");
+
+
+  const tripOptions=state.trips.map(t=>`
+
+    <option value="${t.id}"
+    ${old.tripId===t.id?"selected":""}>
+
+      ${esc(t.destination)}
+
+    </option>
+
+  `).join("");
+
+
+  const categories=state.categories[old.type||type]||[];
+
+
+  $("modal").innerHTML=`
+
+    <h2>${id?"거래 내역 수정":"거래 등록"}</h2>
+
+
+    <form id="txForm">
+
+
+      <div class="form-group">
+
+        <label>거래 종류</label>
+
+        <select name="type" id="txType">
+
+          <option value="income"
+          ${(old.type||type)==="income"?"selected":""}>
+            수입
+          </option>
+
+          <option value="expense"
+          ${(old.type||type)==="expense"?"selected":""}>
+            지출
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>거래 내용</label>
+
+        <input name="title"
+        required
+        value="${esc(old.title)}"
+        placeholder="예: 월급, 식비, 쇼핑">
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>금액 (원)</label>
+
+        <input name="amount"
+        required
+        class="money-input"
+        inputmode="numeric"
+        value="${old.amount?money(old.amount):""}"
+        placeholder="0">
+
+      </div>
+
+
+      <div class="form-row">
+
+        <div class="form-group">
+
+          <label>거래 날짜</label>
+
+          <input name="date"
+          type="date"
+          required
+          value="${old.date||today()}">
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label>결제일 / 입금 예정일</label>
+
+          <input name="dueDate"
+          type="date"
+          value="${old.dueDate||""}">
+
+        </div>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>카테고리</label>
+
+        <select name="category" id="txCategory">
+
+          ${categories.map(c=>`
+
+            <option ${old.category===c?"selected":""}>
+              ${esc(c)}
+            </option>
+
+          `).join("")}
+
+        </select>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>결제 수단 / 입금 계좌</label>
+
+        <select name="assetId">
+
+          <option value="">선택 안 함</option>
+
+          ${options}
+
+        </select>
+
+      </div>
+
+
+      <div class="form-row">
+
+        <div class="form-group">
+
+          <label>할부 개월 수</label>
+
+          <input name="installments"
+          type="number"
+          min="1"
+          value="${old.installments||1}">
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label>월 할부금</label>
+
+          <input name="installmentMonthly"
+          class="money-input"
+          inputmode="numeric"
+          value="${old.installmentMonthly?money(old.installmentMonthly):""}">
+
+        </div>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>연결 여행</label>
+
+        <select name="tripId">
+
+          <option value="">선택 안 함</option>
+
+          ${tripOptions}
+
+        </select>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>메모</label>
+
+        <textarea name="memo"
+        rows="2">${esc(old.memo)}</textarea>
+
+      </div>
+
+
+      <div class="modal-actions">
+
+        <button type="button"
+        class="btn"
+        onclick="closeModal()">
+          취소
+        </button>
+
+        <button class="btn btn-primary">
+          저장하기
+        </button>
+
+      </div>
+
+
+    </form>
+
+  `;
+
+
+  $("txType").addEventListener("change",e=>{
+
+    const list=state.categories[e.target.value]||[];
+
+    $("txCategory").innerHTML=list.map(c=>`
+
+      <option>${esc(c)}</option>
+
+    `).join("");
+
+  });
+
+
+  bindMoneyInputs();
+
+
+  $("txForm").onsubmit=async e=>{
+
+    e.preventDefault();
+
+    const f=new FormData(e.target);
+
+
+    const data={
+
+      id:id||uid(),
+
+      type:f.get("type"),
+
+      title:f.get("title"),
+
+      amount:num(f.get("amount")),
+
+      date:f.get("date"),
+
+      dueDate:f.get("dueDate"),
+
+      category:f.get("category"),
+
+      assetId:f.get("assetId"),
+
+      installments:num(f.get("installments"))||1,
+
+      installmentMonthly:num(f.get("installmentMonthly")),
+
+      tripId:f.get("tripId"),
+
+      memo:f.get("memo")
+
+    };
+
+
+    if(!data.amount || data.amount<0) {
+
+      alert("금액을 입력해주세요.");
+
+      return;
+
+    }
+
+
+    if(id) {
+
+      state.transactions=state.transactions.map(
+        t=>t.id===id?data:t
+      );
+
+    } else {
+
+      state.transactions.push(data);
+
+    }
+
+
+    await save();
+
+    closeModal();
+
+    render();
+
+  };
+
+
+  showModal();
+
+}
+
 
 function editTransaction(id) {
+
   const t=state.transactions.find(x=>x.id===id);
+
   if(t) openTransaction(t.type,id);
+
 }
+
 
 async function deleteTransaction(id) {
+
   if(!confirm("거래 내역을 삭제할까요?")) return;
-  state.transactions=state.transactions.filter(t=>t.id!==id);
+
+  state.transactions=state.transactions.filter(
+    t=>t.id!==id
+  );
+
   await save();
+
   render();
+
 }
 
-/* TRAVEL */
+
+/* =================================
+   TRAVEL
+================================= */
 
 function renderTravel() {
 
   return `
+
     <div class="actions">
-      <button class="btn btn-primary" onclick="openTrip()">+ 여행 계획 등록</button>
+
+      <button class="btn btn-primary"
+      onclick="openTrip()">
+        + 여행 계획 등록
+      </button>
+
     </div>
 
-    <div class="section-title">나의 여행 계획</div>
+
+    <div class="section-title">
+      나의 여행 계획
+    </div>
+
 
     <div class="grid grid-3">
 
       ${state.trips.map(t=>{
+
         const spent=sum(
-          state.transactions.filter(x=>x.tripId===t.id && x.type==="expense"),
+
+          state.transactions.filter(
+            x=>x.tripId===t.id && x.type==="expense"
+          ),
+
           x=>x.amount
+
         );
 
+
         return `
+
           <div class="panel trip-card">
-            <div class="asset-type">TRAVEL PLAN</div>
-            <div class="trip-destination">✈ ${esc(t.destination)}</div>
-            <div class="trip-date">${esc(t.startDate)} ~ ${esc(t.endDate)}</div>
+
+            <div class="asset-type">
+              TRAVEL PLAN
+            </div>
+
+            <div class="trip-destination">
+              ✈ ${esc(t.destination)}
+            </div>
+
+            <div class="trip-date">
+              ${esc(t.startDate)} ~ ${esc(t.endDate)}
+            </div>
+
 
             <div class="asset-info">
+
               <span>여행 예산</span>
+
               <b>${money(t.budget)}원</b>
+
             </div>
 
+
             <div class="asset-info">
+
               <span>현재 지출</span>
-              <b class="negative">${money(spent)}원</b>
+
+              <b class="negative">
+                ${money(spent)}원
+              </b>
+
             </div>
 
+
             <div class="asset-info">
+
               <span>남은 예산</span>
+
               <b class="${t.budget-spent<0?"negative":"positive"}">
                 ${money(t.budget-spent)}원
               </b>
+
             </div>
 
+
             <div class="actions">
-              <button class="btn" onclick="editTrip('${t.id}')">수정</button>
-              <button class="btn btn-danger" onclick="deleteTrip('${t.id}')">삭제</button>
+
+              <button class="btn"
+              onclick="editTrip('${t.id}')">
+                수정
+              </button>
+
+              <button class="btn btn-danger"
+              onclick="deleteTrip('${t.id}')">
+                삭제
+              </button>
+
             </div>
+
           </div>
+
         `;
-      }).join("") || `
+
+      }).join("")||`
+
         <div class="panel empty">
+
           아직 등록된 여행 계획이 없습니다.<br>
+
           새로운 여행 계획을 등록해보세요.
+
         </div>
+
       `}
 
     </div>
+
   `;
+
 }
+
+
+/* TRIP FORM */
 
 function openTrip(id=null) {
 
-  const old=id?state.trips.find(t=>t.id===id):{};
+  const old=id
+    ?state.trips.find(t=>t.id===id)
+    :{};
+
 
   $("modal").innerHTML=`
+
     <h2>${id?"여행 계획 수정":"여행 계획 등록"}</h2>
+
 
     <form id="tripForm">
 
+
       <div class="form-group">
+
         <label>여행 지역</label>
-        <input name="destination" required value="${esc(old.destination)}" placeholder="예: 제주도">
+
+        <input name="destination"
+        required
+        value="${esc(old.destination)}"
+        placeholder="예: 제주도">
+
       </div>
+
 
       <div class="form-row">
+
         <div class="form-group">
+
           <label>출발일</label>
-          <input name="startDate" type="date" required value="${old.startDate||today()}">
+
+          <input name="startDate"
+          type="date"
+          required
+          value="${old.startDate||today()}">
+
         </div>
+
 
         <div class="form-group">
+
           <label>귀가일</label>
-          <input name="endDate" type="date" required value="${old.endDate||today()}">
+
+          <input name="endDate"
+          type="date"
+          required
+          value="${old.endDate||today()}">
+
         </div>
+
       </div>
 
+
       <div class="form-group">
+
         <label>여행 예산</label>
-        <input name="budget" class="money-input" inputmode="numeric"
-        value="${old.budget?money(old.budget):""}" placeholder="0">
+
+        <input name="budget"
+        class="money-input"
+        inputmode="numeric"
+        value="${old.budget?money(old.budget):""}"
+        placeholder="0">
+
       </div>
 
+
       <div class="form-group">
+
         <label>여행 메모</label>
-        <textarea name="memo" rows="3">${esc(old.memo)}</textarea>
+
+        <textarea name="memo"
+        rows="3">${esc(old.memo)}</textarea>
+
       </div>
+
 
       <div class="modal-actions">
-        <button type="button" class="btn" onclick="closeModal()">취소</button>
-        <button class="btn btn-primary">저장하기</button>
+
+        <button type="button"
+        class="btn"
+        onclick="closeModal()">
+          취소
+        </button>
+
+        <button class="btn btn-primary">
+          저장하기
+        </button>
+
       </div>
 
+
     </form>
+
   `;
+
 
   bindMoneyInputs();
 
+
   $("tripForm").onsubmit=async e=>{
+
     e.preventDefault();
 
     const f=new FormData(e.target);
 
+
     const data={
+
       id:id||uid(),
+
       destination:f.get("destination"),
+
       startDate:f.get("startDate"),
+
       endDate:f.get("endDate"),
+
       budget:num(f.get("budget")),
+
       memo:f.get("memo")
+
     };
 
+
     if(data.endDate<data.startDate) {
+
       alert("귀가일은 출발일보다 빠를 수 없습니다.");
+
       return;
+
     }
+
 
     if(id) {
-      state.trips=state.trips.map(t=>t.id===id?data:t);
+
+      state.trips=state.trips.map(
+        t=>t.id===id?data:t
+      );
+
     } else {
+
       state.trips.push(data);
+
     }
 
+
     await save();
+
     closeModal();
+
     render();
+
   };
 
+
   showModal();
+
 }
+
 
 function editTrip(id) {
+
   openTrip(id);
+
 }
+
 
 async function deleteTrip(id) {
-  if(!confirm("여행 계획을 삭제할까요? 연결된 지출 내역은 유지됩니다.")) return;
-  state.trips=state.trips.filter(t=>t.id!==id);
+
+  if(!confirm(
+    "여행 계획을 삭제할까요? 연결된 지출 내역은 유지됩니다."
+  )) return;
+
+  state.trips=state.trips.filter(
+    t=>t.id!==id
+  );
+
   await save();
+
   render();
+
 }
 
-/* CALENDAR */
+
+/* =================================
+   CALENDAR
+================================= */
 
 function renderCalendar() {
 
   const year=calendarDate.getFullYear();
+
   const month=calendarDate.getMonth();
 
   const first=new Date(year,month,1);
+
   const start=first.getDay();
+
   const last=new Date(year,month+1,0).getDate();
 
   let cells="";
 
+
   ["일","월","화","수","목","금","토"].forEach(d=>{
+
     cells+=`<div class="weekday">${d}</div>`;
+
   });
+
 
   const prevLast=new Date(year,month,0).getDate();
 
+
   for(let i=0;i<42;i++) {
 
-    let day, date, other=false;
+    let day,date,other=false;
+
 
     if(i<start) {
+
       day=prevLast-start+i+1;
+
       date=new Date(year,month-1,day);
+
       other=true;
-    } else if(i>=start+last) {
-      day=i-start-last+1;
-      date=new Date(year,month+1,day);
-      other=true;
-    } else {
-      day=i-start+1;
-      date=new Date(year,month,day);
+
     }
 
-    const key=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+    else if(i>=start+last) {
 
-    const events=state.transactions.filter(t=>t.dueDate===key);
+      day=i-start-last+1;
+
+      date=new Date(year,month+1,day);
+
+      other=true;
+
+    }
+
+    else {
+
+      day=i-start+1;
+
+      date=new Date(year,month,day);
+
+    }
+
+
+    const key=
+
+      `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+
+
+    const events=state.transactions.filter(
+      t=>t.dueDate===key
+    );
+
 
     cells+=`
+
       <div class="${other?"other-month":""} ${key===today()?"today":""}">
+
         <b>${day}</b>
+
         ${events.slice(0,2).map(t=>`
-          <div class="calendar-event" title="${esc(t.title)}">
+
+          <div class="calendar-event"
+          title="${esc(t.title)}">
+
             ${esc(t.title)}
+
           </div>
+
         `).join("")}
-        ${events.length>2?`<div class="calendar-event">+${events.length-2}</div>`:""}
+
+
+        ${events.length>2
+          ?`<div class="calendar-event">+${events.length-2}</div>`
+          :""
+        }
+
       </div>
+
     `;
+
   }
 
+
+  const monthText=
+
+    `${year}-${String(month+1).padStart(2,"0")}`;
+
+
+  const monthlyEvents=state.transactions.filter(t=>
+
+    t.dueDate && t.dueDate.startsWith(monthText)
+
+  ).sort((a,b)=>a.dueDate.localeCompare(b.dueDate));
+
+
   return `
+
     <div class="panel">
 
       <div class="calendar-head">
-        <button class="btn" onclick="changeMonth(-1)">←</button>
+
+        <button class="btn"
+        onclick="changeMonth(-1)">
+          ←
+        </button>
+
         <b>${year}년 ${month+1}월</b>
-        <button class="btn" onclick="changeMonth(1)">→</button>
+
+        <button class="btn"
+        onclick="changeMonth(1)">
+          →
+        </button>
+
       </div>
+
 
       <div class="calendar">
+
         ${cells}
+
       </div>
 
     </div>
 
-    <div class="section-title">이번 달 예정 결제</div>
+
+    <div class="section-title">
+      이번 달 예정 결제
+    </div>
+
 
     <div class="panel">
+
       ${
-        state.transactions.filter(t=>
-          t.dueDate && t.dueDate.startsWith(`${year}-${String(month+1).padStart(2,"0")}`)
-        ).sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).map(t=>`
+
+        monthlyEvents.map(t=>`
+
           <div class="asset-info">
-            <span>${esc(t.dueDate)} · ${esc(t.title)}</span>
+
+            <span>
+              ${esc(t.dueDate)} · ${esc(t.title)}
+            </span>
+
             <b>${money(t.amount)}원</b>
+
           </div>
-        `).join("") || `<div class="empty">예정된 결제가 없습니다.</div>`
+
+        `).join("") ||
+
+        `<div class="empty">예정된 결제가 없습니다.</div>`
+
       }
+
     </div>
+
   `;
+
 }
+
 
 function changeMonth(n) {
-  calendarDate.setMonth(calendarDate.getMonth()+n);
+
+  calendarDate.setMonth(
+    calendarDate.getMonth()+n
+  );
+
   render();
+
 }
 
-/* SETTINGS */
+
+/* =================================
+   SETTINGS & USER GUIDE
+================================= */
 
 function renderSettings() {
 
   return `
-    <div class="section-title">데이터 관리</div>
+
+    <div class="section-title">
+      차곡 사용가이드
+    </div>
+
+
+    <div class="panel">
+
+      <div style="margin-bottom:20px">
+
+        <div class="asset-type">
+          USER GUIDE
+        </div>
+
+        <h2 style="font-size:20px;margin:12px 0">
+          차곡 사용 설명서
+        </h2>
+
+        <p class="sub-text">
+          처음 사용하는 분도 쉽게 관리할 수 있도록
+          각 메뉴의 기능과 사용 방법을 안내합니다.
+        </p>
+
+      </div>
+
+
+      <div class="guide-item">
+
+        <div class="guide-number">
+          GUIDE 01
+        </div>
+
+        <h3>대시보드</h3>
+
+        <p>
+          대시보드는 나의 금융 현황을 한눈에 확인하는 공간입니다.<br><br>
+
+          · 등록 계좌 기준 순자산을 확인할 수 있습니다.<br>
+          · 이번 달 수입과 지출을 확인할 수 있습니다.<br>
+          · 이번 달 수입에서 지출을 제외한 잔액을 확인할 수 있습니다.<br>
+          · 최근 거래 내역과 다가오는 결제 일정을 확인할 수 있습니다.<br><br>
+
+          빠른 등록 버튼을 이용하면 수입, 지출, 자산, 여행을
+          바로 등록할 수 있습니다.
+        </p>
+
+      </div>
+
+
+      <div class="guide-item">
+
+        <div class="guide-number">
+          GUIDE 02
+        </div>
+
+        <h3>자산관리</h3>
+
+        <p>
+          내가 보유한 은행 계좌와 신용카드를 등록하는 공간입니다.<br><br>
+
+          <b>은행 계좌 등록</b><br>
+          · 은행명<br>
+          · 계좌 이름<br>
+          · 계좌 번호 (선택)<br>
+          · 현재 계좌 잔액<br><br>
+
+          <b>카드 등록</b><br>
+          · 카드사 및 카드 이름<br>
+          · 카드 번호 (선택)<br>
+          · 카드 결제일<br>
+          · 카드 한도<br>
+          · 현재 할부 잔액<br>
+          · 월 할부 납부액<br><br>
+
+          등록한 계좌와 카드는 수입 및 지출을 기록할 때
+          결제 수단으로 선택할 수 있습니다.
+        </p>
+
+      </div>
+
+
+      <div class="guide-item">
+
+        <div class="guide-number">
+          GUIDE 03
+        </div>
+
+        <h3>수입 · 지출 관리</h3>
+
+        <p>
+          일상에서 발생하는 모든 수입과 지출을 기록하는 공간입니다.<br><br>
+
+          · 수입 또는 지출 종류 선택<br>
+          · 거래 내용 입력<br>
+          · 금액 입력<br>
+          · 거래 날짜 지정<br>
+          · 결제일 또는 입금 예정일 지정<br>
+          · 카테고리 선택<br>
+          · 등록한 카드 또는 은행 계좌 선택<br>
+          · 할부 개월 및 월 할부금 입력<br>
+          · 여행 계획 연결<br>
+          · 추가 메모 작성<br><br>
+
+          금액 입력 시 천 단위 콤마가 자동으로 적용됩니다.<br>
+          예: 1000000 → 1,000,000
+        </p>
+
+      </div>
+
+
+      <div class="guide-item">
+
+        <div class="guide-number">
+          GUIDE 04
+        </div>
+
+        <h3>일정관리</h3>
+
+        <p>
+          수입 및 지출 등록 시 지정한 결제일과 입금 예정일을
+          달력에서 확인할 수 있습니다.<br><br>
+
+          · 월별 달력 확인<br>
+          · 날짜별 예정 결제 확인<br>
+          · 이번 달 예정 결제 목록 확인<br><br>
+
+          결제일을 등록하지 않은 거래는 달력에 표시되지 않습니다.
+        </p>
+
+      </div>
+
+
+      <div class="guide-item">
+
+        <div class="guide-number">
+          GUIDE 05
+        </div>
+
+        <h3>여행관리</h3>
+
+        <p>
+          여행 계획과 여행 예산을 관리하는 공간입니다.<br><br>
+
+          · 여행 지역 입력<br>
+          · 출발일 및 귀가일 지정<br>
+          · 여행 예산 입력<br>
+          · 여행 관련 메모 작성<br><br>
+
+          수입 및 지출 등록 시 해당 여행을 연결하면
+          여행관리 화면에서 지출 금액과 남은 예산을 확인할 수 있습니다.<br><br>
+
+          현재 버전에서는 AI 여행지 추천 기능은 포함하지 않았습니다.
+        </p>
+
+      </div>
+
+
+      <div class="guide-item">
+
+        <div class="guide-number">
+          GUIDE 06
+        </div>
+
+        <h3>금액 및 할부 관리</h3>
+
+        <p>
+          금액은 입력할 때 자동으로 천 단위 콤마가 적용됩니다.<br><br>
+
+          카드 등록 시 입력한 할부 잔액과 월 할부금은
+          자산관리 화면에서 확인할 수 있습니다.<br><br>
+
+          거래 등록 시 할부 개월과 월 할부금을 별도로 기록할 수 있습니다.
+          할부 잔액 및 계좌 잔액은 자동으로 정산되지 않으므로
+          실제 금융 정보에 맞춰 직접 관리해야 합니다.
+        </p>
+
+      </div>
+
+
+      <div class="guide-item">
+
+        <div class="guide-number">
+          GUIDE 07
+        </div>
+
+        <h3>데이터 저장 및 백업</h3>
+
+        <p>
+          차곡은 IndexedDB를 사용해 현재 기기의 브라우저 내부에
+          데이터를 저장합니다.<br><br>
+
+          · 별도 회원가입 불필요<br>
+          · 서버 전송 없이 로컬 저장<br>
+          · 인터넷 연결 없이도 저장된 데이터 이용 가능
+          (최초 페이지 접속 및 웹앱 파일 로딩은 별도)<br><br>
+
+          브라우저 데이터 삭제, 기기 변경 또는 사이트 데이터 초기화에
+          대비해 정기적으로 백업하는 것을 권장합니다.
+        </p>
+
+      </div>
+
+
+      <div class="guide-item">
+
+        <div class="guide-number">
+          GUIDE 08
+        </div>
+
+        <h3>데이터 백업 및 복원</h3>
+
+        <p>
+          설정 메뉴의 데이터 백업 기능을 이용하면
+          모든 데이터를 JSON 파일로 저장할 수 있습니다.<br><br>
+
+          새로운 기기에서 차곡을 실행한 후
+          백업 파일 불러오기를 이용하면 데이터를 복원할 수 있습니다.<br><br>
+
+          복원 시 현재 데이터는 백업 파일의 데이터로 교체됩니다.
+          복원 전에 현재 데이터도 별도로 백업하는 것을 권장합니다.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="section-title">
+      데이터 관리
+    </div>
+
 
     <div class="grid grid-2">
 
-      <div class="panel">
-        <div class="panel-title">DATA BACKUP</div>
-        <h3>데이터 백업</h3>
-        <p class="sub-text">
-          등록한 모든 자산, 거래 내역 및 여행 계획을 JSON 파일로 저장합니다.
-        </p>
-        <button class="btn btn-primary" onclick="backupData()">
-          데이터 백업하기
-        </button>
-      </div>
 
       <div class="panel">
-        <div class="panel-title">DATA RESTORE</div>
+
+        <div class="panel-title">
+          DATA BACKUP
+        </div>
+
+        <h3>데이터 백업</h3>
+
+        <p class="sub-text">
+          등록한 모든 자산, 거래 내역 및 여행 계획을
+          JSON 파일로 저장합니다.
+        </p>
+
+        <button class="btn btn-primary"
+        onclick="backupData()">
+          데이터 백업하기
+        </button>
+
+      </div>
+
+
+      <div class="panel">
+
+        <div class="panel-title">
+          DATA RESTORE
+        </div>
+
         <h3>데이터 복원</h3>
+
         <p class="sub-text">
           기존에 백업한 JSON 파일을 불러옵니다.
         </p>
-        <button class="btn" onclick="$('restoreFile').click()">
+
+        <button class="btn"
+        onclick="$('restoreFile').click()">
           백업 파일 불러오기
         </button>
-        <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+
+        <input type="file"
+        id="restoreFile"
+        accept=".json,application/json"
+        hidden>
+
       </div>
 
-    </div>
-
-    <div class="section-title">사용 설명서</div>
-
-    <div class="panel">
-      <h3>01. 대시보드</h3>
-      <p class="sub-text">
-        현재 등록된 금융 자산과 월별 수입 및 지출 현황을 확인할 수 있습니다.
-        순자산은 등록한 은행 잔액에서 카드 할부 잔액을 차감한 참고 수치입니다.
-      </p>
-
-      <hr style="border:0;border-top:1px solid var(--border);margin:22px 0">
-
-      <h3>02. 자산관리</h3>
-      <p class="sub-text">
-        은행 계좌와 신용카드를 등록할 수 있습니다.
-        카드 등록 시 결제일, 한도, 현재 할부 잔액, 월 할부 납부액을 입력하세요.
-      </p>
-
-      <hr style="border:0;border-top:1px solid var(--border);margin:22px 0">
-
-      <h3>03. 수입 및 지출</h3>
-      <p class="sub-text">
-        수입 또는 지출을 등록하고 거래일, 결제일, 결제 수단을 지정할 수 있습니다.
-        금액은 천 단위 콤마가 자동으로 적용됩니다.
-      </p>
-
-      <hr style="border:0;border-top:1px solid var(--border);margin:22px 0">
-
-      <h3>04. 일정관리</h3>
-      <p class="sub-text">
-        거래 등록 시 지정한 결제 예정일을 달력에서 확인할 수 있습니다.
-      </p>
-
-      <hr style="border:0;border-top:1px solid var(--border);margin:22px 0">
-
-      <h3>05. 여행관리</h3>
-      <p class="sub-text">
-        여행 지역, 출발일, 귀가일 및 예산을 등록하세요.
-        지출 등록 시 여행을 연결하면 해당 여행의 지출에 합산됩니다.
-      </p>
-
-      <hr style="border:0;border-top:1px solid var(--border);margin:22px 0">
-
-      <h3>06. 데이터 저장 방식</h3>
-      <p class="sub-text">
-        FINORA는 IndexedDB를 이용해 현재 브라우저의 기기 내부에 데이터를 저장합니다.
-        서버로 데이터를 전송하지 않습니다.
-        브라우저 데이터 삭제, 사이트 데이터 초기화 또는 기기 변경에 대비해
-        정기적으로 JSON 백업을 진행하세요.
-      </p>
 
     </div>
 
-    <div class="section-title">시스템 관리</div>
+
+    <div class="section-title">
+      시스템 관리
+    </div>
+
 
     <div class="panel">
+
       <h3>모든 데이터 초기화</h3>
+
       <p class="sub-text">
-        등록된 모든 데이터를 삭제합니다. 이 작업은 되돌릴 수 없습니다.
+        등록된 모든 데이터를 삭제합니다.
+        이 작업은 되돌릴 수 없습니다.
       </p>
-      <button class="btn btn-danger" onclick="resetData()">
+
+      <button class="btn btn-danger"
+      onclick="resetData()">
         전체 데이터 초기화
       </button>
+
     </div>
 
-    <div class="section-title">FINORA</div>
-    <div class="panel">
-      <b>FINORA 5.0</b>
-      <p class="sub-text">PERSONAL FINANCE MANAGEMENT</p>
-      <p class="sub-text">LOCAL STORAGE · INDEXEDDB</p>
+
+    <div class="section-title">
+      ABOUT 차곡
     </div>
+
+
+    <div class="panel">
+
+      <div style="font-size:25px;font-weight:800;letter-spacing:4px">
+        차곡
+      </div>
+
+      <p class="sub-text">
+        나의 소비를 기록하고,<br>
+        자산의 흐름을 관리하다.
+      </p>
+
+      <p class="sub-text">
+        PERSONAL FINANCE MANAGEMENT<br>
+        VERSION 5.0<br>
+        LOCAL DATA STORAGE · INDEXEDDB
+      </p>
+
+    </div>
+
   `;
+
 }
 
-/* MONEY INPUT */
+
+/* =================================
+   MONEY INPUT
+================================= */
 
 function num(value) {
-  return Number(String(value||"").replace(/[^\d.-]/g,""))||0;
+
+  return Number(
+    String(value||"").replace(/[^\d.-]/g,"")
+  )||0;
+
 }
+
 
 function bindMoneyInputs() {
 
   document.querySelectorAll(".money-input").forEach(input=>{
 
     input.addEventListener("input",()=>{
+
       const value=num(input.value);
+
       input.value=value?money(value):"";
+
     });
 
   });
 
 }
 
-/* MODAL */
+
+/* =================================
+   MODAL
+================================= */
 
 function showModal() {
+
   $("modalOverlay").classList.add("show");
+
 }
+
 
 function closeModal() {
+
   $("modalOverlay").classList.remove("show");
+
 }
 
+
 $("modalOverlay").addEventListener("click",e=>{
-  if(e.target===$("modalOverlay")) closeModal();
+
+  if(e.target===$("modalOverlay")) {
+
+    closeModal();
+
+  }
+
 });
 
-/* SEARCH */
+
+document.addEventListener("keydown",e=>{
+
+  if(e.key==="Escape") closeModal();
+
+});
+
+
+/* =================================
+   SEARCH
+================================= */
 
 document.addEventListener("input",e=>{
 
   if(e.target.id==="txSearch") {
+
     filterTransactions();
+
   }
 
 });
+
 
 document.addEventListener("change",e=>{
 
   if(e.target.id==="txFilter") {
+
     filterTransactions();
+
   }
 
 });
 
+
 function filterTransactions() {
 
   const q=($("txSearch")?.value||"").toLowerCase();
+
   const type=$("txFilter")?.value||"all";
 
+
   const list=state.transactions.filter(t=>
+
     (type==="all"||t.type===type) &&
-    (t.title.toLowerCase().includes(q) ||
-     t.category.toLowerCase().includes(q))
+
+    (
+
+      String(t.title||"").toLowerCase().includes(q) ||
+
+      String(t.category||"").toLowerCase().includes(q)
+
+    )
+
   );
 
+
   $("transactionList").innerHTML=transactionTable(list);
+
 }
 
-/* BACKUP */
+
+/* =================================
+   BACKUP
+================================= */
 
 function backupData() {
 
   const blob=new Blob(
+
     [JSON.stringify(state,null,2)],
+
     {type:"application/json"}
+
   );
+
 
   const url=URL.createObjectURL(blob);
 
   const a=document.createElement("a");
+
   a.href=url;
-  a.download=`FINORA_BACKUP_${today()}.json`;
+
+  a.download=`차곡_BACKUP_${today()}.json`;
+
   a.click();
 
-  URL.revokeObjectURL(url);
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+
 }
 
-/* RESTORE */
+
+/* =================================
+   RESTORE
+================================= */
 
 document.addEventListener("change",async e=>{
 
   if(e.target.id!=="restoreFile") return;
 
   const file=e.target.files[0];
+
   if(!file) return;
+
 
   try {
 
     const data=JSON.parse(await file.text());
 
-    if(!data ||
-       !Array.isArray(data.assets) ||
-       !Array.isArray(data.transactions) ||
-       !Array.isArray(data.trips)) {
+
+    if(
+
+      !data ||
+
+      !Array.isArray(data.assets) ||
+
+      !Array.isArray(data.transactions) ||
+
+      !Array.isArray(data.trips)
+
+    ) {
+
       throw new Error("잘못된 백업 파일입니다.");
+
     }
 
-    if(!confirm("현재 데이터를 백업 파일의 데이터로 교체할까요?")) {
+
+    if(!confirm(
+      "현재 데이터를 백업 파일의 데이터로 교체할까요?"
+    )) {
+
       e.target.value="";
+
       return;
+
     }
 
-    state={
-      ...state,
-      ...data
-    };
+
+    state=normalizeState(data);
 
     await save();
+
     alert("데이터 복원이 완료되었습니다.");
+
     render();
 
-  } catch(error) {
-    alert("백업 파일을 확인해주세요.\n"+error.message);
   }
 
+  catch(error) {
+
+    alert(
+      "백업 파일을 확인해주세요.\n"+error.message
+    );
+
+  }
+
+
   e.target.value="";
+
 });
 
-/* RESET */
+
+/* =================================
+   RESET
+================================= */
 
 async function resetData() {
 
   if(!confirm("정말 모든 데이터를 삭제할까요?")) return;
 
-  if(!confirm("삭제된 데이터는 복구할 수 없습니다. 계속할까요?")) return;
+  if(!confirm(
+    "삭제된 데이터는 복구할 수 없습니다. 계속할까요?"
+  )) return;
+
 
   state={
+
     assets:[],
+
     transactions:[],
+
     trips:[],
+
     categories:{
+
       income:["급여","부수입","용돈","이자","기타"],
-      expense:["식비","카페","교통","쇼핑","생활비","주거비","통신비","의료","여행","문화생활","기타"]
+
+      expense:[
+        "식비","카페","교통","쇼핑",
+        "생활비","주거비","통신비",
+        "의료","여행","문화생활","기타"
+      ]
+
     }
+
   };
 
+
   await save();
+
   render();
 
   alert("초기화가 완료되었습니다.");
+
 }
 
-/* START */
+
+/* =================================
+   START
+================================= */
 
 initialize();
 
