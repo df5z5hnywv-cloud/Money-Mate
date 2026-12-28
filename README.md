@@ -1,2 +1,2 @@
-# Money-Mate
+# 차곡
 AI 가계부
