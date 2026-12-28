@@ -953,7 +953,7 @@ const DB_VERSION = 2;
 
 let db;
 
-let state = emptyState();
+let state;
 
 let currentPage = "dashboard";
 
@@ -996,6 +996,7 @@ function emptyState() {
   };
 
 }
+state = emptyState();
 
 /* =====================================
    LANGUAGE
