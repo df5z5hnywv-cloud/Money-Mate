@@ -1,42 +1,19 @@
 <!DOCTYPE html>
 <html lang="ko">
-
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#29352F">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="차곡">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.json">
-
-<link rel="manifest" href="./manifest.json">
-
-<link rel="apple-touch-icon"
-      href="./icons/icon-192.png">
-
-<link rel="apple-touch-icon"
-      href="./icons/apple-touch-icon.png">
-
-<meta name="apple-mobile-web-app-capable" content="yes">
-
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="차곡">
 
-<meta name="theme-color" content="#29352F">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 
-<title>차곡 | 개인 자산관리</title>
-
-<link rel="manifest" href="./manifest.json">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<link rel="icon" href="./icon-192.png">
+<title>차곡</title>
 
 <style>
-
-/* =====================================
-   CHAGOK DESIGN SYSTEM
-===================================== */
-
 :root {
   --bg:#F5F5F0;
   --surface:#FFFFFF;
@@ -53,23 +30,26 @@
   --shadow:0 4px 20px rgba(30,40,32,.045);
 }
 
-body[data-theme="dark"] {
-  --bg:#141A16;
-  --surface:#202923;
-  --primary:#293A30;
-  --secondary:#91A596;
+body.dark {
+  --bg:#171D19;
+  --surface:#232B25;
+  --primary:#35483C;
+  --secondary:#91A795;
   --accent:#C3A77A;
-  --text:#E8EEE9;
-  --muted:#A0AAA2;
-  --border:#354139;
-  --red:#E18B80;
-  --blue:#91AFC3;
-  --green:#91B79A;
+  --text:#EDF0EB;
+  --muted:#A0AAA1;
+  --border:#39443C;
+  --red:#E28A80;
+  --blue:#8DAFC5;
+  --green:#91B69A;
   --shadow:0 4px 20px rgba(0,0,0,.15);
 }
 
-* {
-  box-sizing:border-box;
+* {box-sizing:border-box;}
+
+html {
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
 }
 
 body {
@@ -77,90 +57,23 @@ body {
   background:var(--bg);
   color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,
-  "Segoe UI","Noto Sans KR",sans-serif;
+  "Pretendard","Noto Sans KR","Segoe UI",sans-serif;
+  font-size:14px;
   transition:background .2s,color .2s;
 }
 
 button,input,select,textarea {
-  font:inherit;
+  font-family:inherit;
+  font-size:16px;
 }
 
-button {
-  cursor:pointer;
-}
+button {cursor:pointer;}
 
-a {
-  color:inherit;
-}
-
-/* =====================================
-   SPLASH SCREEN
-===================================== */
-
-.splash {
-  position:fixed;
-  inset:0;
-  z-index:1000;
-  background:#29352F;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
-  color:white;
-  transition:opacity .6s,visibility .6s;
-}
-
-.splash.hide {
-  opacity:0;
-  visibility:hidden;
-}
-
-.splash img {
-  width:150px;
-  height:150px;
-  object-fit:contain;
-  margin-bottom:20px;
-}
-
-.splash-title {
-  font-size:44px;
-  font-weight:800;
-  letter-spacing:8px;
-}
-
-.splash-subtitle {
-  font-size:13px;
-  color:#D0D8D0;
-  margin-top:16px;
-  letter-spacing:.5px;
-}
-
-.splash-loader {
-  width:35px;
-  height:3px;
-  background:#C3A77A;
-  margin-top:35px;
-  border-radius:5px;
-  animation:loading 1s infinite alternate;
-}
-
-@keyframes loading {
-  from {width:15px;opacity:.4}
-  to {width:60px;opacity:1}
-}
-
-/* =====================================
-   APP LAYOUT
-===================================== */
-
-.app {
-  display:flex;
-  min-height:100vh;
-}
+.app {display:flex;min-height:100vh;}
 
 .sidebar {
   width:250px;
-  background:var(--primary);
+  background:#29352F;
   color:white;
   position:fixed;
   inset:0 auto 0 0;
@@ -171,8 +84,8 @@ a {
 }
 
 .logo {
-  font-size:25px;
-  font-weight:800;
+  font-size:30px;
+  font-weight:850;
   letter-spacing:3px;
   padding:5px 15px;
 }
@@ -204,12 +117,12 @@ a {
   align-items:center;
   gap:13px;
   font-size:14px;
+  font-weight:500;
   margin-bottom:5px;
   transition:.2s;
 }
 
-.nav-item:hover,
-.nav-item.active {
+.nav-item:hover,.nav-item.active {
   background:#3D4B42;
   color:white;
 }
@@ -227,10 +140,6 @@ a {
   color:#A2ADA4;
   line-height:1.8;
 }
-
-/* =====================================
-   MAIN
-===================================== */
 
 .main {
   margin-left:250px;
@@ -263,9 +172,7 @@ a {
   color:var(--muted);
 }
 
-.content {
-  max-width:1400px;
-}
+.content {max-width:1400px;}
 
 .section-title {
   font-size:17px;
@@ -273,14 +180,10 @@ a {
   margin:30px 0 17px;
 }
 
-.grid {
-  display:grid;
-  gap:18px;
-}
-
-.grid-4 {grid-template-columns:repeat(4,1fr)}
-.grid-3 {grid-template-columns:repeat(3,1fr)}
-.grid-2 {grid-template-columns:repeat(2,1fr)}
+.grid {display:grid;gap:18px;}
+.grid-4 {grid-template-columns:repeat(4,1fr);}
+.grid-3 {grid-template-columns:repeat(3,1fr);}
+.grid-2 {grid-template-columns:repeat(2,1fr);}
 
 .panel {
   background:var(--surface);
@@ -307,13 +210,14 @@ a {
   font-weight:500;
 }
 
-.positive {color:var(--green)}
-.negative {color:var(--red)}
+.positive {color:var(--green);}
+.negative {color:var(--red);}
 
 .sub-text {
   color:var(--muted);
   font-size:11px;
   margin-top:10px;
+  line-height:1.8;
 }
 
 .primary-panel {
@@ -322,17 +226,8 @@ a {
   border:0;
 }
 
-.primary-panel .panel-title {
-  color:#B5C0B6;
-}
-
-.primary-panel .sub-text {
-  color:#AAB6AB;
-}
-
-/* =====================================
-   BUTTONS
-===================================== */
+.primary-panel .panel-title {color:#B5C0B6;}
+.primary-panel .sub-text {color:#AAB6AB;}
 
 .btn {
   border:1px solid var(--border);
@@ -340,7 +235,7 @@ a {
   border-radius:9px;
   background:var(--surface);
   color:var(--text);
-  font-size:12px;
+  font-size:13px;
   font-weight:600;
 }
 
@@ -355,9 +250,7 @@ a {
   border-color:#EAD5D2;
 }
 
-.btn:hover {
-  opacity:.85;
-}
+.btn:hover {opacity:.85;}
 
 .actions {
   display:flex;
@@ -365,19 +258,13 @@ a {
   flex-wrap:wrap;
 }
 
-/* =====================================
-   TABLE
-===================================== */
-
-.table-wrap {
-  overflow-x:auto;
-}
+.table-wrap {overflow-x:auto;}
 
 table {
   width:100%;
   border-collapse:collapse;
   font-size:13px;
-  min-width:680px;
+  min-width:650px;
 }
 
 th {
@@ -394,13 +281,24 @@ td {
   border-bottom:1px solid var(--border);
 }
 
-tr:last-child td {
-  border-bottom:0;
+tr:last-child td {border-bottom:0;}
+
+.tag {
+  padding:5px 9px;
+  border-radius:20px;
+  background:#F0F2ED;
+  font-size:10px;
 }
 
-/* =====================================
-   ASSET
-===================================== */
+.tag.income {
+  color:#718D79;
+  background:#EDF3EE;
+}
+
+.tag.expense {
+  color:#C56E65;
+  background:#F8EFED;
+}
 
 .asset-card {
   position:relative;
@@ -426,16 +324,12 @@ tr:last-child td {
 .asset-info {
   border-top:1px solid var(--border);
   padding-top:13px;
-  margin-top:13px;
+  margin-top:14px;
   display:flex;
   justify-content:space-between;
   gap:10px;
   font-size:12px;
 }
-
-/* =====================================
-   TRAVEL
-===================================== */
 
 .trip-card {
   display:flex;
@@ -453,36 +347,6 @@ tr:last-child td {
   color:var(--muted);
 }
 
-.budget-line {
-  padding:10px 0;
-  border-bottom:1px solid var(--border);
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  font-size:12px;
-}
-
-.budget-item-row {
-  display:grid;
-  grid-template-columns:1fr 1fr auto;
-  gap:8px;
-  margin-bottom:10px;
-}
-
-.budget-total {
-  padding:15px;
-  background:var(--bg);
-  border-radius:10px;
-  display:flex;
-  justify-content:space-between;
-  margin-top:15px;
-  font-weight:700;
-}
-
-/* =====================================
-   CALENDAR
-===================================== */
-
 .calendar-head {
   display:flex;
   justify-content:space-between;
@@ -495,13 +359,13 @@ tr:last-child td {
   grid-template-columns:repeat(7,1fr);
 }
 
-.calendar div.calendar-cell {
-  min-height:105px;
-  padding:7px;
+.calendar div {
+  min-height:95px;
+  padding:8px;
   border:1px solid var(--border);
   background:var(--surface);
   font-size:12px;
-  min-width:0;
+  overflow:hidden;
 }
 
 .calendar .weekday {
@@ -509,109 +373,59 @@ tr:last-child td {
   background:var(--bg);
   color:var(--muted);
   text-align:center;
-  display:flex;
-  align-items:center;
-  justify-content:center;
 }
 
-.calendar .today {
-  background:rgba(130,148,135,.13);
-}
-
-.calendar .other-month {
-  color:#9BA49C;
-}
+.calendar .today {background:rgba(130,148,135,.15);}
+.calendar .other-month {opacity:.35;}
 
 .calendar-event {
-  width:100%;
   display:block;
+  width:100%;
   border:0;
   text-align:left;
-  font-size:9px;
+  font-size:10px;
   padding:4px;
   margin-top:4px;
   border-radius:4px;
+  background:#E9EFE9;
+  color:#4E6956;
   overflow:hidden;
   white-space:nowrap;
   text-overflow:ellipsis;
-  cursor:pointer;
 }
 
-.event-income {
-  background:#EAF2EB;
-  color:#4E7657;
+.calendar-event.expense {background:#F8EFED;color:#B7655C;}
+.calendar-event.income {background:#EDF3EE;color:#4E7957;}
+.calendar-event.trip {background:#EAF0F7;color:#58758E;}
+.calendar-event.custom {background:#F5EFE4;color:#987A4D;}
+.calendar-event.loan {background:#F8EDEB;color:#B7655C;}
+.calendar-event.saving {background:#EDF3EE;color:#4E7957;}
+
+body.dark .calendar-event {
+  background:#35443A;
+  color:#C8DDCA;
 }
 
-.event-expense {
-  background:#F8ECEA;
-  color:#A95D55;
+body.dark .calendar-event.expense,
+body.dark .calendar-event.loan {
+  background:#493331;
+  color:#F0B4AC;
 }
 
-.event-card {
-  background:#EAEFF5;
-  color:#55738C;
+body.dark .calendar-event.trip {
+  background:#30404B;
+  color:#B6D0E4;
 }
 
-.event-trip {
-  background:#F4EFE4;
-  color:#8A7045;
+body.dark .calendar-event.custom {
+  background:#49402F;
+  color:#E6D1A6;
 }
-
-.event-custom {
-  background:#ECEAF4;
-  color:#74678D;
-}
-
-body[data-theme="dark"] .event-income {
-  background:#304638;
-  color:#B3D7B9;
-}
-
-body[data-theme="dark"] .event-expense {
-  background:#503432;
-  color:#F0B3A9;
-}
-
-body[data-theme="dark"] .event-card {
-  background:#304352;
-  color:#B5D0E3;
-}
-
-body[data-theme="dark"] .event-trip {
-  background:#4A4230;
-  color:#E5D1A6;
-}
-
-body[data-theme="dark"] .event-custom {
-  background:#40394E;
-  color:#D2C5EA;
-}
-
-.calendar-legend {
-  display:flex;
-  gap:15px;
-  flex-wrap:wrap;
-  font-size:11px;
-  color:var(--muted);
-  margin-top:20px;
-}
-
-.legend-dot {
-  display:inline-block;
-  width:8px;
-  height:8px;
-  border-radius:50%;
-  margin-right:5px;
-}
-
-/* =====================================
-   MODAL
-===================================== */
 
 .modal-overlay {
   position:fixed;
   inset:0;
-  background:rgba(15,22,17,.58);
+  background:rgba(15,22,17,.55);
   display:none;
   align-items:center;
   justify-content:center;
@@ -619,9 +433,7 @@ body[data-theme="dark"] .event-custom {
   padding:15px;
 }
 
-.modal-overlay.show {
-  display:flex;
-}
+.modal-overlay.show {display:flex;}
 
 .modal {
   width:100%;
@@ -629,7 +441,6 @@ body[data-theme="dark"] .event-custom {
   max-height:90vh;
   overflow-y:auto;
   background:var(--surface);
-  color:var(--text);
   border-radius:18px;
   padding:27px;
 }
@@ -639,13 +450,11 @@ body[data-theme="dark"] .event-custom {
   margin:0 0 25px;
 }
 
-.form-group {
-  margin-bottom:17px;
-}
+.form-group {margin-bottom:17px;}
 
 .form-group label {
   display:block;
-  font-size:12px;
+  font-size:13px;
   font-weight:650;
   margin-bottom:8px;
 }
@@ -654,13 +463,14 @@ body[data-theme="dark"] .event-custom {
 .form-group select,
 .form-group textarea {
   width:100%;
-  padding:13px;
+  padding:12px;
   border:1px solid var(--border);
   border-radius:9px;
   background:var(--bg);
   outline:none;
-  font-size:13px;
   color:var(--text);
+  font-size:16px;
+  min-height:45px;
 }
 
 .form-group input:focus,
@@ -681,26 +491,7 @@ body[data-theme="dark"] .event-custom {
   margin-top:25px;
 }
 
-.modal-actions button {
-  flex:1;
-}
-
-.detail-row {
-  display:flex;
-  justify-content:space-between;
-  gap:15px;
-  padding:13px 0;
-  border-bottom:1px solid var(--border);
-  font-size:13px;
-}
-
-.detail-row span:first-child {
-  color:var(--muted);
-}
-
-/* =====================================
-   EMPTY
-===================================== */
+.modal-actions button {flex:1;}
 
 .empty {
   padding:40px 15px;
@@ -710,22 +501,34 @@ body[data-theme="dark"] .event-custom {
   line-height:2;
 }
 
-/* =====================================
-   MOBILE
-===================================== */
-
-.mobile-nav {
-  display:none;
+.guide-item {
+  padding:17px 0;
+  border-bottom:1px solid var(--border);
 }
 
+.guide-item:last-child {border:0;}
+
+.guide-item h3 {
+  font-size:14px;
+  margin:0 0 8px;
+}
+
+.guide-item p {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.9;
+  margin:0;
+}
+
+.mobile-nav {display:none;}
+
 @media(max-width:1100px) {
-  .grid-4 {grid-template-columns:repeat(2,1fr)}
-  .main {padding:30px 25px}
+  .grid-4 {grid-template-columns:repeat(2,1fr);}
+  .main {padding:30px 25px;}
 }
 
 @media(max-width:700px) {
-
-  .sidebar {display:none}
+  .sidebar {display:none;}
 
   .main {
     margin:0;
@@ -733,20 +536,17 @@ body[data-theme="dark"] .event-custom {
     padding:23px 17px 105px;
   }
 
-  .topbar {margin-bottom:25px}
-
-  .page-title {font-size:21px}
+  .topbar {margin-bottom:25px;}
+  .page-title {font-size:21px;}
 
   .grid-4,.grid-3 {
-    grid-template-columns:repeat(2,1fr);
+    grid-template-columns:repeat(2,minmax(0,1fr));
     gap:10px;
   }
 
-  .grid-2 {grid-template-columns:1fr}
-
-  .panel {padding:17px}
-
-  .amount {font-size:20px}
+  .grid-2 {grid-template-columns:1fr;}
+  .panel {padding:16px;}
+  .amount {font-size:20px;}
 
   .mobile-nav {
     display:flex;
@@ -755,12 +555,12 @@ body[data-theme="dark"] .event-custom {
     left:0;
     right:0;
     height:72px;
+    padding-bottom:env(safe-area-inset-bottom);
     background:var(--surface);
     border-top:1px solid var(--border);
     justify-content:space-around;
     align-items:center;
     z-index:20;
-    padding-bottom:env(safe-area-inset-bottom);
   }
 
   .mobile-nav button {
@@ -770,192 +570,41 @@ body[data-theme="dark"] .event-custom {
     display:flex;
     flex-direction:column;
     gap:4px;
-    font-size:9px;
+    font-family:inherit;
+    font-size:11px;
+    font-weight:500;
+    line-height:1.3;
     align-items:center;
+    justify-content:center;
+    min-width:48px;
+    padding:5px 2px;
   }
 
   .mobile-nav button.active {
     color:var(--primary);
-    font-weight:700;
+    font-weight:750;
   }
 
-  body[data-theme="dark"] .mobile-nav button.active {
-    color:#D8E4DA;
-  }
+  .mobile-nav span {font-size:19px;}
 
-  .mobile-nav span {font-size:18px}
-
-  .calendar div.calendar-cell {
-    min-height:65px;
+  .calendar div {
+    min-height:62px;
     padding:4px;
     font-size:10px;
   }
 
   .calendar-event {
-    font-size:7px;
-    padding:3px;
+    font-size:8px;
+    padding:3px 2px;
   }
 
-  .form-row {grid-template-columns:1fr}
-
-  .budget-item-row {
-    grid-template-columns:1fr 1fr auto;
-  }
-
-}
-
-/* =========================================
-   CHAGOK 6.1
-   TYPOGRAPHY & MOBILE INPUT FIX
-========================================= */
-
-/* 통일된 글씨체 */
-
-:root {
-  --chagok-font:
-    -apple-system,
-    BlinkMacSystemFont,
-    "Apple SD Gothic Neo",
-    "Noto Sans KR",
-    "Malgun Gothic",
-    sans-serif;
-}
-
-html {
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-}
-
-body,
-body * {
-  font-family: var(--chagok-font);
-}
-
-button,
-input,
-select,
-textarea {
-  font-family: var(--chagok-font);
-}
-
-/* =========================================
-   하단 메뉴 글씨체 및 크기 통일
-========================================= */
-
-.mobile-nav button {
-  font-family: var(--chagok-font) !important;
-  font-size: 12px !important;
-  font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: -0.2px;
-}
-
-.mobile-nav button span:first-child {
-  font-size: 20px;
-  line-height: 1;
-}
-
-.mobile-nav button span:not(:first-child) {
-  font-size: 12px;
-}
-
-/* =========================================
-   여행 세부 예산 입력창 디자인 통일
-========================================= */
-
-.budget-item-row input {
-  width: 100%;
-  min-width: 0;
-  padding: 13px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--chagok-font);
-  font-size: 13px;
-  outline: none;
-}
-
-.budget-item-row input:focus {
-  border-color: var(--secondary);
-}
-
-/* =========================================
-   MOBILE INPUT ZOOM FIX
-========================================= */
-
-@media (max-width: 700px) {
-
-  /* 모든 입력창 자동 확대 방지 */
-
-  input,
-  select,
-  textarea,
-  .form-group input,
-  .form-group select,
-  .form-group textarea,
-  .budget-item-row input,
-  #tripForm input,
-  #tripForm select,
-  #tripForm textarea {
-    font-size: 16px !important;
-    line-height: 1.4;
-    font-family: var(--chagok-font) !important;
-  }
-
-  /* 날짜 및 시간 입력 */
-
-  input[type="date"],
-  input[type="datetime-local"],
-  input[type="time"],
-  input[type="month"] {
-    font-size: 16px !important;
-    min-height: 46px;
-  }
-
-  /* 여행 등록 입력창 */
-
-  .budget-item-row input {
-    min-height: 46px;
-    padding: 11px;
-  }
-
-  /* 하단 메뉴 */
-
-  .mobile-nav button {
-    font-size: 12px !important;
-    font-weight: 500;
-  }
-
-  .mobile-nav button span:not(:first-child) {
-    font-size: 12px !important;
-  }
-
+  .form-row {grid-template-columns:1fr;}
+  .modal {padding:20px;}
 }
 </style>
 </head>
 
 <body>
-
-<!-- SPLASH -->
-
-<div class="splash" id="splash">
-
-  <img src="./logo.png"
-       alt="차곡 로고"
-       onerror="this.style.display='none'">
-
-  <div class="splash-title">차곡</div>
-
-  <div class="splash-subtitle">
-    나의 소비를 기록하고, 자산의 흐름을 관리하다.
-  </div>
-
-  <div class="splash-loader"></div>
-
-</div>
-
-<!-- APP -->
 
 <div class="app">
 
@@ -966,7 +615,7 @@ textarea {
     <small>PERSONAL FINANCE</small>
   </div>
 
-  <div class="nav-label" data-i18n="workspace">WORKSPACE</div>
+  <div class="nav-label">WORKSPACE</div>
 
   <button class="nav-item active" data-page="dashboard">
     <span class="nav-icon">⌂</span>
@@ -993,7 +642,7 @@ textarea {
     <span data-i18n="travel">여행관리</span>
   </button>
 
-  <div class="nav-label" data-i18n="system">SYSTEM</div>
+  <div class="nav-label">SYSTEM</div>
 
   <button class="nav-item" data-page="settings">
     <span class="nav-icon">⚙</span>
@@ -1001,7 +650,7 @@ textarea {
   </button>
 
   <div class="sidebar-bottom">
-    CHAGOK PERSONAL FINANCE<br>
+    차곡 PERSONAL FINANCE<br>
     VERSION 6.0<br>
     LOCAL DATA STORAGE
   </div>
@@ -1011,14 +660,14 @@ textarea {
 <main class="main">
 
   <header class="topbar">
-
     <div>
       <div class="page-title" id="pageTitle">대시보드</div>
-      <div class="page-subtitle" id="pageSubtitle"></div>
+      <div class="page-subtitle" id="pageSubtitle">
+        나의 금융 현황을 한눈에 확인하세요.
+      </div>
     </div>
 
     <div class="date-label" id="today"></div>
-
   </header>
 
   <section class="content" id="content"></section>
@@ -1026,8 +675,6 @@ textarea {
 </main>
 
 </div>
-
-<!-- MOBILE NAV -->
 
 <nav class="mobile-nav">
 
@@ -1048,22 +695,15 @@ textarea {
 
   <button data-page="calendar">
     <span>▦</span>
-    <span data-i18n="calendarShort">일정</span>
+    <span data-i18n="schedule">일정</span>
   </button>
 
   <button data-page="travel">
     <span>✈</span>
-    <span data-i18n="travelShort">여행</span>
-  </button>
-
-  <button data-page="settings">
-    <span>⚙</span>
-    <span data-i18n="settingsShort">설정</span>
+    <span data-i18n="travel">여행</span>
   </button>
 
 </nav>
-
-<!-- MODAL -->
 
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal" id="modal"></div>
@@ -1072,555 +712,53 @@ textarea {
 <script>
 
 /* =====================================
-   CHAGOK 6.0
-   LOCAL INDEXEDDB
+   차곡 6.0
+   기존 FINORA_DATABASE 유지
 ===================================== */
 
-const DB_NAME = "CHAGOK_DATABASE";
-const DB_VERSION = 2;
+const DB_NAME="FINORA_DATABASE";
+const DB_VERSION=1;
 
 let db;
 
-let state;
-
-let currentPage = "dashboard";
-
-let calendarDate = new Date();
-
-const $ = id => document.getElementById(id);
-
-const DEFAULT_INCOME = [
-  "급여","부수입","용돈","이자","기타"
-];
-
-const DEFAULT_EXPENSE = [
-  "식비","카페","교통","쇼핑","생활비",
-  "주거비","통신비","의료","여행",
-  "문화생활","기타"
-];
-
-const DEFAULT_BUDGET = [
-  "교통비","숙박비","식비",
-  "관광·체험비","쇼핑비","기타 비용"
-];
-
-function emptyState() {
-
-  return {
-    assets:[],
-    transactions:[],
-    trips:[],
-    events:[],
-
-    categories:{
-      income:[...DEFAULT_INCOME],
-      expense:[...DEFAULT_EXPENSE]
-    },
-
-    settings:{
-      theme:"light",
-      language:"ko"
-    }
-  };
-
-}
-state = emptyState();
-
-/* =====================================
-   LANGUAGE
-===================================== */
-
-const LANG = {
-
-ko:{
-
-  dashboard:"대시보드",
-  assets:"자산관리",
-  transactions:"수입 · 지출",
-  calendar:"일정관리",
-  travel:"여행관리",
-  settings:"설정 및 사용설명서",
-
-  workspace:"WORKSPACE",
-  system:"SYSTEM",
-
-  home:"홈",
-  assetsShort:"자산",
-  history:"내역",
-  calendarShort:"일정",
-  travelShort:"여행",
-  settingsShort:"설정",
-
-  dashboardDesc:"나의 금융 현황을 한눈에 확인하세요.",
-  assetsDesc:"보유 계좌와 카드 정보를 관리하세요.",
-  transactionsDesc:"모든 금융 거래를 기록하고 관리하세요.",
-  calendarDesc:"금융 일정과 개인 일정을 통합 관리하세요.",
-  travelDesc:"여행 계획과 예산을 관리하세요.",
-  settingsDesc:"차곡 환경설정 및 사용 설명서.",
-
-  income:"수입",
-  expense:"지출",
-  monthlyIncome:"이번 달 수입",
-  monthlyExpense:"이번 달 지출",
-  monthlyBalance:"이번 달 잔액",
-  monthIncomeDesc:"이번 달 등록된 수입",
-  monthExpenseDesc:"이번 달 등록된 지출",
-  monthBalanceDesc:"수입 - 지출",
-
-  quickRegister:"빠른 등록",
-  recentTransactions:"최근 거래 내역",
-  upcomingSchedule:"다가오는 일정",
-
-  addIncome:"+ 수입 등록",
-  addExpense:"+ 지출 등록",
-  addAsset:"+ 자산 등록",
-  addTrip:"+ 여행 등록",
-  addBank:"+ 은행 계좌 등록",
-  addCard:"+ 카드 등록",
-  addEvent:"+ 일정 추가",
-
-  bankAccounts:"은행 계좌",
-  cards:"보유 카드",
-  bankAccount:"은행 계좌",
-  creditCard:"신용카드",
-
-  emptyBanks:"등록된 은행 계좌가 없습니다.",
-  emptyCards:"등록된 카드가 없습니다.",
-  noTransactions:"등록된 거래 내역이 없습니다.",
-  noUpcoming:"등록된 예정 일정이 없습니다.",
-  noTrips:"등록된 여행 계획이 없습니다.",
-
-  bankName:"은행 / 카드사",
-  assetName:"계좌 / 카드 이름",
-  number:"계좌 / 카드 번호",
-  balance:"현재 계좌 잔액",
-  paymentDay:"카드 결제일",
-  cardLimit:"카드 한도",
-  lumpSum:"일시불 결제 예정 금액",
-  installmentBalance:"현재 할부 잔액",
-
-  type:"종류",
-  name:"이름",
-  amount:"금액",
-  registrationDate:"등록일시",
-  registrationAuto:"저장 시 현재 날짜와 시간이 자동 기록됩니다.",
-  dueDate:"결제일 / 입금 예정일",
-  category:"카테고리",
-  paymentMethod:"결제 수단 / 입금 계좌",
-  installmentMonths:"할부 개월 수",
-  monthlyInstallment:"월 할부 납부액",
-  monthlyInstallmentDesc:"개별 거래에 해당하는 월 납부액을 입력하세요.",
-  trip:"연결 여행",
-  tripBudgetCategory:"여행 예산 항목",
-  memo:"메모",
-
-  date:"날짜",
-  title:"내용",
-  method:"수단",
-  management:"관리",
-
-  save:"저장하기",
-  cancel:"취소",
-  edit:"수정",
-  delete:"삭제",
-  close:"닫기",
-  select:"선택 안 함",
-
-  bank:"은행",
-  card:"카드",
-
-  tripRegister:"여행 계획 등록",
-  tripEdit:"여행 계획 수정",
-  tripType:"여행 유형",
-  domestic:"국내",
-  international:"해외",
-  region:"여행 지역",
-  country:"국가",
-  city:"도시 / 지역",
-  startDate:"출발일",
-  endDate:"귀가일",
-  people:"여행 인원",
-  budget:"예상 비용",
-  budgetDetail:"예상 비용 세부 설정",
-  budgetCategory:"예산 항목",
-  addBudgetItem:"+ 예산 항목 추가",
-  totalBudget:"전체 예상 비용",
-  actualExpense:"실제 지출",
-  remainingBudget:"남은 예산",
-  budgetUsage:"예산 사용률",
-  addBudgetName:"항목명",
-  addBudgetAmount:"예상 금액",
-  unclassified:"미분류 지출",
-
-  travelPlans:"나의 여행 계획",
-  travelType:"여행 구분",
-  transport:"교통비",
-  accommodation:"숙박비",
-  food:"식비",
-  tourism:"관광·체험비",
-  shopping:"쇼핑비",
-  other:"기타 비용",
-
-  calendarLegend:"일정 구분",
-  legendIncome:"수입",
-  legendExpense:"지출",
-  legendCard:"카드 결제일",
-  legendTrip:"여행",
-  legendCustom:"개인 일정",
-
-  monthlySchedule:"이번 달 일정",
-  previousMonth:"이전 달",
-  nextMonth:"다음 달",
-
-  eventRegister:"일정 등록",
-  eventTitle:"일정명",
-  eventCategory:"일정 분류",
-  personal:"개인",
-  finance:"금융",
-  repeat:"반복 설정",
-  noRepeat:"반복 없음",
-  weekly:"매주",
-  monthly:"매월",
-  yearly:"매년",
-  eventTime:"시간",
-
-  theme:"화면 테마",
-  light:"라이트 모드",
-  dark:"다크 모드",
-  language:"언어 설정",
-  korean:"한국어",
-  english:"English",
-
-  dataManagement:"데이터 관리",
-  backup:"데이터 백업",
-  backupDesc:"등록한 모든 데이터를 JSON 파일로 저장합니다.",
-  backupButton:"데이터 백업하기",
-  restore:"데이터 복원",
-  restoreDesc:"기존에 백업한 JSON 파일을 불러옵니다.",
-  restoreButton:"백업 파일 불러오기",
-
-  guide:"사용 설명서",
-  guideDashboard:"01. 대시보드",
-  guideAssets:"02. 자산관리",
-  guideTransactions:"03. 수입 및 지출",
-  guideCalendar:"04. 일정관리",
-  guideTravel:"05. 여행관리",
-  guideSettings:"06. 설정 및 데이터 관리",
-  guideStorage:"07. 데이터 저장 방식",
-  guidePWA:"08. 앱 설치 및 사용",
-
-  guideDashboardText:"이번 달 수입, 지출, 잔액을 확인할 수 있습니다. 순자산은 자동 계산하지 않습니다.",
-  guideAssetsText:"은행 계좌와 카드를 등록합니다. 카드에는 결제일, 한도, 일시불 결제 예정 금액, 현재 할부 잔액을 입력할 수 있습니다.",
-  guideTransactionsText:"거래 저장 시 등록일시가 자동 기록됩니다. 결제일 또는 입금 예정일을 지정하면 캘린더에 표시됩니다. 할부는 개별 거래마다 설정합니다.",
-  guideCalendarText:"수입·지출 예정일, 카드 결제일, 여행 일정 및 직접 등록한 일정을 확인할 수 있습니다. 일정 항목을 누르면 상세 정보를 확인할 수 있습니다.",
-  guideTravelText:"국내·해외 여행을 구분하고 예산을 항목별로 입력할 수 있습니다. 여행에 연결된 지출은 실제 사용 금액에 반영됩니다.",
-  guideSettingsText:"라이트·다크 모드 및 한국어·영어를 선택할 수 있습니다. 설정은 기기 내부에 저장됩니다.",
-  guideStorageText:"차곡은 IndexedDB를 이용해 현재 브라우저의 기기 내부에 데이터를 저장합니다. 서버로 금융 데이터를 전송하지 않습니다. 브라우저 데이터 삭제에 대비해 정기적으로 백업하세요.",
-  guidePWAText:"지원 브라우저에서 홈 화면에 추가하면 차곡을 독립 앱처럼 실행할 수 있습니다. 오프라인에서도 저장된 앱 화면과 기본 기능을 사용할 수 있습니다.",
-
-  reset:"전체 데이터 초기화",
-  resetDesc:"모든 데이터를 삭제합니다. 복구할 수 없습니다.",
-
-  confirmDelete:"삭제하시겠습니까?",
-  confirmReset:"정말 모든 데이터를 삭제할까요?",
-  confirmRestore:"현재 데이터를 백업 파일의 데이터로 교체할까요?",
-  saved:"저장되었습니다.",
-  deleted:"삭제되었습니다.",
-  restored:"데이터 복원이 완료되었습니다.",
-  resetComplete:"초기화가 완료되었습니다.",
-  invalidBackup:"올바른 백업 파일이 아닙니다.",
-  enterAmount:"금액을 입력해주세요.",
-  invalidDate:"귀가일은 출발일보다 빠를 수 없습니다.",
-
-  registered:"등록됨",
-  start:"출발",
-  departure:"출발일",
-  return:"귀가일",
-  cardPayment:"카드 결제",
-  scheduledPayment:"예정 결제",
-  transactionDetail:"거래 상세",
-  tripDetail:"여행 상세",
-  cardDetail:"카드 결제 상세",
-  eventDetail:"일정 상세",
-
-  currency:"원",
-  noData:"등록된 정보가 없습니다."
-
-},
-
-en:{
-
-  dashboard:"Dashboard",
-  assets:"Assets",
-  transactions:"Income · Expense",
-  calendar:"Calendar",
-  travel:"Travel",
-  settings:"Settings & Guide",
-
-  workspace:"WORKSPACE",
-  system:"SYSTEM",
-
-  home:"Home",
-  assetsShort:"Assets",
-  history:"History",
-  calendarShort:"Calendar",
-  travelShort:"Travel",
-  settingsShort:"Settings",
-
-  dashboardDesc:"View your financial overview.",
-  assetsDesc:"Manage your bank accounts and cards.",
-  transactionsDesc:"Record and manage your transactions.",
-  calendarDesc:"Manage financial and personal schedules.",
-  travelDesc:"Manage your trips and budgets.",
-  settingsDesc:"Chagok preferences and user guide.",
-
-  income:"Income",
-  expense:"Expense",
-  monthlyIncome:"Monthly Income",
-  monthlyExpense:"Monthly Expense",
-  monthlyBalance:"Monthly Balance",
-  monthIncomeDesc:"Income recorded this month",
-  monthExpenseDesc:"Expenses recorded this month",
-  monthBalanceDesc:"Income - Expense",
-
-  quickRegister:"Quick Actions",
-  recentTransactions:"Recent Transactions",
-  upcomingSchedule:"Upcoming Schedule",
-
-  addIncome:"+ Add Income",
-  addExpense:"+ Add Expense",
-  addAsset:"+ Add Asset",
-  addTrip:"+ Add Trip",
-  addBank:"+ Add Bank Account",
-  addCard:"+ Add Card",
-  addEvent:"+ Add Event",
-
-  bankAccounts:"Bank Accounts",
-  cards:"Cards",
-  bankAccount:"Bank Account",
-  creditCard:"Credit Card",
-
-  emptyBanks:"No bank accounts registered.",
-  emptyCards:"No cards registered.",
-  noTransactions:"No transactions registered.",
-  noUpcoming:"No upcoming schedules.",
-  noTrips:"No trips registered.",
-
-  bankName:"Bank / Card Issuer",
-  assetName:"Account / Card Name",
-  number:"Account / Card Number",
-  balance:"Current Balance",
-  paymentDay:"Payment Day",
-  cardLimit:"Card Limit",
-  lumpSum:"Upcoming One-time Payment",
-  installmentBalance:"Outstanding Installment Balance",
-
-  type:"Type",
-  name:"Name",
-  amount:"Amount",
-  registrationDate:"Registered At",
-  registrationAuto:"Current date and time are recorded automatically when saved.",
-  dueDate:"Payment / Deposit Date",
-  category:"Category",
-  paymentMethod:"Payment Method / Account",
-  installmentMonths:"Installment Months",
-  monthlyInstallment:"Monthly Installment",
-  monthlyInstallmentDesc:"Enter the monthly payment for this individual transaction.",
-  trip:"Linked Trip",
-  tripBudgetCategory:"Trip Budget Category",
-  memo:"Memo",
-
-  date:"Date",
-  title:"Title",
-  method:"Method",
-  management:"Manage",
-
-  save:"Save",
-  cancel:"Cancel",
-  edit:"Edit",
-  delete:"Delete",
-  close:"Close",
-  select:"Not selected",
-
-  bank:"Bank",
-  card:"Card",
-
-  tripRegister:"Register Trip",
-  tripEdit:"Edit Trip",
-  tripType:"Trip Type",
-  domestic:"Domestic",
-  international:"International",
-  region:"Region",
-  country:"Country",
-  city:"City / Area",
-  startDate:"Departure Date",
-  endDate:"Return Date",
-  people:"Travelers",
-  budget:"Estimated Cost",
-  budgetDetail:"Detailed Budget",
-  budgetCategory:"Budget Category",
-  addBudgetItem:"+ Add Budget Item",
-  totalBudget:"Total Estimated Budget",
-  actualExpense:"Actual Expenses",
-  remainingBudget:"Remaining Budget",
-  budgetUsage:"Budget Usage",
-  addBudgetName:"Category",
-  addBudgetAmount:"Estimated Amount",
-  unclassified:"Unclassified Expenses",
-
-  travelPlans:"My Trips",
-  travelType:"Trip Type",
-  transport:"Transportation",
-  accommodation:"Accommodation",
-  food:"Food",
-  tourism:"Activities",
-  shopping:"Shopping",
-  other:"Other",
-
-  calendarLegend:"Schedule Types",
-  legendIncome:"Income",
-  legendExpense:"Expense",
-  legendCard:"Card Payment",
-  legendTrip:"Trip",
-  legendCustom:"Personal",
-
-  monthlySchedule:"Monthly Schedule",
-  previousMonth:"Previous Month",
-  nextMonth:"Next Month",
-
-  eventRegister:"Add Schedule",
-  eventTitle:"Schedule Title",
-  eventCategory:"Category",
-  personal:"Personal",
-  finance:"Finance",
-  repeat:"Repeat",
-  noRepeat:"None",
-  weekly:"Weekly",
-  monthly:"Monthly",
-  yearly:"Yearly",
-  eventTime:"Time",
-
-  theme:"Theme",
-  light:"Light Mode",
-  dark:"Dark Mode",
-  language:"Language",
-  korean:"한국어",
-  english:"English",
-
-  dataManagement:"Data Management",
-  backup:"Data Backup",
-  backupDesc:"Save all registered data as a JSON file.",
-  backupButton:"Back Up Data",
-  restore:"Data Restore",
-  restoreDesc:"Load a previously saved JSON file.",
-  restoreButton:"Restore Backup",
-
-  guide:"User Guide",
-  guideDashboard:"01. Dashboard",
-  guideAssets:"02. Assets",
-  guideTransactions:"03. Income & Expenses",
-  guideCalendar:"04. Calendar",
-  guideTravel:"05. Travel",
-  guideSettings:"06. Settings & Data",
-  guideStorage:"07. Data Storage",
-  guidePWA:"08. App Installation",
-
-  guideDashboardText:"View monthly income, expenses and balance. Net worth is not automatically calculated.",
-  guideAssetsText:"Register bank accounts and cards. Card settings include payment day, limit, one-time payment amount and outstanding installments.",
-  guideTransactionsText:"Registration date and time are recorded automatically. Set a payment or deposit date to display it on the calendar. Installments are managed per transaction.",
-  guideCalendarText:"View income and expense dates, card payment dates, trips and personal schedules. Select an item to see its details.",
-  guideTravelText:"Choose domestic or international trips and enter budgets by category. Linked expenses are reflected in actual spending.",
-  guideSettingsText:"Choose light or dark mode and Korean or English. Preferences are saved on this device.",
-  guideStorageText:"Chagok uses IndexedDB to store data on this device. Financial data is not sent to a server. Back up regularly.",
-  guidePWAText:"Add Chagok to your home screen to use it like a standalone app. The cached app and basic functions are available offline.",
-
-  reset:"Reset All Data",
-  resetDesc:"All data will be permanently deleted.",
-
-  confirmDelete:"Are you sure you want to delete this?",
-  confirmReset:"Delete all data?",
-  confirmRestore:"Replace current data with this backup?",
-  saved:"Saved.",
-  deleted:"Deleted.",
-  restored:"Data restored.",
-  resetComplete:"Reset completed.",
-  invalidBackup:"Invalid backup file.",
-  enterAmount:"Please enter an amount.",
-  invalidDate:"Return date cannot be earlier than departure date.",
-
-  registered:"Registered",
-  start:"Departure",
-  departure:"Departure",
-  return:"Return",
-  cardPayment:"Card Payment",
-  scheduledPayment:"Scheduled Payment",
-  transactionDetail:"Transaction Details",
-  tripDetail:"Trip Details",
-  cardDetail:"Card Payment Details",
-  eventDetail:"Schedule Details",
-
-  currency:"KRW",
-  noData:"No data registered."
-
-}
-
-};
-
-function t(key) {
-  const lang = state.settings.language || "ko";
-  return LANG[lang][key] || LANG.ko[key] || key;
-}
-
-const CATEGORY_EN = {
-  "급여":"Salary",
-  "부수입":"Side Income",
-  "용돈":"Allowance",
-  "이자":"Interest",
-  "기타":"Other",
-  "식비":"Food",
-  "카페":"Cafe",
-  "교통":"Transportation",
-  "쇼핑":"Shopping",
-  "생활비":"Living Expenses",
-  "주거비":"Housing",
-  "통신비":"Telecom",
-  "의료":"Medical",
-  "여행":"Travel",
-  "문화생활":"Entertainment"
-};
-
-function categoryLabel(value) {
-  if(state.settings.language==="en") {
-    return CATEGORY_EN[value] || value;
+let state={
+  assets:[],
+  transactions:[],
+  trips:[],
+  events:[],
+  categories:{
+    income:["급여","부수입","용돈","이자","기타"],
+    expense:["식비","카페","교통","쇼핑","생활비","주거비","통신비","의료","여행","문화생활","기타"]
+  },
+  settings:{
+    theme:"light",
+    language:"ko"
   }
-  return value;
+};
+
+let currentPage="dashboard";
+let calendarDate=new Date();
+let calendarEventMap={};
+
+const $=id=>document.getElementById(id);
+
+const money=n=>new Intl.NumberFormat("ko-KR").format(Number(n)||0);
+
+const uid=()=>crypto.randomUUID
+  ?crypto.randomUUID()
+  :Date.now().toString(36)+Math.random().toString(36).slice(2);
+
+const today=()=>{
+  const d=new Date();
+  return dateKey(d);
+};
+
+function dateKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
-
-function budgetLabel(value) {
-
-  const map = {
-    "교통비":"transport",
-    "숙박비":"accommodation",
-    "식비":"food",
-    "관광·체험비":"tourism",
-    "쇼핑비":"shopping",
-    "기타 비용":"other"
-  };
-
-  return map[value] ? t(map[value]) : value;
-}
-
-/* =====================================
-   UTILITIES
-===================================== */
-
-const uid = () =>
-  crypto.randomUUID
-    ? crypto.randomUUID()
-    : Date.now().toString(36)+Math.random().toString(36).slice(2);
 
 function esc(value) {
-  return String(value ?? "").replace(/[&<>"']/g,c=>({
+  return String(value??"").replace(/[&<>"']/g,c=>({
     "&":"&amp;",
     "<":"&lt;",
     ">":"&gt;",
@@ -1629,49 +767,28 @@ function esc(value) {
   }[c]));
 }
 
-function pad(n) {
-  return String(n).padStart(2,"0");
+function num(value) {
+  return Number(String(value??"").replace(/[^\d.-]/g,""))||0;
 }
 
-function today() {
-
-  const d = new Date();
-
-  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-
+function sum(arr,fn) {
+  return arr.reduce((a,b)=>a+fn(b),0);
 }
 
-function localDateTime(d=new Date()) {
-
-  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-
+function monthKey() {
+  return today().slice(0,7);
 }
 
-function formatDate(value) {
-
+function createdText(t) {
+  const value=t.createdAt || (t.date ? t.date+"T00:00:00":"");
   if(!value) return "-";
 
-  const [y,m,d] = value.slice(0,10).split("-").map(Number);
+  const d=new Date(value);
 
-  if(!y || !m || !d) return value;
-
-  return new Date(y,m-1,d).toLocaleDateString(
-    state.settings.language==="en" ? "en-US" : "ko-KR",
-    {year:"numeric",month:"short",day:"numeric"}
-  );
-
-}
-
-function formatDateTime(value) {
-
-  if(!value) return "-";
-
-  const d = new Date(value);
-
-  if(isNaN(d)) return value;
+  if(isNaN(d.getTime())) return t.date||"-";
 
   return d.toLocaleString(
-    state.settings.language==="en" ? "en-US" : "ko-KR",
+    state.settings.language==="en"?"en-US":"ko-KR",
     {
       year:"numeric",
       month:"2-digit",
@@ -1680,307 +797,384 @@ function formatDateTime(value) {
       minute:"2-digit"
     }
   );
-
 }
 
-function money(value) {
+/* LANGUAGE */
 
-  return new Intl.NumberFormat(
-    state.settings.language==="en" ? "en-US" : "ko-KR"
-  ).format(Number(value)||0);
+const dictionary={
+  ko:{
+    dashboard:"대시보드",
+    assets:"자산관리",
+    transactions:"수입 · 지출",
+    calendar:"일정관리",
+    travel:"여행관리",
+    settings:"설정 및 사용설명서",
+    home:"홈",
+    assetsShort:"자산",
+    history:"내역",
+    schedule:"일정",
+    subtitle:"나의 금융 현황을 한눈에 확인하세요.",
+    bankBalance:"은행 계좌 잔액",
+    savingsBalance:"예금·적금 잔액",
+    loanBalance:"남은 대출 원금",
+    income:"이번 달 수입",
+    expense:"이번 달 지출",
+    monthlyBalance:"이번 달 잔액",
+    quick:"빠른 등록",
+    addIncome:"+ 수입 등록",
+    addExpense:"+ 지출 등록",
+    addAsset:"+ 자산 등록",
+    addTrip:"+ 여행 등록",
+    recent:"최근 거래 내역",
+    upcoming:"다가오는 일정",
+    noTransactions:"아직 등록된 거래 내역이 없습니다.",
+    bank:"은행 계좌",
+    card:"신용카드",
+    savings:"적금",
+    deposit:"예금",
+    loan:"대출",
+    addBank:"+ 은행 계좌 등록",
+    addCard:"+ 카드 등록",
+    addSavings:"+ 적금 등록",
+    addDeposit:"+ 예금 등록",
+    addLoan:"+ 대출 등록",
+    transactionDate:"등록일시",
+    title:"내용",
+    category:"분류",
+    method:"수단",
+    amount:"금액",
+    management:"관리",
+    edit:"수정",
+    delete:"삭제",
+    save:"저장하기",
+    cancel:"취소",
+    institution:"금융기관",
+    name:"상품명 / 계좌명",
+    number:"계좌 / 카드 번호 (선택)",
+    balance:"현재 잔액",
+    paymentDay:"매월 납입일",
+    limit:"카드 한도",
+    installmentBalance:"현재 할부 잔액",
+    oneTimeBalance:"일시불 결제 금액",
+    currentBalance:"현재 적립 금액",
+    monthlyPayment:"월 납입 금액",
+    interestRate:"금리 (%)",
+    startDate:"가입일",
+    maturityDate:"만기일",
+    originalAmount:"최초 대출 금액",
+    remainingPrincipal:"현재 남은 원금",
+    monthlyRepayment:"월 상환 금액",
+    date:"날짜",
+    dueDate:"결제 / 입금 예정일",
+    transactionType:"거래 종류",
+    content:"거래 내용",
+    paymentMethod:"결제 수단 / 입금 계좌",
+    installments:"할부 개월 수",
+    installmentMonthly:"월 할부금",
+    memo:"메모",
+    tripLink:"연결 여행",
+    destination:"여행 지역",
+    domestic:"국내",
+    overseas:"해외",
+    departure:"출발일",
+    returnDate:"귀가일",
+    budget:"여행 총예산",
+    expectedCosts:"세부 예상 비용",
+    transportation:"교통비",
+    accommodation:"숙박비",
+    food:"식비",
+    activities:"관광·액티비티",
+    shopping:"쇼핑",
+    other:"기타 비용",
+    estimated:"예상 비용 합계",
+    spent:"현재 지출",
+    remaining:"남은 예산",
+    addTripPlan:"+ 여행 계획 등록",
+    addSchedule:"+ 일정 추가",
+    guide:"사용 설명서",
+    backup:"데이터 백업",
+    restore:"데이터 복원",
+    theme:"화면 테마",
+    language:"언어 설정",
+    light:"라이트 모드",
+    dark:"다크 모드",
+    korean:"한국어",
+    english:"English",
+    reset:"전체 데이터 초기화",
+    noAssets:"등록된 자산이 없습니다.",
+    noTrips:"아직 등록된 여행 계획이 없습니다.",
+    noSchedule:"등록된 일정이 없습니다.",
+    customSchedule:"개인 일정",
+    scheduleTitle:"일정 제목",
+    scheduleDate:"일정 날짜",
+    detail:"상세 내용",
+    registration:"등록일시는 현재 시간으로 자동 기록됩니다.",
+    account:"은행 계좌",
+    cardType:"신용카드",
+    trip:"여행",
+    event:"일정"
+  },
+  en:{
+    dashboard:"Dashboard",
+    assets:"Assets",
+    transactions:"Income · Expenses",
+    calendar:"Calendar",
+    travel:"Travel",
+    settings:"Settings & Guide",
+    home:"Home",
+    assetsShort:"Assets",
+    history:"History",
+    schedule:"Calendar",
+    subtitle:"Check your financial status at a glance.",
+    bankBalance:"Bank balance",
+    savingsBalance:"Savings & deposits",
+    loanBalance:"Outstanding loans",
+    income:"Monthly income",
+    expense:"Monthly expenses",
+    monthlyBalance:"Monthly balance",
+    quick:"Quick actions",
+    addIncome:"+ Add income",
+    addExpense:"+ Add expense",
+    addAsset:"+ Add asset",
+    addTrip:"+ Add trip",
+    recent:"Recent transactions",
+    upcoming:"Upcoming schedules",
+    noTransactions:"No transactions yet.",
+    bank:"Bank account",
+    card:"Credit card",
+    savings:"Savings",
+    deposit:"Deposit",
+    loan:"Loan",
+    addBank:"+ Add bank account",
+    addCard:"+ Add credit card",
+    addSavings:"+ Add savings",
+    addDeposit:"+ Add deposit",
+    addLoan:"+ Add loan",
+    transactionDate:"Registered at",
+    title:"Title",
+    category:"Category",
+    method:"Method",
+    amount:"Amount",
+    management:"Manage",
+    edit:"Edit",
+    delete:"Delete",
+    save:"Save",
+    cancel:"Cancel",
+    institution:"Financial institution",
+    name:"Product / Account name",
+    number:"Account / Card number (optional)",
+    balance:"Current balance",
+    paymentDay:"Monthly payment day",
+    limit:"Credit limit",
+    installmentBalance:"Installment balance",
+    oneTimeBalance:"One-time payment amount",
+    currentBalance:"Current savings",
+    monthlyPayment:"Monthly deposit",
+    interestRate:"Interest rate (%)",
+    startDate:"Start date",
+    maturityDate:"Maturity date",
+    originalAmount:"Original loan amount",
+    remainingPrincipal:"Remaining principal",
+    monthlyRepayment:"Monthly repayment",
+    date:"Date",
+    dueDate:"Due date",
+    transactionType:"Transaction type",
+    content:"Description",
+    paymentMethod:"Payment method / Account",
+    installments:"Installment months",
+    installmentMonthly:"Monthly installment",
+    memo:"Memo",
+    tripLink:"Linked trip",
+    destination:"Destination",
+    domestic:"Domestic",
+    overseas:"Overseas",
+    departure:"Departure",
+    returnDate:"Return",
+    budget:"Total trip budget",
+    expectedCosts:"Estimated expenses",
+    transportation:"Transportation",
+    accommodation:"Accommodation",
+    food:"Food",
+    activities:"Activities",
+    shopping:"Shopping",
+    other:"Other",
+    estimated:"Estimated total",
+    spent:"Spent",
+    remaining:"Remaining budget",
+    addTripPlan:"+ Add trip plan",
+    addSchedule:"+ Add schedule",
+    guide:"User guide",
+    backup:"Backup data",
+    restore:"Restore data",
+    theme:"Appearance",
+    language:"Language",
+    light:"Light mode",
+    dark:"Dark mode",
+    korean:"한국어",
+    english:"English",
+    reset:"Reset all data",
+    noAssets:"No assets registered.",
+    noTrips:"No trips registered.",
+    noSchedule:"No schedules registered.",
+    customSchedule:"Personal schedule",
+    scheduleTitle:"Schedule title",
+    scheduleDate:"Schedule date",
+    detail:"Details",
+    registration:"Registration time is automatically recorded.",
+    account:"Bank account",
+    cardType:"Credit card",
+    trip:"Trip",
+    event:"Schedule"
+  }
+};
 
+function tr(key) {
+  return dictionary[state.settings.language]?.[key]
+    ||dictionary.ko[key]
+    ||key;
 }
 
-function currency(value) {
-  return `${money(value)} ${t("currency")}`;
-}
+function applyLanguage() {
+  document.documentElement.lang=state.settings.language;
 
-function num(value) {
-  return Number(String(value||"").replace(/[^\d.-]/g,""))||0;
-}
-
-function monthKey(value=today()) {
-  return value.slice(0,7);
-}
-
-function sum(arr,fn) {
-  return arr.reduce((a,b)=>a+fn(b),0);
-}
-
-function dateKey(d) {
-  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-}
-
-function daysInMonth(year,month) {
-  return new Date(year,month+1,0).getDate();
-}
-
-function registeredDate(t) {
-  return (t.registeredAt || t.date || "").slice(0,10);
-}
-
-function registeredSort(t) {
-  return t.registeredAt || `${t.date||""}T00:00:00`;
-}
-
-/* =====================================
-   DATA MIGRATION
-===================================== */
-
-function normalizeState(raw={}) {
-
-  const base = emptyState();
-
-  const data = {
-    ...base,
-    ...raw
-  };
-
-  data.assets = (raw.assets||[]).map(a=>{
-
-    const item = {...a};
-
-    delete item.monthlyInstallment;
-
-    return {
-      ...item,
-      balance:num(item.balance),
-      limit:num(item.limit),
-      paymentDay:num(item.paymentDay),
-      installmentBalance:num(item.installmentBalance),
-      lumpSumAmount:num(
-        item.lumpSumAmount ??
-        item.singlePaymentAmount ??
-        0
-      )
-    };
-
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    el.textContent=tr(el.dataset.i18n);
   });
-
-  data.transactions = (raw.transactions||[]).map(x=>{
-
-    const registeredAt =
-      x.registeredAt ||
-      (x.date ? `${x.date}T00:00:00` : localDateTime());
-
-    return {
-      ...x,
-      registeredAt,
-      date:registeredAt.slice(0,10),
-      amount:num(x.amount),
-      installments:num(x.installments)||1,
-      installmentMonthly:num(x.installmentMonthly),
-      tripBudgetItemId:x.tripBudgetItemId||""
-    };
-
-  });
-
-  data.trips = (raw.trips||[]).map(x=>{
-
-    const tripType=x.tripType||"domestic";
-
-    let budgetItems;
-
-    if(Array.isArray(x.budgetItems)) {
-
-      budgetItems=x.budgetItems.map(b=>({
-        id:b.id||uid(),
-        name:b.name||"기타 비용",
-        amount:num(b.amount)
-      }));
-
-    } else {
-
-      budgetItems=[{
-        id:uid(),
-        name:"기존 예상 비용",
-        amount:num(x.budget)
-      }];
-
-    }
-
-    return {
-      ...x,
-      tripType,
-      region:x.region || (
-        tripType==="domestic" ? x.destination||"" : ""
-      ),
-      country:x.country||"",
-      city:x.city||"",
-      people:num(x.people)||1,
-      budgetItems,
-      budget:sum(budgetItems,b=>b.amount)
-    };
-
-  });
-
-  data.events = Array.isArray(raw.events)
-    ? raw.events.map(e=>({...e}))
-    : [];
-
-  data.categories = {
-    income:raw.categories?.income || [...DEFAULT_INCOME],
-    expense:raw.categories?.expense || [...DEFAULT_EXPENSE]
-  };
-
-  data.settings = {
-    theme:raw.settings?.theme==="dark" ? "dark" : "light",
-    language:raw.settings?.language==="en" ? "en" : "ko"
-  };
-
-  return data;
-
 }
 
-/* =====================================
-   DATABASE
-===================================== */
+function applyTheme() {
+  document.body.classList.toggle(
+    "dark",
+    state.settings.theme==="dark"
+  );
+}
+
+/* DATABASE */
 
 function openDatabase() {
-
   return new Promise((resolve,reject)=>{
-
     const request=indexedDB.open(DB_NAME,DB_VERSION);
 
     request.onupgradeneeded=e=>{
-
       const database=e.target.result;
 
       if(!database.objectStoreNames.contains("storage")) {
         database.createObjectStore("storage");
       }
-
     };
 
     request.onsuccess=e=>resolve(e.target.result);
-
     request.onerror=()=>reject(request.error);
-
   });
-
 }
 
 function dbGet(key) {
-
   return new Promise((resolve,reject)=>{
-
     const tx=db.transaction("storage","readonly");
-
     const req=tx.objectStore("storage").get(key);
 
     req.onsuccess=()=>resolve(req.result);
-
     req.onerror=()=>reject(req.error);
-
   });
-
 }
 
 function dbPut(key,value) {
-
   return new Promise((resolve,reject)=>{
-
     const tx=db.transaction("storage","readwrite");
 
     tx.objectStore("storage").put(value,key);
 
     tx.oncomplete=resolve;
-
     tx.onerror=()=>reject(tx.error);
-
   });
-
 }
 
 async function save() {
   await dbPut("appState",state);
 }
 
-/* =====================================
-   SETTINGS
-===================================== */
+async function initialize() {
+  try {
+    db=await openDatabase();
 
-function applyTheme() {
+    const saved=await dbGet("appState");
 
-  document.body.dataset.theme=state.settings.theme;
+    if(saved) {
+      state={
+        ...state,
+        ...saved,
+        assets:saved.assets||[],
+        transactions:saved.transactions||[],
+        trips:saved.trips||[],
+        events:saved.events||[],
+        categories:saved.categories||state.categories,
+        settings:{
+          ...state.settings,
+          ...(saved.settings||{})
+        }
+      };
+    }
 
-  const meta=document.querySelector('meta[name="theme-color"]');
+    applyTheme();
+    applyLanguage();
+    render();
 
-  if(meta) {
-    meta.content=state.settings.theme==="dark"
-      ? "#141A16"
-      : "#29352F";
+  } catch(error) {
+    document.body.innerHTML=`
+      <div style="padding:30px">
+        <h2>데이터베이스 연결 실패</h2>
+        <p>브라우저에서 IndexedDB 사용이 가능한지 확인해주세요.</p>
+      </div>`;
   }
-
-  document.documentElement.lang=
-    state.settings.language==="en" ? "en" : "ko";
-
 }
 
-async function changeSetting(key,value) {
+/* NAVIGATION */
 
-  if(key==="theme") {
-    state.settings.theme=value==="dark"?"dark":"light";
-  }
-
-  if(key==="language") {
-    state.settings.language=value==="en"?"en":"ko";
-  }
-
-  applyTheme();
-
-  await save();
-
-  render();
-
-}
-
-/* =====================================
-   NAVIGATION
-===================================== */
-
-const PAGE_INFO = {
-  dashboard:"dashboardDesc",
-  assets:"assetsDesc",
-  transactions:"transactionsDesc",
-  calendar:"calendarDesc",
-  travel:"travelDesc",
-  settings:"settingsDesc"
+const pageInfo={
+  dashboard:["dashboard","subtitle"],
+  assets:["assets","assets"],
+  transactions:["transactions","transactions"],
+  calendar:["calendar","calendar"],
+  travel:["travel","travel"],
+  settings:["settings","guide"]
 };
 
 function navigate(page) {
-
   currentPage=page;
-
-  document.querySelectorAll("[data-page]").forEach(btn=>{
-    btn.classList.toggle("active",btn.dataset.page===page);
-  });
-
   render();
-
   window.scrollTo(0,0);
-
 }
 
 document.addEventListener("click",e=>{
-
   const nav=e.target.closest("[data-page]");
 
   if(nav) navigate(nav.dataset.page);
-
 });
 
-/* =====================================
-   RENDER
-===================================== */
+/* RENDER */
 
 function render() {
+  applyLanguage();
 
-  $("pageTitle").textContent=t(currentPage);
+  document.querySelectorAll("[data-page]").forEach(btn=>{
+    btn.classList.toggle(
+      "active",
+      btn.dataset.page===currentPage
+    );
+  });
 
-  $("pageSubtitle").textContent=t(PAGE_INFO[currentPage]);
+  $("today").textContent=new Date().toLocaleDateString(
+    state.settings.language==="en"?"en-US":"ko-KR",
+    {year:"numeric",month:"long",day:"numeric"}
+  );
 
-  $("today").textContent=formatDate(today());
+  const info=pageInfo[currentPage];
+
+  $("pageTitle").textContent=tr(info[0]);
+  $("pageSubtitle").textContent=
+    currentPage==="dashboard"
+    ?tr("subtitle")
+    :tr(info[1]);
 
   const renderers={
     dashboard:renderDashboard,
@@ -1992,616 +1186,605 @@ function render() {
   };
 
   $("content").innerHTML=renderers[currentPage]();
-
-  document.querySelectorAll("[data-i18n]").forEach(el=>{
-    const key=el.dataset.i18n;
-    if(LANG[state.settings.language][key]) {
-      el.textContent=t(key);
-    }
-  });
-
 }
 
-/* =====================================
-   DASHBOARD
-===================================== */
+/* DASHBOARD */
 
 function renderDashboard() {
 
   const mk=monthKey();
 
   const tx=state.transactions.filter(
-    x=>registeredDate(x).startsWith(mk)
+    t=>(t.createdAt||t.date||"").slice(0,7)===mk
   );
 
   const income=sum(
-    tx.filter(x=>x.type==="income"),
-    x=>x.amount
+    tx.filter(t=>t.type==="income"),t=>t.amount
   );
 
   const expense=sum(
-    tx.filter(x=>x.type==="expense"),
-    x=>x.amount
+    tx.filter(t=>t.type==="expense"),t=>t.amount
+  );
+
+  const bank=sum(
+    state.assets.filter(a=>a.type==="bank"),
+    a=>a.balance
+  );
+
+  const savings=sum(
+    state.assets.filter(a=>a.type==="savings"||a.type==="deposit"),
+    a=>a.currentBalance
+  );
+
+  const loans=sum(
+    state.assets.filter(a=>a.type==="loan"),
+    a=>a.remainingPrincipal
   );
 
   const recent=[...state.transactions]
-    .sort((a,b)=>registeredSort(b).localeCompare(registeredSort(a)))
-    .slice(0,6);
-
-  const upcoming=state.transactions
-    .filter(x=>x.dueDate && x.dueDate>=today())
-    .sort((a,b)=>a.dueDate.localeCompare(b.dueDate))
+    .sort((a,b)=>(b.createdAt||b.date||"").localeCompare(a.createdAt||a.date||""))
     .slice(0,5);
 
   return `
 
-    <div class="grid grid-3">
-
-      <div class="panel">
-        <div class="panel-title">${t("monthlyIncome")}</div>
-        <div class="amount positive">${currency(income)}</div>
-        <div class="sub-text">${t("monthIncomeDesc")}</div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-title">${t("monthlyExpense")}</div>
-        <div class="amount negative">${currency(expense)}</div>
-        <div class="sub-text">${t("monthExpenseDesc")}</div>
-      </div>
+    <div class="grid grid-4">
 
       <div class="panel primary-panel">
-        <div class="panel-title">${t("monthlyBalance")}</div>
-        <div class="amount">${currency(income-expense)}</div>
-        <div class="sub-text">${t("monthBalanceDesc")}</div>
+        <div class="panel-title">${tr("bankBalance")}</div>
+        <div class="amount">${money(bank)}<small>원</small></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">${tr("savingsBalance")}</div>
+        <div class="amount">${money(savings)}<small>원</small></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">${tr("loanBalance")}</div>
+        <div class="amount negative">${money(loans)}<small>원</small></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">${tr("monthlyBalance")}</div>
+        <div class="amount ${income-expense>=0?"positive":"negative"}">
+          ${money(income-expense)}<small>원</small>
+        </div>
       </div>
 
     </div>
 
-    <div class="section-title">${t("quickRegister")}</div>
+    <div class="grid grid-2" style="margin-top:15px">
 
-    <div class="actions">
+      <div class="panel">
+        <div class="panel-title">${tr("income")}</div>
+        <div class="amount positive">${money(income)}원</div>
+      </div>
 
-      <button class="btn btn-primary"
-        onclick="openTransaction('income')">
-        ${t("addIncome")}
-      </button>
-
-      <button class="btn btn-primary"
-        onclick="openTransaction('expense')">
-        ${t("addExpense")}
-      </button>
-
-      <button class="btn"
-        onclick="openAsset()">
-        ${t("addAsset")}
-      </button>
-
-      <button class="btn"
-        onclick="openTrip()">
-        ${t("addTrip")}
-      </button>
+      <div class="panel">
+        <div class="panel-title">${tr("expense")}</div>
+        <div class="amount negative">${money(expense)}원</div>
+      </div>
 
     </div>
 
-    <div class="section-title">${t("recentTransactions")}</div>
+    <div class="section-title">${tr("quick")}</div>
+
+    <div class="actions">
+      <button class="btn btn-primary" onclick="openTransaction('income')">${tr("addIncome")}</button>
+      <button class="btn btn-primary" onclick="openTransaction('expense')">${tr("addExpense")}</button>
+      <button class="btn" onclick="openAsset()">${tr("addAsset")}</button>
+      <button class="btn" onclick="openTrip()">${tr("addTrip")}</button>
+    </div>
+
+    <div class="section-title">${tr("recent")}</div>
 
     <div class="panel">
       ${transactionTable(recent)}
     </div>
 
-    <div class="section-title">${t("upcomingSchedule")}</div>
+    <div class="section-title">${tr("upcoming")}</div>
 
     <div class="panel">
-
-      ${
-        upcoming.length
-        ? upcoming.map(x=>`
-
-          <div class="asset-info">
-
-            <span>
-              ${esc(x.title)}
-              <div class="sub-text">
-                ${formatDate(x.dueDate)}
-              </div>
-            </span>
-
-            <b class="${x.type==="income"?"positive":"negative"}">
-              ${currency(x.amount)}
-            </b>
-
-          </div>
-
-        `).join("")
-        : `<div class="empty">${t("noUpcoming")}</div>`
-      }
-
+      ${upcomingHTML()}
     </div>
-
   `;
-
 }
 
-/* =====================================
-   TRANSACTION TABLE
-===================================== */
+function upcomingHTML() {
+  const events=getUpcomingEvents();
+
+  if(!events.length) {
+    return `<div class="empty">${tr("noSchedule")}</div>`;
+  }
+
+  return events.map(e=>`
+    <div class="asset-info">
+      <span>${esc(e.date)} · ${esc(e.title)}</span>
+      <b>${money(e.amount)}원</b>
+    </div>
+  `).join("");
+}
+
+function getUpcomingEvents() {
+  const result=[];
+  const now=today();
+
+  state.transactions.forEach(t=>{
+    if(t.dueDate && t.dueDate>=now) {
+      result.push({
+        date:t.dueDate,
+        title:t.title,
+        amount:t.amount
+      });
+    }
+  });
+
+  state.events.forEach(e=>{
+    if(e.date>=now) {
+      result.push({
+        date:e.date,
+        title:e.title,
+        amount:e.amount||0
+      });
+    }
+  });
+
+  return result.sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);
+}
+
+/* TRANSACTION TABLE */
 
 function assetName(id) {
-
   const a=state.assets.find(x=>x.id===id);
-
-  return a ? a.name : t("select");
-
+  return a?a.name:"미지정";
 }
 
 function transactionTable(list) {
 
   if(!list.length) {
-    return `<div class="empty">${t("noTransactions")}</div>`;
+    return `<div class="empty">${tr("noTransactions")}</div>`;
   }
 
   return `
-
-    <div class="table-wrap">
-
-      <table>
-
-        <thead>
-          <tr>
-            <th>${t("registrationDate")}</th>
-            <th>${t("title")}</th>
-            <th>${t("category")}</th>
-            <th>${t("method")}</th>
-            <th>${t("amount")}</th>
-            <th>${t("management")}</th>
-          </tr>
-        </thead>
-
-        <tbody>
-
-          ${list.map(x=>`
-
-            <tr>
-
-              <td>${formatDateTime(registeredSort(x))}</td>
-
-              <td><b>${esc(x.title)}</b></td>
-
-              <td>${esc(categoryLabel(x.category))}</td>
-
-              <td>${esc(assetName(x.assetId))}</td>
-
-              <td class="${x.type==="income"?"positive":"negative"}">
-                ${x.type==="income"?"+":"-"}${currency(x.amount)}
-              </td>
-
-              <td>
-
-                <button class="btn"
-                  onclick="editTransaction('${x.id}')">
-                  ${t("edit")}
-                </button>
-
-                <button class="btn btn-danger"
-                  onclick="deleteTransaction('${x.id}')">
-                  ${t("delete")}
-                </button>
-
-              </td>
-
-            </tr>
-
-          `).join("")}
-
-        </tbody>
-
-      </table>
-
-    </div>
-
-  `;
-
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>${tr("transactionDate")}</th>
+        <th>${tr("title")}</th>
+        <th>${tr("category")}</th>
+        <th>${tr("method")}</th>
+        <th>${tr("amount")}</th>
+        <th>${tr("management")}</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${list.map(t=>`
+        <tr>
+          <td>${esc(createdText(t))}</td>
+          <td><b>${esc(t.title)}</b></td>
+          <td>${esc(t.category)}</td>
+          <td>${esc(assetName(t.assetId))}</td>
+          <td class="${t.type==="income"?"positive":"negative"}">
+            ${t.type==="income"?"+":"-"}${money(t.amount)}원
+          </td>
+          <td>
+            <button class="btn" onclick="editTransaction('${t.id}')">${tr("edit")}</button>
+            <button class="btn btn-danger" onclick="deleteTransaction('${t.id}')">${tr("delete")}</button>
+          </td>
+        </tr>
+      `).join("")}
+    </tbody>
+  </table>
+  </div>`;
 }
 
-/* =====================================
-   ASSETS
-===================================== */
+/* ASSETS */
 
 function renderAssets() {
 
-  const cards=state.assets.filter(x=>x.type==="card");
-
-  const banks=state.assets.filter(x=>x.type==="bank");
+  const types=[
+    ["bank","bank"],
+    ["card","card"],
+    ["savings","savings"],
+    ["deposit","deposit"],
+    ["loan","loan"]
+  ];
 
   return `
 
     <div class="actions">
-
-      <button class="btn btn-primary"
-        onclick="openAsset('bank')">
-        ${t("addBank")}
-      </button>
-
-      <button class="btn btn-primary"
-        onclick="openAsset('card')">
-        ${t("addCard")}
-      </button>
-
+      <button class="btn btn-primary" onclick="openAsset('bank')">${tr("addBank")}</button>
+      <button class="btn btn-primary" onclick="openAsset('card')">${tr("addCard")}</button>
+      <button class="btn" onclick="openAsset('savings')">${tr("addSavings")}</button>
+      <button class="btn" onclick="openAsset('deposit')">${tr("addDeposit")}</button>
+      <button class="btn" onclick="openAsset('loan')">${tr("addLoan")}</button>
     </div>
 
-    <div class="section-title">
-      ${t("bankAccounts")} (${banks.length})
-    </div>
+    ${types.map(([type,label])=>{
+      const list=state.assets.filter(a=>a.type===type);
 
-    <div class="grid grid-3">
+      return `
+        <div class="section-title">${tr(label)} (${list.length})</div>
 
-      ${banks.map(a=>`
-
-        <div class="panel asset-card">
-
-          <div class="asset-type">BANK ACCOUNT</div>
-
-          <div class="asset-name">${esc(a.name)}</div>
-
-          <div class="asset-number">
-            ${esc(a.bankName||"")} · ${esc(a.number||"")}
-          </div>
-
-          <div class="asset-info">
-            <span>${t("balance")}</span>
-            <b>${currency(a.balance)}</b>
-          </div>
-
-          <div class="actions" style="margin-top:18px">
-
-            <button class="btn"
-              onclick="editAsset('${a.id}')">
-              ${t("edit")}
-            </button>
-
-            <button class="btn btn-danger"
-              onclick="deleteAsset('${a.id}')">
-              ${t("delete")}
-            </button>
-
-          </div>
-
+        <div class="grid grid-3">
+          ${list.map(a=>assetCard(a)).join("")||`
+            <div class="panel empty">${tr("noAssets")}</div>
+          `}
         </div>
-
-      `).join("") || `
-        <div class="panel empty">${t("emptyBanks")}</div>
-      `}
-
-    </div>
-
-    <div class="section-title">
-      ${t("cards")} (${cards.length})
-    </div>
-
-    <div class="grid grid-3">
-
-      ${cards.map(a=>`
-
-        <div class="panel asset-card">
-
-          <div class="asset-type">CREDIT CARD</div>
-
-          <div class="asset-name">${esc(a.name)}</div>
-
-          <div class="asset-number">
-            ${esc(a.bankName||"")} · ${esc(a.number||"")}
-          </div>
-
-          <div class="asset-info">
-            <span>${t("paymentDay")}</span>
-            <b>${a.paymentDay||"-"}</b>
-          </div>
-
-          <div class="asset-info">
-            <span>${t("cardLimit")}</span>
-            <b>${currency(a.limit)}</b>
-          </div>
-
-          <div class="asset-info">
-            <span>${t("lumpSum")}</span>
-            <b>${currency(a.lumpSumAmount)}</b>
-          </div>
-
-          <div class="asset-info">
-            <span>${t("installmentBalance")}</span>
-            <b>${currency(a.installmentBalance)}</b>
-          </div>
-
-          <div class="actions" style="margin-top:18px">
-
-            <button class="btn"
-              onclick="editAsset('${a.id}')">
-              ${t("edit")}
-            </button>
-
-            <button class="btn btn-danger"
-              onclick="deleteAsset('${a.id}')">
-              ${t("delete")}
-            </button>
-
-          </div>
-
-        </div>
-
-      `).join("") || `
-        <div class="panel empty">${t("emptyCards")}</div>
-      `}
-
-    </div>
+      `;
+    }).join("")}
 
   `;
-
 }
 
-/* =====================================
-   ASSET FORM
-===================================== */
+function assetCard(a) {
+
+  let info="";
+
+  if(a.type==="bank") {
+    info=`
+      <div class="asset-info">
+        <span>${tr("balance")}</span>
+        <b>${money(a.balance)}원</b>
+      </div>`;
+  }
+
+  if(a.type==="card") {
+    info=`
+      <div class="asset-info">
+        <span>${tr("paymentDay")}</span>
+        <b>${a.paymentDay||"-"}일</b>
+      </div>
+      <div class="asset-info">
+        <span>${tr("limit")}</span>
+        <b>${money(a.limit)}원</b>
+      </div>
+      <div class="asset-info">
+        <span>${tr("oneTimeBalance")}</span>
+        <b>${money(a.oneTimeBalance)}원</b>
+      </div>
+      <div class="asset-info">
+        <span>${tr("installmentBalance")}</span>
+        <b>${money(a.installmentBalance)}원</b>
+      </div>`;
+  }
+
+  if(a.type==="savings"||a.type==="deposit") {
+    info=`
+      <div class="asset-info">
+        <span>${tr("currentBalance")}</span>
+        <b>${money(a.currentBalance)}원</b>
+      </div>
+      <div class="asset-info">
+        <span>${tr("interestRate")}</span>
+        <b>${a.interestRate||0}%</b>
+      </div>
+      ${a.type==="savings"?`
+        <div class="asset-info">
+          <span>${tr("monthlyPayment")}</span>
+          <b>${money(a.monthlyPayment)}원</b>
+        </div>
+      `:""}
+      <div class="asset-info">
+        <span>${tr("maturityDate")}</span>
+        <b>${esc(a.maturityDate||"-")}</b>
+      </div>`;
+  }
+
+  if(a.type==="loan") {
+    info=`
+      <div class="asset-info">
+        <span>${tr("originalAmount")}</span>
+        <b>${money(a.originalAmount)}원</b>
+      </div>
+      <div class="asset-info">
+        <span>${tr("remainingPrincipal")}</span>
+        <b class="negative">${money(a.remainingPrincipal)}원</b>
+      </div>
+      <div class="asset-info">
+        <span>${tr("interestRate")}</span>
+        <b>${a.interestRate||0}%</b>
+      </div>
+      <div class="asset-info">
+        <span>${tr("monthlyRepayment")}</span>
+        <b>${money(a.monthlyRepayment)}원</b>
+      </div>
+      <div class="asset-info">
+        <span>${tr("paymentDay")}</span>
+        <b>${a.paymentDay||"-"}일</b>
+      </div>`;
+  }
+
+  return `
+    <div class="panel asset-card">
+      <div class="asset-type">${tr(a.type).toUpperCase()}</div>
+      <div class="asset-name">${esc(a.name)}</div>
+      <div class="asset-number">
+        ${esc(a.bankName||"")}
+        ${a.number?" · "+esc(a.number):""}
+      </div>
+
+      ${info}
+
+      <div class="actions" style="margin-top:18px">
+        <button class="btn" onclick="editAsset('${a.id}')">${tr("edit")}</button>
+        <button class="btn btn-danger" onclick="deleteAsset('${a.id}')">${tr("delete")}</button>
+      </div>
+    </div>
+  `;
+}
+
+/* ASSET FORM */
 
 function openAsset(type="bank",id=null) {
 
-  const old=id ? state.assets.find(x=>x.id===id) : {};
-
+  const old=id?state.assets.find(a=>a.id===id)||{}:{};
   type=old.type||type;
 
   $("modal").innerHTML=`
 
-    <h2>${id?t("edit"):t("addAsset")}</h2>
+    <h2>${id?tr("edit"):tr("addAsset")}</h2>
 
     <form id="assetForm">
 
       <div class="form-group">
-        <label>${t("type")}</label>
-
+        <label>자산 종류</label>
         <select name="type" id="assetType">
-
-          <option value="bank" ${type==="bank"?"selected":""}>
-            ${t("bankAccount")}
-          </option>
-
-          <option value="card" ${type==="card"?"selected":""}>
-            ${t("creditCard")}
-          </option>
-
+          ${["bank","card","savings","deposit","loan"].map(t=>`
+            <option value="${t}" ${type===t?"selected":""}>${tr(t)}</option>
+          `).join("")}
         </select>
       </div>
 
       <div class="form-group">
-        <label>${t("bankName")}</label>
-        <input name="bankName"
-          value="${esc(old.bankName)}">
+        <label>${tr("institution")}</label>
+        <input name="bankName" value="${esc(old.bankName)}" placeholder="예: 국민은행">
       </div>
 
       <div class="form-group">
-        <label>${t("assetName")}</label>
-        <input name="name" required
-          value="${esc(old.name)}">
+        <label>${tr("name")}</label>
+        <input name="name" required value="${esc(old.name)}">
       </div>
 
       <div class="form-group">
-        <label>${t("number")}</label>
-        <input name="number"
-          value="${esc(old.number)}">
+        <label>${tr("number")}</label>
+        <input name="number" value="${esc(old.number)}" placeholder="개인정보 보호를 위해 일부 번호만 입력하세요.">
       </div>
 
-      <div id="bankFields"
-        style="${type==="bank"?"":"display:none"}">
-
+      <div id="fields-bank">
         <div class="form-group">
-          <label>${t("balance")}</label>
-          <input name="balance"
-            class="money-input"
-            inputmode="numeric"
-            value="${old.balance?money(old.balance):""}">
+          <label>${tr("balance")}</label>
+          <input name="balance" class="money-input" value="${money(old.balance)}">
+        </div>
+      </div>
+
+      <div id="fields-card">
+        <div class="form-row">
+          <div class="form-group">
+            <label>${tr("paymentDay")}</label>
+            <input name="paymentDay" type="number" min="1" max="31" value="${old.paymentDay||""}">
+          </div>
+          <div class="form-group">
+            <label>${tr("limit")}</label>
+            <input name="limit" class="money-input" value="${money(old.limit)}">
+          </div>
         </div>
 
+        <div class="form-group">
+          <label>${tr("oneTimeBalance")}</label>
+          <input name="oneTimeBalance" class="money-input" value="${money(old.oneTimeBalance)}">
+        </div>
+
+        <div class="form-group">
+          <label>${tr("installmentBalance")}</label>
+          <input name="installmentBalance" class="money-input" value="${money(old.installmentBalance)}">
+        </div>
       </div>
 
-      <div id="cardFields"
-        style="${type==="card"?"":"display:none"}">
+      <div id="fields-savings">
+        <div class="form-row">
+          <div class="form-group">
+            <label>${tr("currentBalance")}</label>
+            <input name="currentBalance" class="money-input" value="${money(old.currentBalance)}">
+          </div>
+          <div class="form-group">
+            <label>${tr("monthlyPayment")}</label>
+            <input name="monthlyPayment" class="money-input" value="${money(old.monthlyPayment)}">
+          </div>
+        </div>
+
+        ${financialFields(old)}
+      </div>
+
+      <div id="fields-deposit">
+        <div class="form-group">
+          <label>${tr("currentBalance")}</label>
+          <input name="currentBalance" class="money-input" value="${money(old.currentBalance)}">
+        </div>
+        ${financialFields(old)}
+      </div>
+
+      <div id="fields-loan">
+        <div class="form-row">
+          <div class="form-group">
+            <label>${tr("originalAmount")}</label>
+            <input name="originalAmount" class="money-input" value="${money(old.originalAmount)}">
+          </div>
+          <div class="form-group">
+            <label>${tr("remainingPrincipal")}</label>
+            <input name="remainingPrincipal" class="money-input" value="${money(old.remainingPrincipal)}">
+          </div>
+        </div>
 
         <div class="form-row">
-
           <div class="form-group">
-            <label>${t("paymentDay")}</label>
-
-            <input name="paymentDay"
-              type="number"
-              min="1"
-              max="31"
-              value="${old.paymentDay||""}">
+            <label>${tr("interestRate")}</label>
+            <input name="interestRate" type="number" step="0.01" value="${old.interestRate||""}">
           </div>
-
           <div class="form-group">
-            <label>${t("cardLimit")}</label>
-
-            <input name="limit"
-              class="money-input"
-              inputmode="numeric"
-              value="${old.limit?money(old.limit):""}">
+            <label>${tr("monthlyRepayment")}</label>
+            <input name="monthlyRepayment" class="money-input" value="${money(old.monthlyRepayment)}">
           </div>
-
         </div>
 
         <div class="form-group">
-          <label>${t("lumpSum")}</label>
-
-          <input name="lumpSumAmount"
-            class="money-input"
-            inputmode="numeric"
-            value="${old.lumpSumAmount?money(old.lumpSumAmount):""}">
+          <label>${tr("paymentDay")}</label>
+          <input name="paymentDay" type="number" min="1" max="31" value="${old.paymentDay||""}">
         </div>
 
-        <div class="form-group">
-          <label>${t("installmentBalance")}</label>
-
-          <input name="installmentBalance"
-            class="money-input"
-            inputmode="numeric"
-            value="${old.installmentBalance?money(old.installmentBalance):""}">
+        <div class="form-row">
+          <div class="form-group">
+            <label>${tr("startDate")}</label>
+            <input name="startDate" type="date" value="${old.startDate||""}">
+          </div>
+          <div class="form-group">
+            <label>${tr("maturityDate")}</label>
+            <input name="maturityDate" type="date" value="${old.maturityDate||""}">
+          </div>
         </div>
-
       </div>
 
       <div class="modal-actions">
-
-        <button type="button" class="btn"
-          onclick="closeModal()">
-          ${t("cancel")}
-        </button>
-
-        <button class="btn btn-primary">
-          ${t("save")}
-        </button>
-
+        <button type="button" class="btn" onclick="closeModal()">${tr("cancel")}</button>
+        <button class="btn btn-primary">${tr("save")}</button>
       </div>
 
     </form>
-
   `;
 
-  $("assetType").addEventListener("change",e=>{
+  function updateFields() {
+    const selected=$("assetType").value;
 
-    $("bankFields").style.display=
-      e.target.value==="bank"?"":"none";
+    ["bank","card","savings","deposit","loan"].forEach(t=>{
+      $("fields-"+t).style.display=selected===t?"":"none";
+    });
+  }
 
-    $("cardFields").style.display=
-      e.target.value==="card"?"":"none";
-
-  });
+  $("assetType").addEventListener("change",updateFields);
+  updateFields();
 
   bindMoneyInputs();
 
   $("assetForm").onsubmit=async e=>{
-
     e.preventDefault();
 
     const f=new FormData(e.target);
-
     const selected=f.get("type");
 
     const data={
-
-      ...(old||{}),
-
+      ...old,
       id:id||uid(),
-
       type:selected,
-
       bankName:f.get("bankName"),
-
       name:f.get("name"),
-
       number:f.get("number"),
 
-      balance:selected==="bank"
-        ? num(f.get("balance")) : 0,
+      balance:selected==="bank"?num(f.get("balance")):0,
 
-      paymentDay:selected==="card"
-        ? num(f.get("paymentDay")) : 0,
+      paymentDay:num(f.get("paymentDay")),
+      limit:num(f.get("limit")),
+      oneTimeBalance:num(f.get("oneTimeBalance")),
+      installmentBalance:num(f.get("installmentBalance")),
 
-      limit:selected==="card"
-        ? num(f.get("limit")) : 0,
+      currentBalance:num(f.get("currentBalance")),
+      monthlyPayment:num(f.get("monthlyPayment")),
 
-      lumpSumAmount:selected==="card"
-        ? num(f.get("lumpSumAmount")) : 0,
+      interestRate:num(f.get("interestRate")),
+      startDate:f.get("startDate"),
+      maturityDate:f.get("maturityDate"),
 
-      installmentBalance:selected==="card"
-        ? num(f.get("installmentBalance")) : 0
-
+      originalAmount:num(f.get("originalAmount")),
+      remainingPrincipal:num(f.get("remainingPrincipal")),
+      monthlyRepayment:num(f.get("monthlyRepayment"))
     };
 
     if(id) {
-      state.assets=state.assets.map(x=>x.id===id?data:x);
+      state.assets=state.assets.map(a=>a.id===id?data:a);
     } else {
       state.assets.push(data);
     }
 
     await save();
-
     closeModal();
-
     render();
-
   };
 
   showModal();
+}
 
+function financialFields(old) {
+  return `
+    <div class="form-row">
+      <div class="form-group">
+        <label>${tr("interestRate")}</label>
+        <input name="interestRate" type="number" step="0.01" value="${old.interestRate||""}">
+      </div>
+      <div class="form-group">
+        <label>${tr("paymentDay")}</label>
+        <input name="paymentDay" type="number" min="1" max="31" value="${old.paymentDay||""}">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>${tr("startDate")}</label>
+        <input name="startDate" type="date" value="${old.startDate||""}">
+      </div>
+      <div class="form-group">
+        <label>${tr("maturityDate")}</label>
+        <input name="maturityDate" type="date" value="${old.maturityDate||""}">
+      </div>
+    </div>
+  `;
 }
 
 function editAsset(id) {
-
   const a=state.assets.find(x=>x.id===id);
-
   if(a) openAsset(a.type,id);
-
 }
 
 async function deleteAsset(id) {
+  if(!confirm("해당 자산을 삭제할까요?")) return;
 
-  if(!confirm(t("confirmDelete"))) return;
-
-  state.assets=state.assets.filter(x=>x.id!==id);
+  state.assets=state.assets.filter(a=>a.id!==id);
 
   await save();
-
   render();
-
 }
 
-/* =====================================
-   TRANSACTIONS
-===================================== */
+/* TRANSACTIONS */
 
 function renderTransactions() {
 
   const list=[...state.transactions].sort(
-    (a,b)=>registeredSort(b).localeCompare(registeredSort(a))
+    (a,b)=>(b.createdAt||b.date||"").localeCompare(a.createdAt||a.date||"")
   );
 
   return `
-
     <div class="actions">
-
-      <button class="btn btn-primary"
-        onclick="openTransaction('income')">
-        ${t("addIncome")}
-      </button>
-
-      <button class="btn btn-primary"
-        onclick="openTransaction('expense')">
-        ${t("addExpense")}
-      </button>
-
+      <button class="btn btn-primary" onclick="openTransaction('income')">${tr("addIncome")}</button>
+      <button class="btn btn-primary" onclick="openTransaction('expense')">${tr("addExpense")}</button>
     </div>
 
-    <div class="section-title">
-      ${t("transactions")}
-    </div>
+    <div class="section-title">${tr("transactions")}</div>
 
     <div class="panel">
 
-      <div class="form-row">
-
+      <div class="form-row" style="margin-bottom:15px">
         <div class="form-group">
-          <label>${t("title")}</label>
-          <input id="txSearch">
+          <label>검색</label>
+          <input id="txSearch" placeholder="내용 또는 카테고리 검색">
         </div>
 
         <div class="form-group">
-          <label>${t("type")}</label>
-
+          <label>${tr("transactionType")}</label>
           <select id="txFilter">
-            <option value="all">${t("select")}</option>
-            <option value="income">${t("income")}</option>
-            <option value="expense">${t("expense")}</option>
+            <option value="all">전체</option>
+            <option value="income">수입</option>
+            <option value="expense">지출</option>
           </select>
         </div>
-
       </div>
 
       <div id="transactionList">
@@ -2609,840 +1792,382 @@ function renderTransactions() {
       </div>
 
     </div>
-
   `;
-
-}
-
-function categoryOptions(type,selected) {
-
-  const list=state.categories[type]||[];
-
-  return list.map(c=>`
-
-    <option value="${esc(c)}"
-      ${selected===c?"selected":""}>
-      ${esc(categoryLabel(c))}
-    </option>
-
-  `).join("");
-
-}
-
-function tripOptions(selected) {
-
-  return state.trips.map(x=>`
-
-    <option value="${x.id}"
-      ${selected===x.id?"selected":""}>
-      ${esc(tripLocation(x))}
-    </option>
-
-  `).join("");
-
-}
-
-function tripBudgetOptions(tripId,selected) {
-
-  const trip=state.trips.find(x=>x.id===tripId);
-
-  if(!trip) return "";
-
-  return trip.budgetItems.map(x=>`
-
-    <option value="${x.id}"
-      ${selected===x.id?"selected":""}>
-      ${esc(budgetLabel(x.name))}
-    </option>
-
-  `).join("");
-
 }
 
 function openTransaction(type="expense",id=null) {
 
-  const old=id
-    ? state.transactions.find(x=>x.id===id)
-    : {};
+  const old=id?state.transactions.find(t=>t.id===id)||{}:{};
 
-  const currentType=old.type||type;
-
-  const registeredAt=old.registeredAt||localDateTime();
-
-  const assetOptions=state.assets.map(a=>`
-
-    <option value="${a.id}"
-      ${old.assetId===a.id?"selected":""}>
+  const options=state.assets.map(a=>`
+    <option value="${a.id}" ${old.assetId===a.id?"selected":""}>
       ${esc(a.name)}
     </option>
-
   `).join("");
+
+  const tripOptions=state.trips.map(t=>`
+    <option value="${t.id}" ${old.tripId===t.id?"selected":""}>
+      ${esc(t.destination)}
+    </option>
+  `).join("");
+
+  const selectedType=old.type||type;
+  const categories=state.categories[selectedType]||[];
 
   $("modal").innerHTML=`
 
-    <h2>${id?t("edit"):t("transactions")}</h2>
+    <h2>${id?tr("edit"):"거래 등록"}</h2>
 
     <form id="txForm">
 
       <div class="form-group">
-        <label>${t("type")}</label>
-
+        <label>${tr("transactionType")}</label>
         <select name="type" id="txType">
-
-          <option value="income"
-            ${currentType==="income"?"selected":""}>
-            ${t("income")}
-          </option>
-
-          <option value="expense"
-            ${currentType==="expense"?"selected":""}>
-            ${t("expense")}
-          </option>
-
+          <option value="income" ${selectedType==="income"?"selected":""}>수입</option>
+          <option value="expense" ${selectedType==="expense"?"selected":""}>지출</option>
         </select>
-
       </div>
 
       <div class="form-group">
-        <label>${t("title")}</label>
-
-        <input name="title" required
-          value="${esc(old.title)}">
+        <label>${tr("content")}</label>
+        <input name="title" required value="${esc(old.title)}">
       </div>
 
       <div class="form-group">
-        <label>${t("amount")}</label>
-
-        <input name="amount"
-          class="money-input"
-          inputmode="numeric"
-          required
-          value="${old.amount?money(old.amount):""}">
+        <label>${tr("amount")}</label>
+        <input name="amount" required class="money-input" value="${old.amount?money(old.amount):""}">
       </div>
 
       <div class="form-group">
-        <label>${t("registrationDate")}</label>
-
-        <input type="text"
-          value="${formatDateTime(registeredAt)}"
-          readonly>
-
-        <div class="sub-text">
-          ${t("registrationAuto")}
-        </div>
+        <label>${tr("transactionDate")}</label>
+        <input type="text" readonly value="${id?esc(createdText(old)):new Date().toLocaleString("ko-KR")}">
+        <div class="sub-text">${tr("registration")}</div>
       </div>
 
       <div class="form-group">
-        <label>${t("dueDate")}</label>
-
-        <input name="dueDate"
-          type="date"
-          value="${old.dueDate||""}">
+        <label>${tr("dueDate")}</label>
+        <input name="dueDate" type="date" value="${old.dueDate||""}">
       </div>
 
       <div class="form-group">
-        <label>${t("category")}</label>
-
+        <label>${tr("category")}</label>
         <select name="category" id="txCategory">
-          ${categoryOptions(currentType,old.category)}
+          ${categories.map(c=>`
+            <option ${old.category===c?"selected":""}>${esc(c)}</option>
+          `).join("")}
         </select>
-
       </div>
 
       <div class="form-group">
-        <label>${t("paymentMethod")}</label>
-
+        <label>${tr("paymentMethod")}</label>
         <select name="assetId">
-
-          <option value="">
-            ${t("select")}
-          </option>
-
-          ${assetOptions}
-
+          <option value="">선택 안 함</option>
+          ${options}
         </select>
-
       </div>
 
       <div class="form-row">
 
         <div class="form-group">
-          <label>${t("installmentMonths")}</label>
-
-          <input name="installments"
-            type="number"
-            min="1"
-            value="${old.installments||1}">
+          <label>${tr("installments")}</label>
+          <input name="installments" type="number" min="1" value="${old.installments||1}">
         </div>
 
         <div class="form-group">
-          <label>${t("monthlyInstallment")}</label>
-
-          <input name="installmentMonthly"
-            class="money-input"
-            inputmode="numeric"
-            value="${old.installmentMonthly?money(old.installmentMonthly):""}">
+          <label>${tr("installmentMonthly")}</label>
+          <input name="installmentMonthly" class="money-input" value="${money(old.installmentMonthly)}">
         </div>
 
       </div>
 
-      <div class="sub-text" style="margin-top:-10px;margin-bottom:15px">
-        ${t("monthlyInstallmentDesc")}
+      <div class="form-group">
+        <label>${tr("tripLink")}</label>
+        <select name="tripId">
+          <option value="">선택 안 함</option>
+          ${tripOptions}
+        </select>
       </div>
 
       <div class="form-group">
-        <label>${t("trip")}</label>
-
-        <select name="tripId" id="txTrip">
-
-          <option value="">
-            ${t("select")}
-          </option>
-
-          ${tripOptions(old.tripId)}
-
-        </select>
-
-      </div>
-
-      <div class="form-group"
-        id="tripBudgetGroup"
-        style="${old.tripId?"":"display:none"}">
-
-        <label>${t("tripBudgetCategory")}</label>
-
-        <select name="tripBudgetItemId" id="tripBudgetSelect">
-          ${tripBudgetOptions(old.tripId,old.tripBudgetItemId)}
-        </select>
-
-      </div>
-
-      <div class="form-group">
-        <label>${t("memo")}</label>
-
-        <textarea name="memo" rows="3">${esc(old.memo)}</textarea>
+        <label>${tr("memo")}</label>
+        <textarea name="memo" rows="2">${esc(old.memo)}</textarea>
       </div>
 
       <div class="modal-actions">
-
-        <button type="button" class="btn"
-          onclick="closeModal()">
-          ${t("cancel")}
-        </button>
-
-        <button class="btn btn-primary">
-          ${t("save")}
-        </button>
-
+        <button type="button" class="btn" onclick="closeModal()">${tr("cancel")}</button>
+        <button class="btn btn-primary">${tr("save")}</button>
       </div>
 
     </form>
-
   `;
 
   $("txType").addEventListener("change",e=>{
+    const list=state.categories[e.target.value]||[];
 
-    $("txCategory").innerHTML=
-      categoryOptions(e.target.value,"");
-
-  });
-
-  $("txTrip").addEventListener("change",e=>{
-
-    const id=e.target.value;
-
-    $("tripBudgetGroup").style.display=id?"":"none";
-
-    $("tripBudgetSelect").innerHTML=
-      tripBudgetOptions(id,"");
-
+    $("txCategory").innerHTML=list.map(c=>
+      `<option>${esc(c)}</option>`
+    ).join("");
   });
 
   bindMoneyInputs();
 
   $("txForm").onsubmit=async e=>{
-
     e.preventDefault();
 
     const f=new FormData(e.target);
 
-    const amount=num(f.get("amount"));
+    const now=new Date();
 
-    if(!amount) {
-      alert(t("enterAmount"));
+    const data={
+      ...old,
+      id:id||uid(),
+      type:f.get("type"),
+      title:f.get("title"),
+      amount:num(f.get("amount")),
+      createdAt:id
+        ?(old.createdAt||old.date+"T00:00:00")
+        :now.toISOString(),
+      date:id
+        ?(old.date||today())
+        :today(),
+      dueDate:f.get("dueDate"),
+      category:f.get("category"),
+      assetId:f.get("assetId"),
+      installments:num(f.get("installments"))||1,
+      installmentMonthly:num(f.get("installmentMonthly")),
+      tripId:f.get("tripId"),
+      memo:f.get("memo")
+    };
+
+    if(data.amount<=0) {
+      alert("금액을 입력해주세요.");
       return;
     }
 
-    const fixedRegisteredAt=
-      old.registeredAt || localDateTime(new Date());
-
-    const data={
-
-      ...(old||{}),
-
-      id:id||uid(),
-
-      type:f.get("type"),
-
-      title:f.get("title"),
-
-      amount,
-
-      registeredAt:fixedRegisteredAt,
-
-      date:fixedRegisteredAt.slice(0,10),
-
-      dueDate:f.get("dueDate"),
-
-      category:f.get("category"),
-
-      assetId:f.get("assetId"),
-
-      installments:num(f.get("installments"))||1,
-
-      installmentMonthly:num(f.get("installmentMonthly")),
-
-      tripId:f.get("tripId"),
-
-      tripBudgetItemId:f.get("tripBudgetItemId"),
-
-      memo:f.get("memo")
-
-    };
-
     if(id) {
-      state.transactions=state.transactions.map(x=>x.id===id?data:x);
+      state.transactions=state.transactions.map(t=>t.id===id?data:t);
     } else {
       state.transactions.push(data);
     }
 
     await save();
-
     closeModal();
-
     render();
-
   };
 
   showModal();
-
 }
 
 function editTransaction(id) {
-
-  const x=state.transactions.find(x=>x.id===id);
-
-  if(x) openTransaction(x.type,id);
-
+  const t=state.transactions.find(x=>x.id===id);
+  if(t) openTransaction(t.type,id);
 }
 
 async function deleteTransaction(id) {
+  if(!confirm("거래 내역을 삭제할까요?")) return;
 
-  if(!confirm(t("confirmDelete"))) return;
-
-  state.transactions=state.transactions.filter(x=>x.id!==id);
+  state.transactions=state.transactions.filter(t=>t.id!==id);
 
   await save();
-
-  closeModal();
-
   render();
-
 }
 
-/* =====================================
-   TRAVEL
-===================================== */
-
-function tripLocation(x) {
-
-  if(x.tripType==="international") {
-
-    return [x.country,x.city].filter(Boolean).join(" ");
-
-  }
-
-  return x.region||x.destination||"";
-
-}
-
-function tripBudget(x) {
-
-  return sum(x.budgetItems||[],b=>b.amount);
-
-}
-
-function tripExpenses(id) {
-
-  return state.transactions.filter(
-    x=>x.tripId===id && x.type==="expense"
-  );
-
-}
-
-function tripSpent(id) {
-
-  return sum(tripExpenses(id),x=>x.amount);
-
-}
+/* TRAVEL */
 
 function renderTravel() {
 
   return `
-
     <div class="actions">
-
-      <button class="btn btn-primary"
-        onclick="openTrip()">
-        ${t("tripRegister")}
-      </button>
-
+      <button class="btn btn-primary" onclick="openTrip()">${tr("addTripPlan")}</button>
     </div>
 
-    <div class="section-title">
-      ${t("travelPlans")}
-    </div>
+    <div class="section-title">${tr("travel")}</div>
 
     <div class="grid grid-3">
 
-      ${state.trips.map(x=>{
+      ${state.trips.map(t=>{
 
-        const total=tripBudget(x);
+        const spent=sum(
+          state.transactions.filter(
+            x=>x.tripId===t.id&&x.type==="expense"
+          ),
+          x=>x.amount
+        );
 
-        const spent=tripSpent(x.id);
-
-        const remaining=total-spent;
-
-        const expenses=tripExpenses(x.id);
+        const estimated=t.estimatedTotal||t.budget||0;
 
         return `
-
           <div class="panel trip-card">
 
             <div class="asset-type">
-              ${x.tripType==="international"?"INTERNATIONAL":"DOMESTIC"}
+              ${t.region==="overseas"?tr("overseas"):tr("domestic")}
             </div>
 
             <div class="trip-destination">
-              ✈ ${esc(tripLocation(x))}
+              ✈ ${esc(t.destination)}
             </div>
 
             <div class="trip-date">
-              ${formatDate(x.startDate)} ~ ${formatDate(x.endDate)}
+              ${esc(t.startDate)} ~ ${esc(t.endDate)}
             </div>
 
             <div class="asset-info">
-              <span>${t("people")}</span>
-              <b>${x.people}</b>
+              <span>${tr("budget")}</span>
+              <b>${money(t.budget)}원</b>
             </div>
 
             <div class="asset-info">
-              <span>${t("totalBudget")}</span>
-              <b>${currency(total)}</b>
+              <span>${tr("estimated")}</span>
+              <b>${money(estimated)}원</b>
             </div>
 
             <div class="asset-info">
-              <span>${t("actualExpense")}</span>
-              <b class="negative">${currency(spent)}</b>
+              <span>${tr("spent")}</span>
+              <b class="negative">${money(spent)}원</b>
             </div>
 
             <div class="asset-info">
-              <span>${t("remainingBudget")}</span>
-              <b class="${remaining<0?"negative":"positive"}">
-                ${currency(remaining)}
+              <span>${tr("remaining")}</span>
+              <b class="${t.budget-spent<0?"negative":"positive"}">
+                ${money(t.budget-spent)}원
               </b>
             </div>
 
-            <div class="section-title" style="margin:15px 0 5px;font-size:13px">
-              ${t("budgetDetail")}
-            </div>
-
-            ${x.budgetItems.map(b=>{
-
-              const actual=sum(
-                expenses.filter(e=>e.tripBudgetItemId===b.id),
-                e=>e.amount
-              );
-
-              return `
-
-                <div class="budget-line">
-
-                  <span>${esc(budgetLabel(b.name))}</span>
-
-                  <span>
-                    ${money(actual)} / ${money(b.amount)}
-                  </span>
-
-                </div>
-
-              `;
-
-            }).join("")}
-
-            <div class="sub-text">
-              ${t("budgetUsage")}:
-              ${total>0?Math.round(spent/total*100):0}%
-            </div>
-
             <div class="actions">
-
-              <button class="btn"
-                onclick="editTrip('${x.id}')">
-                ${t("edit")}
-              </button>
-
-              <button class="btn btn-danger"
-                onclick="deleteTrip('${x.id}')">
-                ${t("delete")}
-              </button>
-
+              <button class="btn" onclick="editTrip('${t.id}')">${tr("edit")}</button>
+              <button class="btn btn-danger" onclick="deleteTrip('${t.id}')">${tr("delete")}</button>
             </div>
 
           </div>
-
         `;
-
-      }).join("") || `
-        <div class="panel empty">
-          ${t("noTrips")}
-        </div>
+      }).join("")||`
+        <div class="panel empty">${tr("noTrips")}</div>
       `}
 
     </div>
-
   `;
-
 }
 
-function defaultBudgetItems() {
-
-  return DEFAULT_BUDGET.map(name=>({
-
-    id:uid(),
-    name,
-    amount:0
-
-  }));
-
-}
-
-function budgetRowHTML(item) {
-
-  return `
-
-    <div class="budget-item-row" data-id="${item.id}">
-
-      <input name="budgetName"
-        value="${esc(item.name)}"
-        placeholder="${t("addBudgetName")}">
-
-      <input name="budgetAmount"
-        class="money-input budget-amount"
-        inputmode="numeric"
-        value="${item.amount?money(item.amount):""}"
-        placeholder="${t("addBudgetAmount")}">
-
-      <button type="button"
-        class="btn btn-danger"
-        onclick="removeBudgetRow(this)">
-        ×
-      </button>
-
-    </div>
-
-  `;
-
-}
-
-function addTripBudgetRow(name="",amount=0) {
-
-  const item={
-    id:uid(),
-    name:name||"기타 비용",
-    amount
-  };
-
-  $("budgetRows").insertAdjacentHTML(
-    "beforeend",
-    budgetRowHTML(item)
-  );
-
-  bindMoneyInputs();
-
-  updateTripBudgetTotal();
-
-}
-
-function removeBudgetRow(btn) {
-
-  btn.closest(".budget-item-row").remove();
-
-  updateTripBudgetTotal();
-
-}
-
-function updateTripBudgetTotal() {
-
-  const rows=document.querySelectorAll(".budget-item-row");
-
-  let total=0;
-
-  rows.forEach(row=>{
-
-    total+=num(row.querySelector('[name="budgetAmount"]').value);
-
-  });
-
-  const el=$("budgetTotal");
-
-  if(el) el.textContent=currency(total);
-
-}
+/* TRIP FORM */
 
 function openTrip(id=null) {
 
-  const old=id
-    ? state.trips.find(x=>x.id===id)
-    : null;
-
-  const budgetItems=old
-    ? old.budgetItems
-    : defaultBudgetItems();
-
-  const tripType=old?.tripType||"domestic";
+  const old=id?state.trips.find(t=>t.id===id)||{}:{};
+  const costs=old.costs||{};
 
   $("modal").innerHTML=`
 
-    <h2>${id?t("tripEdit"):t("tripRegister")}</h2>
+    <h2>${id?"여행 계획 수정":"여행 계획 등록"}</h2>
 
     <form id="tripForm">
 
       <div class="form-group">
-
-        <label>${t("tripType")}</label>
-
-        <select name="tripType" id="tripType">
-
-          <option value="domestic"
-            ${tripType==="domestic"?"selected":""}>
-            ${t("domestic")}
-          </option>
-
-          <option value="international"
-            ${tripType==="international"?"selected":""}>
-            ${t("international")}
-          </option>
-
+        <label>여행 구분</label>
+        <select name="region">
+          <option value="domestic" ${old.region!=="overseas"?"selected":""}>${tr("domestic")}</option>
+          <option value="overseas" ${old.region==="overseas"?"selected":""}>${tr("overseas")}</option>
         </select>
-
-      </div>
-
-      <div id="domesticFields"
-        style="${tripType==="domestic"?"":"display:none"}">
-
-        <div class="form-group">
-          <label>${t("region")}</label>
-
-          <input name="region"
-            value="${esc(old?.region||old?.destination||"")}"
-            placeholder="예: 제주도">
-        </div>
-
-      </div>
-
-      <div id="internationalFields"
-        style="${tripType==="international"?"":"display:none"}">
-
-        <div class="form-row">
-
-          <div class="form-group">
-            <label>${t("country")}</label>
-
-            <input name="country"
-              value="${esc(old?.country||"")}">
-          </div>
-
-          <div class="form-group">
-            <label>${t("city")}</label>
-
-            <input name="city"
-              value="${esc(old?.city||"")}">
-          </div>
-
-        </div>
-
-      </div>
-
-      <div class="form-row">
-
-        <div class="form-group">
-          <label>${t("startDate")}</label>
-
-          <input name="startDate"
-            type="date"
-            required
-            value="${old?.startDate||today()}">
-        </div>
-
-        <div class="form-group">
-          <label>${t("endDate")}</label>
-
-          <input name="endDate"
-            type="date"
-            required
-            value="${old?.endDate||today()}">
-        </div>
-
       </div>
 
       <div class="form-group">
-        <label>${t("people")}</label>
-
-        <input name="people"
-          type="number"
-          min="1"
-          value="${old?.people||1}">
+        <label>${tr("destination")}</label>
+        <input name="destination" required value="${esc(old.destination)}" placeholder="예: 제주도 / 일본 오사카">
       </div>
 
-      <div class="section-title">
-        ${t("budgetDetail")}
+      <div class="form-row">
+        <div class="form-group">
+          <label>${tr("departure")}</label>
+          <input name="startDate" type="date" required value="${old.startDate||today()}">
+        </div>
+
+        <div class="form-group">
+          <label>${tr("returnDate")}</label>
+          <input name="endDate" type="date" required value="${old.endDate||today()}">
+        </div>
       </div>
 
-      <div id="budgetRows">
-
-        ${budgetItems.map(b=>budgetRowHTML(b)).join("")}
-
+      <div class="form-group">
+        <label>${tr("budget")}</label>
+        <input name="budget" class="money-input" value="${money(old.budget)}">
       </div>
 
-      <button type="button"
-        class="btn"
-        onclick="addTripBudgetRow()">
-        ${t("addBudgetItem")}
-      </button>
+      <div class="section-title">${tr("expectedCosts")}</div>
 
-      <div class="budget-total">
+      ${[
+        ["transportation","transportation"],
+        ["accommodation","accommodation"],
+        ["food","food"],
+        ["activities","activities"],
+        ["shopping","shopping"],
+        ["other","other"]
+      ].map(([key,label])=>`
+        <div class="form-group">
+          <label>${tr(label)}</label>
+          <input name="cost_${key}" class="money-input" value="${money(costs[key])}" placeholder="0">
+        </div>
+      `).join("")}
 
-        <span>${t("totalBudget")}</span>
-
-        <span id="budgetTotal">
-          ${currency(sum(budgetItems,b=>b.amount))}
-        </span>
-
-      </div>
-
-      <div class="form-group" style="margin-top:20px">
-        <label>${t("memo")}</label>
-
-        <textarea name="memo" rows="3">${esc(old?.memo)}</textarea>
+      <div class="form-group">
+        <label>${tr("memo")}</label>
+        <textarea name="memo" rows="3">${esc(old.memo)}</textarea>
       </div>
 
       <div class="modal-actions">
-
-        <button type="button" class="btn"
-          onclick="closeModal()">
-          ${t("cancel")}
-        </button>
-
-        <button class="btn btn-primary">
-          ${t("save")}
-        </button>
-
+        <button type="button" class="btn" onclick="closeModal()">${tr("cancel")}</button>
+        <button class="btn btn-primary">${tr("save")}</button>
       </div>
 
     </form>
-
   `;
-
-  $("tripType").addEventListener("change",e=>{
-
-    $("domesticFields").style.display=
-      e.target.value==="domestic"?"":"none";
-
-    $("internationalFields").style.display=
-      e.target.value==="international"?"":"none";
-
-  });
 
   bindMoneyInputs();
 
-  $("budgetRows").addEventListener("input",updateTripBudgetTotal);
-
   $("tripForm").onsubmit=async e=>{
-
     e.preventDefault();
 
     const f=new FormData(e.target);
 
-    const type=f.get("tripType");
+    const costData={
+      transportation:num(f.get("cost_transportation")),
+      accommodation:num(f.get("cost_accommodation")),
+      food:num(f.get("cost_food")),
+      activities:num(f.get("cost_activities")),
+      shopping:num(f.get("cost_shopping")),
+      other:num(f.get("cost_other"))
+    };
 
-    const budgetItems=[...document.querySelectorAll(".budget-item-row")]
-      .map(row=>({
-
-        id:row.dataset.id,
-
-        name:row.querySelector('[name="budgetName"]').value.trim(),
-
-        amount:num(row.querySelector('[name="budgetAmount"]').value)
-
-      }))
-      .filter(x=>x.name);
-
-    const total=sum(budgetItems,b=>b.amount);
+    const estimatedTotal=sum(Object.values(costData),x=>x);
 
     const data={
-
-      ...(old||{}),
-
+      ...old,
       id:id||uid(),
-
-      tripType:type,
-
       region:f.get("region"),
-
-      country:f.get("country"),
-
-      city:f.get("city"),
-
-      destination:type==="domestic"
-        ? f.get("region")
-        : `${f.get("country")} ${f.get("city")}`.trim(),
-
+      destination:f.get("destination"),
       startDate:f.get("startDate"),
-
       endDate:f.get("endDate"),
-
-      people:num(f.get("people"))||1,
-
-      budgetItems,
-
-      budget:total,
-
+      budget:num(f.get("budget"))||estimatedTotal,
+      estimatedTotal,
+      costs:costData,
       memo:f.get("memo")
-
     };
 
     if(data.endDate<data.startDate) {
-      alert(t("invalidDate"));
+      alert("귀가일은 출발일보다 빠를 수 없습니다.");
       return;
     }
 
     if(id) {
-      state.trips=state.trips.map(x=>x.id===id?data:x);
+      state.trips=state.trips.map(t=>t.id===id?data:t);
     } else {
       state.trips.push(data);
     }
 
     await save();
-
     closeModal();
-
     render();
-
   };
 
   showModal();
-
 }
 
 function editTrip(id) {
@@ -3450,700 +2175,335 @@ function editTrip(id) {
 }
 
 async function deleteTrip(id) {
+  if(!confirm("여행 계획을 삭제할까요? 연결된 지출 내역은 유지됩니다.")) return;
 
-  if(!confirm(t("confirmDelete"))) return;
-
-  state.trips=state.trips.filter(x=>x.id!==id);
+  state.trips=state.trips.filter(t=>t.id!==id);
 
   await save();
-
   render();
-
 }
 
-/* =====================================
-   CALENDAR
-===================================== */
+/* CALENDAR */
 
-function cardDueOnDate(card,key) {
-
-  if(!card.paymentDay) return false;
-
-  const [y,m,d]=key.split("-").map(Number);
-
-  const dueDay=Math.min(
-    card.paymentDay,
-    daysInMonth(y,m-1)
-  );
-
-  return d===dueDay;
-
-}
-
-function customEventOccurs(event,key) {
-
-  if(key<event.date) return false;
-
-  const date=new Date(
-    ...event.date.split("-").map(Number)
-  );
-
-  const target=new Date(
-    ...key.split("-").map(Number)
-  );
-
-  switch(event.repeat) {
-
-    case "weekly":
-      return date.getDay()===target.getDay();
-
-    case "monthly":
-      return target.getDate()===Math.min(
-        date.getDate(),
-        daysInMonth(target.getFullYear(),target.getMonth())
-      );
-
-    case "yearly":
-      return target.getMonth()===date.getMonth() &&
-        target.getDate()===Math.min(
-          date.getDate(),
-          daysInMonth(target.getFullYear(),target.getMonth())
-        );
-
-    default:
-      return key===event.date;
-
-  }
-
-}
-
-function calendarEventsForDate(key) {
+function getCalendarEvents(key) {
 
   const result=[];
 
-  state.transactions
-    .filter(x=>x.dueDate===key)
-    .forEach(x=>{
-
+  state.transactions.forEach(t=>{
+    if(t.dueDate===key) {
       result.push({
-
-        kind:"transaction",
-
-        id:x.id,
-
-        title:x.title,
-
-        label:`${x.type==="income"?"↑":"↓"} ${x.title}`,
-
-        css:x.type==="income"?"event-income":"event-expense"
-
+        title:t.title,
+        amount:t.amount,
+        detail:`${tr(t.type)} · ${t.category}`,
+        type:t.type,
+        id:t.id
       });
+    }
+  });
 
-    });
-
-  state.assets
-    .filter(x=>x.type==="card" && cardDueOnDate(x,key))
-    .forEach(x=>{
-
+  state.events.forEach(e=>{
+    if(e.date===key) {
       result.push({
-
-        kind:"card",
-
-        id:x.id,
-
-        title:x.name,
-
-        label:`💳 ${x.name}`,
-
-        css:"event-card"
-
+        title:e.title,
+        amount:e.amount||0,
+        detail:e.memo||tr("customSchedule"),
+        type:"custom",
+        id:e.id
       });
+    }
+  });
 
-    });
-
-  state.trips
-    .filter(x=>key>=x.startDate && key<=x.endDate)
-    .forEach(x=>{
-
+  state.trips.forEach(t=>{
+    if(key>=t.startDate&&key<=t.endDate) {
       result.push({
-
-        kind:"trip",
-
-        id:x.id,
-
-        title:tripLocation(x),
-
-        label:`✈ ${tripLocation(x)}`,
-
-        css:"event-trip"
-
+        title:"✈ "+t.destination,
+        amount:key===t.startDate?t.budget:0,
+        detail:`${tr("trip")} · ${t.startDate} ~ ${t.endDate}`,
+        type:"trip",
+        id:t.id
       });
+    }
+  });
 
-    });
+  state.assets.forEach(a=>{
 
-  state.events
-    .filter(x=>customEventOccurs(x,key))
-    .forEach(x=>{
+    const day=Number(key.slice(8,10));
+    const month=Number(key.slice(5,7));
+    const year=Number(key.slice(0,4));
 
+    if(!a.paymentDay) return;
+
+    const lastDay=new Date(year,month,0).getDate();
+    const actualDay=Math.min(a.paymentDay,lastDay);
+
+    if(day!==actualDay) return;
+
+    if(a.type==="card") {
       result.push({
-
-        kind:"custom",
-
-        id:x.id,
-
-        title:x.title,
-
-        label:`• ${x.title}`,
-
-        css:"event-custom"
-
+        title:a.name+" 카드 결제",
+        amount:(a.oneTimeBalance||0)+(a.installmentBalance||0),
+        detail:"카드 결제 예정일",
+        type:"expense",
+        id:a.id
       });
+    }
 
-    });
+    if(a.type==="loan") {
+      result.push({
+        title:a.name+" 대출 상환",
+        amount:a.monthlyRepayment||0,
+        detail:"대출 월 상환 예정일",
+        type:"loan",
+        id:a.id
+      });
+    }
+
+    if(a.type==="savings") {
+      result.push({
+        title:a.name+" 적금 납입",
+        amount:a.monthlyPayment||0,
+        detail:"적금 월 납입일",
+        type:"saving",
+        id:a.id
+      });
+    }
+
+  });
 
   return result;
-
 }
 
 function renderCalendar() {
 
   const year=calendarDate.getFullYear();
-
   const month=calendarDate.getMonth();
 
   const first=new Date(year,month,1);
+  const start=first.getDay();
+  const last=new Date(year,month+1,0).getDate();
+  const prevLast=new Date(year,month,0).getDate();
 
-  const offset=first.getDay();
+  calendarEventMap={};
 
-  let html="";
+  let cells="";
 
-  ["일","월","화","수","목","금","토"].forEach((day,index)=>{
-
-    const label=state.settings.language==="en"
-      ? ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][index]
-      : day;
-
-    html+=`<div class="weekday">${label}</div>`;
-
+  ["일","월","화","수","목","금","토"].forEach(d=>{
+    cells+=`<div class="weekday">${d}</div>`;
   });
 
   for(let i=0;i<42;i++) {
 
-    const date=new Date(year,month,1-offset+i);
+    let day,date,other=false;
+
+    if(i<start) {
+      day=prevLast-start+i+1;
+      date=new Date(year,month-1,day);
+      other=true;
+    } else if(i>=start+last) {
+      day=i-start-last+1;
+      date=new Date(year,month+1,day);
+      other=true;
+    } else {
+      day=i-start+1;
+      date=new Date(year,month,day);
+    }
 
     const key=dateKey(date);
+    const events=getCalendarEvents(key);
 
-    const other=date.getMonth()!==month;
+    cells+=`
+      <div class="${other?"other-month":""} ${key===today()?"today":""}">
+        <b>${day}</b>
 
-    const events=calendarEventsForDate(key);
+        ${events.slice(0,3).map((ev,index)=>{
 
-    html+=`
+          const eventKey=uid();
 
-      <div class="calendar-cell
-        ${other?"other-month":""}
-        ${key===today()?"today":""}">
+          calendarEventMap[eventKey]=ev;
 
-        <b>${date.getDate()}</b>
+          return `
+            <button class="calendar-event ${ev.type}"
+              onclick="openCalendarEvent('${eventKey}')">
+              ${esc(ev.title)}
+            </button>
+          `;
+        }).join("")}
 
-        ${events.slice(0,3).map(x=>`
-
-          <button class="calendar-event ${x.css}"
-            onclick="openCalendarDetail('${x.kind}','${x.id}','${key}')">
-
-            ${esc(x.label)}
-
-          </button>
-
-        `).join("")}
-
-        ${events.length>3
-          ? `<div class="sub-text">+${events.length-3}</div>`
-          : ""
-        }
+        ${events.length>3?`
+          <div class="calendar-event">+${events.length-3}</div>
+        `:""}
 
       </div>
-
     `;
-
   }
 
-  const monthEvents=new Map();
+  const monthKeyValue=
+    `${year}-${String(month+1).padStart(2,"0")}`;
 
-  for(let d=1;d<=daysInMonth(year,month);d++) {
+  const monthEvents=[];
 
+  for(let d=1;d<=last;d++) {
     const key=dateKey(new Date(year,month,d));
 
-    calendarEventsForDate(key).forEach(x=>{
-
-      const id=`${x.kind}:${x.id}`;
-
-      if(!monthEvents.has(id)) {
-        monthEvents.set(id,{...x,date:key});
-      }
-
+    getCalendarEvents(key).forEach(ev=>{
+      monthEvents.push({
+        ...ev,
+        date:key
+      });
     });
-
   }
-
-  const list=[...monthEvents.values()].sort(
-    (a,b)=>a.date.localeCompare(b.date)
-  );
 
   return `
 
-    <div class="actions">
-      <button class="btn btn-primary"
-        onclick="openCustomEvent()">
-        ${t("addEvent")}
-      </button>
+    <div class="actions" style="margin-bottom:15px">
+      <button class="btn btn-primary" onclick="openCustomEvent()">${tr("addSchedule")}</button>
     </div>
-
-    <div class="section-title">${t("calendar")}</div>
 
     <div class="panel">
 
       <div class="calendar-head">
+        <button class="btn" onclick="changeMonth(-1)">←</button>
 
-        <button class="btn"
-          onclick="changeMonth(-1)">
-          ←
-        </button>
+        <b>${year}년 ${month+1}월</b>
 
-        <b>
-          ${year}${state.settings.language==="ko"?"년 ":" "}
-          ${month+1}${state.settings.language==="ko"?"월":""}
-        </b>
-
-        <button class="btn"
-          onclick="changeMonth(1)">
-          →
-        </button>
-
+        <button class="btn" onclick="changeMonth(1)">→</button>
       </div>
 
       <div class="calendar">
-        ${html}
-      </div>
-
-      <div class="calendar-legend">
-
-        <span>
-          <i class="legend-dot" style="background:#718D79"></i>
-          ${t("legendIncome")}
-        </span>
-
-        <span>
-          <i class="legend-dot" style="background:#C56E65"></i>
-          ${t("legendExpense")}
-        </span>
-
-        <span>
-          <i class="legend-dot" style="background:#71899A"></i>
-          ${t("legendCard")}
-        </span>
-
-        <span>
-          <i class="legend-dot" style="background:#C3A77A"></i>
-          ${t("legendTrip")}
-        </span>
-
-        <span>
-          <i class="legend-dot" style="background:#8C7EA7"></i>
-          ${t("legendCustom")}
-        </span>
-
+        ${cells}
       </div>
 
     </div>
 
-    <div class="section-title">
-      ${t("monthlySchedule")}
-    </div>
+    <div class="section-title">이번 달 일정</div>
 
     <div class="panel">
 
-      ${
-        list.length
-        ? list.map(x=>`
-
-          <div class="asset-info">
-
-            <span>
-              ${formatDate(x.date)}
-              · ${esc(x.title)}
-            </span>
-
-            <button class="btn"
-              onclick="openCalendarDetail('${x.kind}','${x.id}','${x.date}')">
-              ${t("edit")}
-            </button>
-
-          </div>
-
-        `).join("")
-        : `<div class="empty">${t("noUpcoming")}</div>`
-      }
+      ${monthEvents.length?monthEvents.map(ev=>`
+        <div class="asset-info">
+          <span>${esc(ev.date)} · ${esc(ev.title)}</span>
+          <b>${money(ev.amount)}원</b>
+        </div>
+      `).join(""):`
+        <div class="empty">${tr("noSchedule")}</div>
+      `}
 
     </div>
 
-  `;
+    <div class="section-title">직접 등록한 일정</div>
 
+    <div class="panel">
+
+      ${state.events.map(e=>`
+        <div class="asset-info">
+          <span>${esc(e.date)} · ${esc(e.title)}</span>
+          <div class="actions">
+            <button class="btn" onclick="editCustomEvent('${e.id}')">${tr("edit")}</button>
+            <button class="btn btn-danger" onclick="deleteCustomEvent('${e.id}')">${tr("delete")}</button>
+          </div>
+        </div>
+      `).join("")||`
+        <div class="empty">${tr("noSchedule")}</div>
+      `}
+
+    </div>
+  `;
 }
 
 function changeMonth(n) {
-
   calendarDate.setMonth(calendarDate.getMonth()+n);
-
   render();
-
 }
 
-/* =====================================
-   CALENDAR DETAIL POPUP
-===================================== */
+/* CALENDAR POPUP */
 
-function detailRow(label,value) {
+function openCalendarEvent(key) {
 
-  return `
+  const e=calendarEventMap[key];
 
-    <div class="detail-row">
+  if(!e) return;
 
-      <span>${label}</span>
+  $("modal").innerHTML=`
 
-      <b>${value}</b>
+    <h2>${esc(e.title)}</h2>
 
+    <div class="panel">
+
+      <div class="panel-title">${tr("detail")}</div>
+
+      <div style="font-size:15px;font-weight:700">
+        ${esc(e.detail||"")}
+      </div>
+
+      <div class="asset-info">
+        <span>${tr("amount")}</span>
+        <b>${money(e.amount)}원</b>
+      </div>
+
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="closeModal()">확인</button>
     </div>
 
   `;
 
-}
-
-function openCalendarDetail(kind,id,date) {
-
-  if(kind==="transaction") {
-
-    const x=state.transactions.find(x=>x.id===id);
-
-    if(!x) return;
-
-    $("modal").innerHTML=`
-
-      <h2>${t("transactionDetail")}</h2>
-
-      ${detailRow(t("type"),t(x.type))}
-
-      ${detailRow(t("title"),esc(x.title))}
-
-      ${detailRow(t("amount"),currency(x.amount))}
-
-      ${detailRow(t("category"),esc(categoryLabel(x.category)))}
-
-      ${detailRow(t("registrationDate"),formatDateTime(registeredSort(x)))}
-
-      ${detailRow(t("dueDate"),formatDate(x.dueDate))}
-
-      ${detailRow(t("paymentMethod"),esc(assetName(x.assetId)))}
-
-      ${detailRow(t("memo"),esc(x.memo||"-"))}
-
-      <div class="modal-actions">
-
-        <button class="btn"
-          onclick="closeModal()">
-          ${t("close")}
-        </button>
-
-        <button class="btn"
-          onclick="editTransaction('${x.id}')">
-          ${t("edit")}
-        </button>
-
-        <button class="btn btn-danger"
-          onclick="deleteTransaction('${x.id}')">
-          ${t("delete")}
-        </button>
-
-      </div>
-
-    `;
-
-  }
-
-  else if(kind==="card") {
-
-    const x=state.assets.find(x=>x.id===id);
-
-    if(!x) return;
-
-    $("modal").innerHTML=`
-
-      <h2>${t("cardDetail")}</h2>
-
-      ${detailRow(t("assetName"),esc(x.name))}
-
-      ${detailRow(t("bankName"),esc(x.bankName||"-"))}
-
-      ${detailRow(t("dueDate"),formatDate(date))}
-
-      ${detailRow(t("paymentDay"),x.paymentDay)}
-
-      ${detailRow(t("lumpSum"),currency(x.lumpSumAmount))}
-
-      ${detailRow(t("installmentBalance"),currency(x.installmentBalance))}
-
-      ${detailRow(t("cardLimit"),currency(x.limit))}
-
-      <div class="modal-actions">
-
-        <button class="btn"
-          onclick="closeModal()">
-          ${t("close")}
-        </button>
-
-        <button class="btn btn-primary"
-          onclick="editAsset('${x.id}')">
-          ${t("edit")}
-        </button>
-
-      </div>
-
-    `;
-
-  }
-
-  else if(kind==="trip") {
-
-    const x=state.trips.find(x=>x.id===id);
-
-    if(!x) return;
-
-    const spent=tripSpent(x.id);
-
-    const total=tripBudget(x);
-
-    $("modal").innerHTML=`
-
-      <h2>${t("tripDetail")}</h2>
-
-      ${detailRow(t("tripType"),x.tripType==="domestic"?t("domestic"):t("international"))}
-
-      ${detailRow(t("region"),esc(tripLocation(x)))}
-
-      ${detailRow(t("startDate"),formatDate(x.startDate))}
-
-      ${detailRow(t("endDate"),formatDate(x.endDate))}
-
-      ${detailRow(t("people"),x.people)}
-
-      ${detailRow(t("totalBudget"),currency(total))}
-
-      ${detailRow(t("actualExpense"),currency(spent))}
-
-      ${detailRow(t("remainingBudget"),currency(total-spent))}
-
-      ${x.budgetItems.map(b=>detailRow(
-        esc(budgetLabel(b.name)),
-        currency(b.amount)
-      )).join("")}
-
-      <div class="modal-actions">
-
-        <button class="btn"
-          onclick="closeModal()">
-          ${t("close")}
-        </button>
-
-        <button class="btn"
-          onclick="editTrip('${x.id}')">
-          ${t("edit")}
-        </button>
-
-      </div>
-
-    `;
-
-  }
-
-  else if(kind==="custom") {
-
-    const x=state.events.find(x=>x.id===id);
-
-    if(!x) return;
-
-    $("modal").innerHTML=`
-
-      <h2>${t("eventDetail")}</h2>
-
-      ${detailRow(t("eventTitle"),esc(x.title))}
-
-      ${detailRow(t("date"),formatDate(date))}
-
-      ${detailRow(t("eventTime"),esc(x.time||"-"))}
-
-      ${detailRow(t("eventCategory"),esc(x.category||"-"))}
-
-      ${detailRow(t("repeat"),esc(x.repeat||"-"))}
-
-      ${detailRow(t("memo"),esc(x.memo||"-"))}
-
-      <div class="modal-actions">
-
-        <button class="btn"
-          onclick="closeModal()">
-          ${t("close")}
-        </button>
-
-        <button class="btn"
-          onclick="editCustomEvent('${x.id}')">
-          ${t("edit")}
-        </button>
-
-        <button class="btn btn-danger"
-          onclick="deleteCustomEvent('${x.id}')">
-          ${t("delete")}
-        </button>
-
-      </div>
-
-    `;
-
-  }
-
   showModal();
-
 }
 
-/* =====================================
-   CUSTOM EVENTS
-===================================== */
+/* CUSTOM SCHEDULE */
 
-function openCustomEvent(id=null) {
+function openCustomEvent(id=null,date=today()) {
 
-  const old=id
-    ? state.events.find(x=>x.id===id)
-    : {};
+  const old=id?state.events.find(e=>e.id===id)||{}:{};
 
   $("modal").innerHTML=`
 
-    <h2>${t("eventRegister")}</h2>
+    <h2>${id?"일정 수정":tr("addSchedule")}</h2>
 
     <form id="eventForm">
 
       <div class="form-group">
-        <label>${t("eventTitle")}</label>
-
-        <input name="title" required
-          value="${esc(old.title)}">
-      </div>
-
-      <div class="form-row">
-
-        <div class="form-group">
-          <label>${t("date")}</label>
-
-          <input name="date"
-            type="date"
-            required
-            value="${old.date||today()}">
-        </div>
-
-        <div class="form-group">
-          <label>${t("eventTime")}</label>
-
-          <input name="time"
-            type="time"
-            value="${old.time||""}">
-        </div>
-
+        <label>${tr("scheduleTitle")}</label>
+        <input name="title" required value="${esc(old.title)}">
       </div>
 
       <div class="form-group">
-        <label>${t("eventCategory")}</label>
-
-        <select name="category">
-
-          <option value="personal">${t("personal")}</option>
-
-          <option value="finance">${t("finance")}</option>
-
-          <option value="other">${t("other")}</option>
-
-        </select>
-
+        <label>${tr("scheduleDate")}</label>
+        <input name="date" type="date" required value="${old.date||date}">
       </div>
 
       <div class="form-group">
-        <label>${t("repeat")}</label>
-
-        <select name="repeat">
-
-          <option value="none">${t("noRepeat")}</option>
-
-          <option value="weekly">${t("weekly")}</option>
-
-          <option value="monthly">${t("monthly")}</option>
-
-          <option value="yearly">${t("yearly")}</option>
-
-        </select>
-
+        <label>${tr("amount")}</label>
+        <input name="amount" class="money-input" value="${money(old.amount)}">
       </div>
 
       <div class="form-group">
-        <label>${t("memo")}</label>
-
+        <label>${tr("detail")}</label>
         <textarea name="memo" rows="3">${esc(old.memo)}</textarea>
       </div>
 
       <div class="modal-actions">
-
-        <button type="button" class="btn"
-          onclick="closeModal()">
-          ${t("cancel")}
-        </button>
-
-        <button class="btn btn-primary">
-          ${t("save")}
-        </button>
-
+        <button type="button" class="btn" onclick="closeModal()">${tr("cancel")}</button>
+        <button class="btn btn-primary">${tr("save")}</button>
       </div>
 
     </form>
-
   `;
 
-  if(old.category) {
-    $("eventForm").elements.category.value=old.category;
-  }
-
-  if(old.repeat) {
-    $("eventForm").elements.repeat.value=old.repeat;
-  }
+  bindMoneyInputs();
 
   $("eventForm").onsubmit=async e=>{
-
     e.preventDefault();
 
     const f=new FormData(e.target);
 
     const data={
-
-      ...(old||{}),
-
       id:id||uid(),
-
       title:f.get("title"),
-
       date:f.get("date"),
-
-      time:f.get("time"),
-
-      category:f.get("category"),
-
-      repeat:f.get("repeat"),
-
+      amount:num(f.get("amount")),
       memo:f.get("memo")
-
     };
 
     if(id) {
@@ -4153,264 +2513,249 @@ function openCustomEvent(id=null) {
     }
 
     await save();
-
     closeModal();
-
     render();
-
   };
 
   showModal();
-
 }
 
 function editCustomEvent(id) {
-  openCustomEvent(id);
+  const e=state.events.find(x=>x.id===id);
+  if(e) openCustomEvent(id);
 }
 
 async function deleteCustomEvent(id) {
+  if(!confirm("일정을 삭제할까요?")) return;
 
-  if(!confirm(t("confirmDelete"))) return;
-
-  state.events=state.events.filter(x=>x.id!==id);
+  state.events=state.events.filter(e=>e.id!==id);
 
   await save();
-
-  closeModal();
-
   render();
-
 }
 
-/* =====================================
-   SETTINGS & GUIDE
-===================================== */
+/* SETTINGS */
 
 function renderSettings() {
 
   return `
 
-    <div class="section-title">
-      ${t("settings")}
+    <div class="section-title">${tr("theme")}</div>
+
+    <div class="panel">
+
+      <div class="form-group">
+        <label>${tr("theme")}</label>
+
+        <select id="themeSelect">
+          <option value="light" ${state.settings.theme==="light"?"selected":""}>
+            ${tr("light")}
+          </option>
+          <option value="dark" ${state.settings.theme==="dark"?"selected":""}>
+            ${tr("dark")}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>${tr("language")}</label>
+
+        <select id="languageSelect">
+          <option value="ko" ${state.settings.language==="ko"?"selected":""}>
+            한국어
+          </option>
+          <option value="en" ${state.settings.language==="en"?"selected":""}>
+            English
+          </option>
+        </select>
+      </div>
+
     </div>
+
+    <div class="section-title">${tr("backup")}</div>
 
     <div class="grid grid-2">
 
       <div class="panel">
-
-        <div class="panel-title">APPEARANCE</div>
-
-        <h3>${t("theme")}</h3>
-
-        <div class="form-group">
-
-          <select onchange="changeSetting('theme',this.value)">
-
-            <option value="light"
-              ${state.settings.theme==="light"?"selected":""}>
-              ${t("light")}
-            </option>
-
-            <option value="dark"
-              ${state.settings.theme==="dark"?"selected":""}>
-              ${t("dark")}
-            </option>
-
-          </select>
-
-        </div>
-
-      </div>
-
-      <div class="panel">
-
-        <div class="panel-title">LANGUAGE</div>
-
-        <h3>${t("language")}</h3>
-
-        <div class="form-group">
-
-          <select onchange="changeSetting('language',this.value)">
-
-            <option value="ko"
-              ${state.settings.language==="ko"?"selected":""}>
-              한국어
-            </option>
-
-            <option value="en"
-              ${state.settings.language==="en"?"selected":""}>
-              English
-            </option>
-
-          </select>
-
-        </div>
-
-      </div>
-
-    </div>
-
-    <div class="section-title">
-      ${t("dataManagement")}
-    </div>
-
-    <div class="grid grid-2">
-
-      <div class="panel">
-
-        <div class="panel-title">DATA BACKUP</div>
-
-        <h3>${t("backup")}</h3>
-
+        <h3>${tr("backup")}</h3>
         <p class="sub-text">
-          ${t("backupDesc")}
+          모든 자산, 거래 내역, 여행 및 일정을 JSON 파일로 저장합니다.
         </p>
+        <button class="btn btn-primary" onclick="backupData()">
+          ${tr("backup")}
+        </button>
+      </div>
 
-        <button class="btn btn-primary"
-          onclick="backupData()">
-          ${t("backupButton")}
+      <div class="panel">
+        <h3>${tr("restore")}</h3>
+        <p class="sub-text">
+          기존에 저장한 백업 파일을 불러옵니다.
+        </p>
+        <button class="btn" onclick="$('restoreFile').click()">
+          ${tr("restore")}
         </button>
 
-      </div>
-
-      <div class="panel">
-
-        <div class="panel-title">DATA RESTORE</div>
-
-        <h3>${t("restore")}</h3>
-
-        <p class="sub-text">
-          ${t("restoreDesc")}
-        </p>
-
-        <button class="btn"
-          onclick="$('restoreFile').click()">
-          ${t("restoreButton")}
-        </button>
-
-        <input type="file"
-          id="restoreFile"
-          accept=".json,application/json"
-          hidden>
-
+        <input type="file" id="restoreFile" accept=".json,application/json" hidden>
       </div>
 
     </div>
 
-    <div class="section-title">
-      ${t("guide")}
-    </div>
+    <div class="section-title">${tr("guide")}</div>
 
     <div class="panel">
 
-      <h3>${t("guideDashboard")}</h3>
-      <p class="sub-text">${t("guideDashboardText")}</p>
+      <div class="guide-item">
+        <h3>01. 대시보드</h3>
+        <p>
+          등록한 은행 계좌 잔액, 예금·적금 잔액, 대출 잔액과
+          월별 수입 및 지출을 확인할 수 있습니다.
+          순자산을 임의로 계산하지 않고 항목별로 구분하여 표시합니다.
+        </p>
+      </div>
 
-      <hr style="border:0;border-top:1px solid var(--border);margin:22px 0">
+      <div class="guide-item">
+        <h3>02. 은행 계좌</h3>
+        <p>
+          금융기관, 계좌명, 계좌번호 및 현재 잔액을 등록합니다.
+          계좌 잔액은 직접 수정할 수 있습니다.
+        </p>
+      </div>
 
-      <h3>${t("guideAssets")}</h3>
-      <p class="sub-text">${t("guideAssetsText")}</p>
+      <div class="guide-item">
+        <h3>03. 신용카드</h3>
+        <p>
+          카드사, 카드명, 결제일, 카드 한도, 일시불 결제 금액,
+          할부 잔액을 등록합니다.
+          카드 결제일은 일정관리 캘린더에 매월 자동으로 표시됩니다.
+          월 할부 납부액은 카드 자체에 등록하지 않고
+          개별 거래마다 할부 개월과 월 할부금을 기록합니다.
+        </p>
+      </div>
 
-      <hr style="border:0;border-top:1px solid var(--border);margin:22px 0">
+      <div class="guide-item">
+        <h3>04. 적금 및 예금</h3>
+        <p>
+          금융기관, 상품명, 현재 적립 금액, 금리, 가입일,
+          만기일을 관리합니다.
+          적금은 월 납입 금액과 납입일도 등록할 수 있습니다.
+          적금 납입일은 캘린더에 자동으로 표시됩니다.
+        </p>
+      </div>
 
-      <h3>${t("guideTransactions")}</h3>
-      <p class="sub-text">${t("guideTransactionsText")}</p>
+      <div class="guide-item">
+        <h3>05. 대출</h3>
+        <p>
+          최초 대출 금액, 현재 남은 원금, 금리,
+          월 상환 금액, 상환일 및 만기일을 관리합니다.
+          등록한 상환일은 매월 캘린더에 자동으로 표시됩니다.
+        </p>
+      </div>
 
-      <hr style="border:0;border-top:1px solid var(--border);margin:22px 0">
+      <div class="guide-item">
+        <h3>06. 수입 및 지출</h3>
+        <p>
+          수입과 지출을 등록하고 거래 내용, 금액, 카테고리,
+          연결 계좌 및 카드를 지정할 수 있습니다.
+          등록일시는 입력한 현재 시간이 자동으로 기록되며 수정할 수 없습니다.
+          결제 또는 입금 예정일을 지정하면 캘린더에 표시됩니다.
+        </p>
+      </div>
 
-      <h3>${t("guideCalendar")}</h3>
-      <p class="sub-text">${t("guideCalendarText")}</p>
+      <div class="guide-item">
+        <h3>07. 할부 관리</h3>
+        <p>
+          개별 거래마다 할부 개월 수와 월 할부금을 입력할 수 있습니다.
+          카드마다 할부 기간이 다른 점을 고려해 거래별로 관리합니다.
+        </p>
+      </div>
 
-      <hr style="border:0;border-top:1px solid var(--border);margin:22px 0">
+      <div class="guide-item">
+        <h3>08. 여행 관리</h3>
+        <p>
+          국내 및 해외 여행을 구분하고 여행 지역,
+          출발일, 귀가일, 총예산을 등록할 수 있습니다.
+          교통비, 숙박비, 식비, 관광·액티비티, 쇼핑 및 기타 비용을
+          세부적으로 입력할 수 있습니다.
+          여행 기간은 일정관리 캘린더에 자동으로 표시됩니다.
+        </p>
+      </div>
 
-      <h3>${t("guideTravel")}</h3>
-      <p class="sub-text">${t("guideTravelText")}</p>
+      <div class="guide-item">
+        <h3>09. 일정관리</h3>
+        <p>
+          거래 예정일, 카드 결제일, 적금 납입일,
+          대출 상환일 및 여행 일정이 표시됩니다.
+          직접 일정을 추가할 수도 있습니다.
+          캘린더 항목을 클릭하면 제목, 금액 및 상세 내용을 확인할 수 있습니다.
+        </p>
+      </div>
 
-      <hr style="border:0;border-top:1px solid var(--border);margin:22px 0">
+      <div class="guide-item">
+        <h3>10. 다크모드 및 언어</h3>
+        <p>
+          설정 메뉴에서 라이트 모드와 다크 모드를 선택할 수 있습니다.
+          한국어와 영어도 변경할 수 있으며 설정은 자동 저장됩니다.
+        </p>
+      </div>
 
-      <h3>${t("guideSettings")}</h3>
-      <p class="sub-text">${t("guideSettingsText")}</p>
-
-      <hr style="border:0;border-top:1px solid var(--border);margin:22px 0">
-
-      <h3>${t("guideStorage")}</h3>
-      <p class="sub-text">${t("guideStorageText")}</p>
-
-      <hr style="border:0;border-top:1px solid var(--border);margin:22px 0">
-
-      <h3>${t("guidePWA")}</h3>
-      <p class="sub-text">${t("guidePWAText")}</p>
+      <div class="guide-item">
+        <h3>11. 데이터 저장 및 백업</h3>
+        <p>
+          차곡은 IndexedDB를 사용하여 현재 브라우저의 기기에 데이터를 저장합니다.
+          서버로 데이터를 전송하지 않습니다.
+          브라우저 데이터 삭제, 기기 변경 등에 대비하여
+          정기적으로 JSON 백업을 진행해주세요.
+        </p>
+      </div>
 
     </div>
 
-    <div class="section-title">
-      ${t("reset")}
-    </div>
+    <div class="section-title">SYSTEM</div>
 
     <div class="panel">
-
+      <h3>${tr("reset")}</h3>
       <p class="sub-text">
-        ${t("resetDesc")}
+        등록된 모든 데이터를 삭제합니다.
+        이 작업은 되돌릴 수 없습니다.
       </p>
 
-      <button class="btn btn-danger"
-        onclick="resetData()">
-        ${t("reset")}
+      <button class="btn btn-danger" onclick="resetData()">
+        ${tr("reset")}
       </button>
-
     </div>
 
-    <div class="section-title">
-      CHAGOK
-    </div>
+    <div class="section-title">차곡</div>
 
     <div class="panel">
-
-      <b>차곡 6.0</b>
-
+      <div style="font-size:25px;font-weight:850;letter-spacing:3px">
+        차곡
+      </div>
       <p class="sub-text">
-        PERSONAL FINANCE MANAGEMENT
+        나의 소비를 기록하고, 자산의 흐름을 관리하다.
       </p>
-
       <p class="sub-text">
-        LOCAL DATA STORAGE · INDEXEDDB
+        VERSION 6.0 · PERSONAL FINANCE
       </p>
-
     </div>
-
   `;
-
 }
 
-/* =====================================
-   MONEY INPUT
-===================================== */
+/* MONEY INPUT */
 
 function bindMoneyInputs() {
 
-  document.querySelectorAll(
-    ".money-input:not([data-money-bound])"
-  ).forEach(input=>{
-
-    input.dataset.moneyBound="true";
+  document.querySelectorAll(".money-input").forEach(input=>{
 
     input.addEventListener("input",()=>{
-
       const value=num(input.value);
-
       input.value=value?money(value):"";
-
-      updateTripBudgetTotal();
-
     });
 
   });
 
 }
 
-/* =====================================
-   MODAL
-===================================== */
+/* MODAL */
 
 function showModal() {
   $("modalOverlay").classList.add("show");
@@ -4421,16 +2766,10 @@ function closeModal() {
 }
 
 $("modalOverlay").addEventListener("click",e=>{
-
-  if(e.target===$("modalOverlay")) {
-    closeModal();
-  }
-
+  if(e.target===$("modalOverlay")) closeModal();
 });
 
-/* =====================================
-   TRANSACTION SEARCH
-===================================== */
+/* SEARCH */
 
 document.addEventListener("input",e=>{
 
@@ -4451,31 +2790,38 @@ document.addEventListener("change",e=>{
 function filterTransactions() {
 
   const q=($("txSearch")?.value||"").toLowerCase();
-
   const type=$("txFilter")?.value||"all";
 
-  const list=state.transactions.filter(x=>{
-
-    return (
-
-      (type==="all" || x.type===type) &&
-
-      (
-        String(x.title||"").toLowerCase().includes(q) ||
-        String(x.category||"").toLowerCase().includes(q)
-      )
-
-    );
-
-  });
+  const list=state.transactions.filter(t=>
+    (type==="all"||t.type===type)&&
+    (
+      (t.title||"").toLowerCase().includes(q)||
+      (t.category||"").toLowerCase().includes(q)
+    )
+  );
 
   $("transactionList").innerHTML=transactionTable(list);
-
 }
 
-/* =====================================
-   BACKUP
-===================================== */
+/* SETTINGS */
+
+document.addEventListener("change",async e=>{
+
+  if(e.target.id==="themeSelect") {
+    state.settings.theme=e.target.value;
+    applyTheme();
+    await save();
+  }
+
+  if(e.target.id==="languageSelect") {
+    state.settings.language=e.target.value;
+    await save();
+    render();
+  }
+
+});
+
+/* BACKUP */
 
 function backupData() {
 
@@ -4489,25 +2835,20 @@ function backupData() {
   const a=document.createElement("a");
 
   a.href=url;
-
-  a.download=`CHAGOK_BACKUP_${today()}.json`;
+  a.download=`차곡_BACKUP_${today()}.json`;
 
   a.click();
 
   setTimeout(()=>URL.revokeObjectURL(url),1000);
-
 }
 
-/* =====================================
-   RESTORE
-===================================== */
+/* RESTORE */
 
 document.addEventListener("change",async e=>{
 
   if(e.target.id!=="restoreFile") return;
 
   const file=e.target.files[0];
-
   if(!file) return;
 
   try {
@@ -4515,139 +2856,90 @@ document.addEventListener("change",async e=>{
     const data=JSON.parse(await file.text());
 
     if(
-      !data ||
-      !Array.isArray(data.assets) ||
-      !Array.isArray(data.transactions) ||
+      !data||
+      !Array.isArray(data.assets)||
+      !Array.isArray(data.transactions)||
       !Array.isArray(data.trips)
     ) {
-      throw new Error(t("invalidBackup"));
+      throw new Error("잘못된 백업 파일입니다.");
     }
 
-    if(!confirm(t("confirmRestore"))) {
+    if(!confirm("현재 데이터를 백업 파일의 데이터로 교체할까요?")) {
       e.target.value="";
       return;
     }
 
-    state=normalizeState(data);
-
-    applyTheme();
+    state={
+      ...state,
+      ...data,
+      events:data.events||[],
+      settings:{
+        ...state.settings,
+        ...(data.settings||{})
+      }
+    };
 
     await save();
 
-    alert(t("restored"));
+    applyTheme();
+
+    alert("데이터 복원이 완료되었습니다.");
 
     render();
 
   } catch(error) {
 
-    alert(error.message||t("invalidBackup"));
+    alert("백업 파일을 확인해주세요.\n"+error.message);
 
   }
 
   e.target.value="";
-
 });
 
-/* =====================================
-   RESET
-===================================== */
+/* RESET */
 
 async function resetData() {
 
-  if(!confirm(t("confirmReset"))) return;
+  if(!confirm("정말 모든 데이터를 삭제할까요?")) return;
 
-  if(!confirm(t("confirmReset"))) return;
+  if(!confirm("삭제된 데이터는 복구할 수 없습니다. 계속할까요?")) return;
 
-  state=emptyState();
-
-  applyTheme();
+  state={
+    assets:[],
+    transactions:[],
+    trips:[],
+    events:[],
+    categories:{
+      income:["급여","부수입","용돈","이자","기타"],
+      expense:["식비","카페","교통","쇼핑","생활비","주거비","통신비","의료","여행","문화생활","기타"]
+    },
+    settings:{
+      theme:"light",
+      language:"ko"
+    }
+  };
 
   await save();
 
+  applyTheme();
+
   render();
 
-  alert(t("resetComplete"));
-
-}
-
-/* =====================================
-   INITIALIZE
-===================================== */
-
-async function initialize() {
-
-  try {
-
-    db=await openDatabase();
-
-    const saved=await dbGet("appState");
-
-    if(saved) {
-
-      state=normalizeState(saved);
-
-      await save();
-
-    } else {
-
-      state=emptyState();
-
-      await save();
-
-    }
-
-    applyTheme();
-
-    render();
-
-    setTimeout(()=>{
-
-      $("splash").classList.add("hide");
-
-    },900);
-
-  } catch(error) {
-
-    $("splash").innerHTML=`
-
-      <div style="padding:30px;text-align:center">
-
-        <h2>차곡</h2>
-
-        <p>데이터베이스 연결에 실패했습니다.</p>
-
-        <p style="font-size:12px">
-          브라우저의 IndexedDB 사용 가능 여부를 확인해주세요.
-        </p>
-
-      </div>
-
-    `;
-
-  }
-
-}
-
-/* =====================================
-   PWA SERVICE WORKER
-===================================== */
-
-if("serviceWorker" in navigator) {
-
-  window.addEventListener("load",()=>{
-
-    navigator.serviceWorker.register("./service-worker.js")
-      .catch(error=>{
-        console.error("Service Worker Error:",error);
-      });
-
-  });
-
+  alert("초기화가 완료되었습니다.");
 }
 
 /* START */
 
 initialize();
+
+/* PWA */
+
+if("serviceWorker" in navigator) {
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(error=>console.log("Service Worker:",error));
+  });
+}
 
 </script>
 
