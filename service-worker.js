@@ -1,4 +1,4 @@
-const CACHE_NAME = "chagok-v6";
+const CACHE_NAME = "chagok-v7";
 
 const FILES = [
   "./",
