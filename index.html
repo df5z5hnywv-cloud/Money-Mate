@@ -3409,10 +3409,10 @@ function openTransaction(type="expense",id=null) {
 
     const amount=num(f.get("amount"));
 
-    if(!amount) {
-      alert(t("enterAmount"));
-      return;
-    }
+    if(amount<=0) {
+  alert(t("enterAmount"));
+  return;
+}
 
     const fixedRegisteredAt=
       old.registeredAt || localDateTime(new Date());
