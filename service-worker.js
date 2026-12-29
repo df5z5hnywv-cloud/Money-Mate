@@ -44,7 +44,10 @@ self.addEventListener("activate", event => {
 
       await Promise.all(
         keys
-          .filter(key=>key!==CACHE_NAME)
+          .filter(key=>
+  key.startsWith("chagok-") &&
+  key!==CACHE_NAME
+)
           .map(key=>caches.delete(key))
       );
 
