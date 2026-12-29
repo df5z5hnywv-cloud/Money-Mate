@@ -2491,7 +2491,9 @@ function renderAssets() {
 
 function openAsset(type="bank",id=null) {
 
-  const old=id ? state.assets.find(x=>x.id===id) : {};
+  const old=id
+    ? state.assets.find(x=>x.id===id)
+    : {};
 
   type=old.type||type;
 
@@ -2512,6 +2514,14 @@ function openAsset(type="bank",id=null) {
 
           <option value="card" ${type==="card"?"selected":""}>
             ${t("creditCard")}
+          </option>
+
+          <option value="savings" ${type==="savings"?"selected":""}>
+            ${t("savingsAccount")}
+          </option>
+
+          <option value="loan" ${type==="loan"?"selected":""}>
+            ${t("loanAccount")}
           </option>
 
         </select>
@@ -2535,11 +2545,14 @@ function openAsset(type="bank",id=null) {
           value="${esc(old.number)}">
       </div>
 
+      <!-- BANK -->
+
       <div id="bankFields"
         style="${type==="bank"?"":"display:none"}">
 
         <div class="form-group">
           <label>${t("balance")}</label>
+
           <input name="balance"
             class="money-input"
             inputmode="numeric"
@@ -2548,30 +2561,28 @@ function openAsset(type="bank",id=null) {
 
       </div>
 
+      <!-- CARD -->
+
       <div id="cardFields"
         style="${type==="card"?"":"display:none"}">
 
-        <div class="form-row">
+        <div class="form-group">
+          <label>${t("paymentDay")}</label>
 
-          <div class="form-group">
-            <label>${t("paymentDay")}</label>
+          <input name="paymentDay"
+            type="number"
+            min="1"
+            max="31"
+            value="${old.paymentDay||""}">
+        </div>
 
-            <input name="paymentDay"
-              type="number"
-              min="1"
-              max="31"
-              value="${old.paymentDay||""}">
-          </div>
+        <div class="form-group">
+          <label>${t("cardLimit")}</label>
 
-          <div class="form-group">
-            <label>${t("cardLimit")}</label>
-
-            <input name="limit"
-              class="money-input"
-              inputmode="numeric"
-              value="${old.limit?money(old.limit):""}">
-          </div>
-
+          <input name="limit"
+            class="money-input"
+            inputmode="numeric"
+            value="${old.limit?money(old.limit):""}">
         </div>
 
         <div class="form-group">
@@ -2594,6 +2605,148 @@ function openAsset(type="bank",id=null) {
 
       </div>
 
+      <!-- SAVINGS -->
+
+      <div id="savingsFields"
+        style="${type==="savings"?"":"display:none"}">
+
+        <div class="form-group">
+          <label>${t("monthlyDeposit")}</label>
+
+          <input name="monthlyDeposit"
+            class="money-input"
+            inputmode="numeric"
+            value="${old.monthlyDeposit?money(old.monthlyDeposit):""}">
+        </div>
+
+        <div class="form-group">
+          <label>${t("currentSavings")}</label>
+
+          <input name="currentSavings"
+            class="money-input"
+            inputmode="numeric"
+            value="${old.currentSavings?money(old.currentSavings):""}">
+        </div>
+
+        <div class="form-group">
+          <label>${t("interestRate")}</label>
+
+          <input name="interestRate"
+            type="number"
+            step="0.01"
+            min="0"
+            max="100"
+            value="${old.interestRate||""}">
+        </div>
+
+        <div class="form-group">
+          <label>${t("autoTransferDay")}</label>
+
+          <input name="autoTransferDay"
+            type="number"
+            min="1"
+            max="31"
+            value="${old.autoTransferDay||""}">
+        </div>
+
+        <div class="form-group">
+          <label>${t("maturityDate")}</label>
+
+          <input name="maturityDate"
+            type="date"
+            value="${old.maturityDate||""}">
+        </div>
+
+      </div>
+
+      <!-- LOAN -->
+
+      <div id="loanFields"
+        style="${type==="loan"?"":"display:none"}">
+
+        <div class="form-group">
+          <label>${t("originalLoanAmount")}</label>
+
+          <input name="originalLoanAmount"
+            class="money-input"
+            inputmode="numeric"
+            value="${old.originalLoanAmount?money(old.originalLoanAmount):""}">
+        </div>
+
+        <div class="form-group">
+          <label>${t("loanBalance")}</label>
+
+          <input name="loanBalance"
+            class="money-input"
+            inputmode="numeric"
+            value="${old.loanBalance?money(old.loanBalance):""}">
+        </div>
+
+        <div class="form-group">
+          <label>${t("interestRate")}</label>
+
+          <input name="interestRate"
+            type="number"
+            step="0.01"
+            min="0"
+            max="100"
+            value="${old.interestRate||""}">
+        </div>
+
+        <div class="form-group">
+          <label>${t("repaymentType")}</label>
+
+          <select name="repaymentType">
+
+            <option value="equalPayment">
+              ${t("equalPayment")}
+            </option>
+
+            <option value="equalPrincipal">
+              ${t("equalPrincipal")}
+            </option>
+
+            <option value="bulletRepayment">
+              ${t("bulletRepayment")}
+            </option>
+
+            <option value="otherRepayment">
+              ${t("otherRepayment")}
+            </option>
+
+          </select>
+
+        </div>
+
+        <div class="form-group">
+          <label>${t("monthlyPayment")}</label>
+
+          <input name="monthlyPayment"
+            class="money-input"
+            inputmode="numeric"
+            value="${old.monthlyPayment?money(old.monthlyPayment):""}">
+        </div>
+
+        <div class="form-group">
+          <label>${t("repaymentDay")}</label>
+
+          <input name="repaymentDay"
+            type="number"
+            min="1"
+            max="31"
+            value="${old.repaymentDay||""}">
+        </div>
+
+        <div class="form-group">
+          <label>${t("loanMaturityDate")}</label>
+
+          <input name="loanMaturityDate"
+            type="date"
+            value="${old.loanMaturityDate||""}">
+        </div>
+
+      </div>
+
       <div class="modal-actions">
 
         <button type="button" class="btn"
@@ -2611,15 +2764,32 @@ function openAsset(type="bank",id=null) {
 
   `;
 
-  $("assetType").addEventListener("change",e=>{
+  if(old.repaymentType) {
+    $("assetForm").elements.repaymentType.value=
+      old.repaymentType;
+  }
+
+  const updateFields=()=>{
+
+    const selected=$("assetType").value;
 
     $("bankFields").style.display=
-      e.target.value==="bank"?"":"none";
+      selected==="bank"?"":"none";
 
     $("cardFields").style.display=
-      e.target.value==="card"?"":"none";
+      selected==="card"?"":"none";
 
-  });
+    $("savingsFields").style.display=
+      selected==="savings"?"":"none";
+
+    $("loanFields").style.display=
+      selected==="loan"?"":"none";
+
+  };
+
+  $("assetType").addEventListener("change",updateFields);
+
+  updateFields();
 
   bindMoneyInputs();
 
@@ -2646,26 +2816,66 @@ function openAsset(type="bank",id=null) {
       number:f.get("number"),
 
       balance:selected==="bank"
-        ? num(f.get("balance")) : 0,
+        ? num(f.get("balance")):0,
 
       paymentDay:selected==="card"
-        ? num(f.get("paymentDay")) : 0,
+        ? num(f.get("paymentDay")):0,
 
       limit:selected==="card"
-        ? num(f.get("limit")) : 0,
+        ? num(f.get("limit")):0,
 
       lumpSumAmount:selected==="card"
-        ? num(f.get("lumpSumAmount")) : 0,
+        ? num(f.get("lumpSumAmount")):0,
 
       installmentBalance:selected==="card"
-        ? num(f.get("installmentBalance")) : 0
+        ? num(f.get("installmentBalance")):0,
+
+      monthlyDeposit:selected==="savings"
+        ? num(f.get("monthlyDeposit")):0,
+
+      currentSavings:selected==="savings"
+        ? num(f.get("currentSavings")):0,
+
+      interestRate:
+        selected==="savings"||selected==="loan"
+        ? num(f.get("interestRate")):0,
+
+      autoTransferDay:selected==="savings"
+        ? num(f.get("autoTransferDay")):0,
+
+      maturityDate:selected==="savings"
+        ? f.get("maturityDate"):"",
+
+      originalLoanAmount:selected==="loan"
+        ? num(f.get("originalLoanAmount")):0,
+
+      loanBalance:selected==="loan"
+        ? num(f.get("loanBalance")):0,
+
+      repaymentType:selected==="loan"
+        ? f.get("repaymentType"):"",
+
+      monthlyPayment:selected==="loan"
+        ? num(f.get("monthlyPayment")):0,
+
+      repaymentDay:selected==="loan"
+        ? num(f.get("repaymentDay")):0,
+
+      loanMaturityDate:selected==="loan"
+        ? f.get("loanMaturityDate"):""
 
     };
 
-    if(id) {
-      state.assets=state.assets.map(x=>x.id===id?data:x);
-    } else {
+    if(id){
+
+      state.assets=state.assets.map(
+        x=>x.id===id?data:x
+      );
+
+    }else{
+
       state.assets.push(data);
+
     }
 
     await save();
