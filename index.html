@@ -2090,12 +2090,10 @@ function normalizeState(raw={}) {
 
   data.assets = (raw.assets||[]).map(a=>{
 
-    const item = {...a};
+  const item = {...a};
 
-    delete item.monthlyInstallment;
-
-    return {
-      ...item,
+  return {
+    ...item,
       balance:num(item.balance),
       limit:num(item.limit),
       paymentDay:num(item.paymentDay),
