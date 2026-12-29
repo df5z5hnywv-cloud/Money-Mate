@@ -4383,6 +4383,110 @@ function openCalendarDetail(kind,id,date) {
 
   }
 
+else if(
+  kind==="savings-transfer" ||
+  kind==="savings-maturity"
+){
+
+  const x=state.assets.find(a=>a.id===id);
+
+  if(!x) return;
+
+  $("modal").innerHTML=`
+
+    <h2>${t(
+      kind==="savings-transfer"
+      ?"savingsTransfer"
+      :"savingsMaturity"
+    )}</h2>
+
+    ${detailRow(t("assetName"),esc(x.name))}
+
+    ${detailRow(t("bankName"),esc(x.bankName||"-"))}
+
+    ${detailRow(t("date"),formatDate(date))}
+
+    ${detailRow(t("monthlyDeposit"),currency(x.monthlyDeposit))}
+
+    ${detailRow(t("currentSavings"),currency(x.currentSavings))}
+
+    ${detailRow(t("interestRate"),x.interestRate+"%")}
+
+    ${detailRow(t("autoTransferDay"),x.autoTransferDay||"-")}
+
+    ${detailRow(t("maturityDate"),formatDate(x.maturityDate))}
+
+    <div class="modal-actions">
+
+      <button class="btn" onclick="closeModal()">
+        ${t("close")}
+      </button>
+
+      <button class="btn btn-primary"
+        onclick="editAsset('${x.id}')">
+        ${t("edit")}
+      </button>
+
+    </div>
+
+  `;
+
+}
+
+else if(
+  kind==="loan-payment" ||
+  kind==="loan-maturity"
+){
+
+  const x=state.assets.find(a=>a.id===id);
+
+  if(!x) return;
+
+  $("modal").innerHTML=`
+
+    <h2>${t(
+      kind==="loan-payment"
+      ?"loanPayment"
+      :"loanMaturity"
+    )}</h2>
+
+    ${detailRow(t("assetName"),esc(x.name))}
+
+    ${detailRow(t("bankName"),esc(x.bankName||"-"))}
+
+    ${detailRow(t("date"),formatDate(date))}
+
+    ${detailRow(t("originalLoanAmount"),currency(x.originalLoanAmount))}
+
+    ${detailRow(t("loanBalance"),currency(x.loanBalance))}
+
+    ${detailRow(t("interestRate"),x.interestRate+"%")}
+
+    ${detailRow(t("repaymentType"),t(x.repaymentType||"otherRepayment"))}
+
+    ${detailRow(t("monthlyPayment"),currency(x.monthlyPayment))}
+
+    ${detailRow(t("repaymentDay"),x.repaymentDay||"-")}
+
+    ${detailRow(t("loanMaturityDate"),formatDate(x.loanMaturityDate))}
+
+    <div class="modal-actions">
+
+      <button class="btn" onclick="closeModal()">
+        ${t("close")}
+      </button>
+
+      <button class="btn btn-primary"
+        onclick="editAsset('${x.id}')">
+        ${t("edit")}
+      </button>
+
+    </div>
+
+  `;
+
+}
+
   else if(kind==="trip") {
 
     const x=state.trips.find(x=>x.id===id);
