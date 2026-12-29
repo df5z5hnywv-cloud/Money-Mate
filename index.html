@@ -4424,6 +4424,7 @@ state.assets
 state.assets
   .filter(x=>
     x.type==="loan" &&
+    num(x.loanBalance)>0 &&
     x.loanMaturityDate===key
   )
   .forEach(x=>{
