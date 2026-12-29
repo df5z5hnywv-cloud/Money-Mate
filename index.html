@@ -4378,9 +4378,29 @@ state.assets
 state.assets
   .filter(x=>
     x.type==="loan" &&
+    x.loanStartDate &&
+    key>=x.loanStartDate &&
+    num(x.loanBalance)>0 &&
     assetDayOccursOnDate(x.repaymentDay,key) &&
     (!x.loanMaturityDate || key<x.loanMaturityDate)
   )
+  .forEach(x=>{
+
+    result.push({
+
+      kind:"loan-payment",
+
+      id:x.id,
+
+      title:x.name,
+
+      label:`💳 ${x.name} 상환`,
+
+      css:"event-loan"
+
+    });
+
+  });
   .forEach(x=>{
 
     result.push({
