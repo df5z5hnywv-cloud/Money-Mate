@@ -2338,36 +2338,168 @@ function dbGet(key) {
 
   return new Promise((resolve,reject)=>{
 
-    const tx=db.transaction("storage","readonly");
+    let tx;
+    let result;
+    let settled=false;
 
-    const req=tx.objectStore("storage").get(key);
+    const finish=(callback,value)=>{
 
-    req.onsuccess=()=>resolve(req.result);
+      if(settled) return;
 
-    req.onerror=()=>reject(req.error);
+      settled=true;
+
+      clearTimeout(timeout);
+
+      callback(value);
+
+    };
+
+    const timeout=setTimeout(()=>{
+
+      try {
+        tx?.abort();
+      } catch(error) {}
+
+      finish(
+        reject,
+        new Error("데이터 읽기 시간이 초과되었습니다.")
+      );
+
+    },10000);
+
+    try {
+
+      tx=db.transaction("storage","readonly");
+
+      const req=tx.objectStore("storage").get(key);
+
+      req.onsuccess=()=>{
+
+        result=req.result;
+
+      };
+
+      req.onerror=()=>{
+
+        finish(
+          reject,
+          req.error || new Error("데이터 읽기에 실패했습니다.")
+        );
+
+      };
+
+      tx.oncomplete=()=>{
+
+        finish(resolve,result);
+
+      };
+
+      tx.onerror=()=>{
+
+        finish(
+          reject,
+          tx.error || new Error("데이터 읽기에 실패했습니다.")
+        );
+
+      };
+
+      tx.onabort=()=>{
+
+        finish(
+          reject,
+          tx.error || new Error("데이터 읽기가 중단되었습니다.")
+        );
+
+      };
+
+    } catch(error) {
+
+      finish(reject,error);
+
+    }
 
   });
 
 }
+
 
 function dbPut(key,value) {
 
   return new Promise((resolve,reject)=>{
 
-    const tx=db.transaction("storage","readwrite");
+    let tx;
+    let settled=false;
 
-    tx.objectStore("storage").put(value,key);
+    const finish=(callback,value)=>{
 
-    tx.oncomplete=resolve;
+      if(settled) return;
 
-    tx.onerror=()=>reject(tx.error);
+      settled=true;
+
+      clearTimeout(timeout);
+
+      callback(value);
+
+    };
+
+    const timeout=setTimeout(()=>{
+
+      try {
+        tx?.abort();
+      } catch(error) {}
+
+      finish(
+        reject,
+        new Error("데이터 저장 시간이 초과되었습니다.")
+      );
+
+    },10000);
+
+    try {
+
+      tx=db.transaction("storage","readwrite");
+
+      tx.objectStore("storage").put(value,key);
+
+      tx.oncomplete=()=>{
+
+        finish(resolve);
+
+      };
+
+      tx.onerror=()=>{
+
+        finish(
+          reject,
+          tx.error || new Error("데이터 저장에 실패했습니다.")
+        );
+
+      };
+
+      tx.onabort=()=>{
+
+        finish(
+          reject,
+          tx.error || new Error("데이터 저장이 중단되었습니다.")
+        );
+
+      };
+
+    } catch(error) {
+
+      finish(reject,error);
+
+    }
 
   });
 
 }
 
+
 async function save() {
+
   await dbPut("appState",state);
+
 }
 
 /* =====================================
