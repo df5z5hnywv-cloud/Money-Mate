@@ -2995,6 +2995,14 @@ function openAsset(type="bank",id=null) {
       <div id="loanFields"
         style="${type==="loan"?"":"display:none"}">
 
+<div class="form-group">
+  <label>${t("loanStartDate")}</label>
+
+  <input name="loanStartDate"
+    type="date"
+    value="${old.loanStartDate||(!id?today():"")}">
+</div>
+
         <div class="form-group">
           <label>${t("originalLoanAmount")}</label>
 
