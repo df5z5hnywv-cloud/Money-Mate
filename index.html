@@ -2181,9 +2181,16 @@ repaymentDay:num(item.repaymentDay)
     : [];
 
   data.categories = {
-    income:raw.categories?.income || [...DEFAULT_INCOME],
-    expense:raw.categories?.expense || [...DEFAULT_EXPENSE]
-  };
+
+  income:Array.isArray(raw.categories?.income)
+    ? raw.categories.income
+    : [...DEFAULT_INCOME],
+
+  expense:Array.isArray(raw.categories?.expense)
+    ? raw.categories.expense
+    : [...DEFAULT_EXPENSE]
+
+};
 
   data.settings = {
     theme:raw.settings?.theme==="dark" ? "dark" : "light",
