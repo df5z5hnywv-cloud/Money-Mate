@@ -1303,7 +1303,114 @@ textarea {
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal" id="modal"></div>
 </div>
+<script>
 
+(function(){
+
+  var splash=document.getElementById("splash");
+
+  if(!splash) return;
+
+  function showError(title,detail){
+
+    if(splash.getAttribute("data-diagnostic-shown")==="1") return;
+
+    splash.setAttribute("data-diagnostic-shown","1");
+
+    splash.innerHTML="";
+
+    var box=document.createElement("div");
+
+    box.style.cssText=
+      "padding:25px;max-width:90%;color:white;white-space:pre-wrap";
+
+    var heading=document.createElement("h2");
+
+    heading.textContent=title;
+
+    var message=document.createElement("pre");
+
+    message.style.cssText=
+      "font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;color:white";
+
+    message.textContent=detail;
+
+    box.appendChild(heading);
+
+    box.appendChild(message);
+
+    splash.appendChild(box);
+
+  }
+
+
+  // JavaScript 실행 오류 확인
+
+  window.addEventListener("error",function(e){
+
+    showError(
+      "차곡 JavaScript 오류",
+
+      "오류 내용: "+(e.message||"확인 불가")+
+      "\n파일: "+(e.filename||location.href)+
+      "\n줄 번호: "+(e.lineno||"-")+
+      "\n열 번호: "+(e.colno||"-")
+    );
+
+  },true);
+
+
+  // 비동기 오류 확인
+
+  window.addEventListener("unhandledrejection",function(e){
+
+    var reason=e.reason;
+
+    showError(
+      "차곡 비동기 오류",
+
+      reason && reason.message
+        ? reason.message
+        : String(reason||"확인 불가")
+    );
+
+  });
+
+
+  // 초기화 진행 상태 확인
+
+  setTimeout(function(){
+
+    if(splash.getAttribute("data-diagnostic-shown")==="1") return;
+
+    if(splash.textContent.indexOf("프로그램 초기화에 실패했습니다.")!==-1) return;
+
+    var stage=
+      window.__CHAGOK_BOOT_STAGE__ ||
+      "초기화 함수가 시작되지 않음";
+
+    if(stage==="완료") return;
+
+    showError(
+      "차곡 로딩 진단",
+
+      "마지막 실행 단계: "+stage+
+      "\n\n15초 이상 로딩이 지속되어 진단 정보를 표시합니다."
+    );
+
+  },15000);
+
+
+})();
+
+</script>
+
+<script>
+
+/* =====================================
+   CHAGOK 6.0
+   LOCAL INDEXEDDB
+===================================== */
 <script>
 
 /* =====================================
