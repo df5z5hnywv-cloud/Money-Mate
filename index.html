@@ -3156,6 +3156,46 @@ function openAsset(type="bank",id=null) {
 
     const selected=f.get("type");
 
+const f=new FormData(e.target);
+
+const selected=f.get("type");
+
+
+// 자산 종류별 금액 항목 검사
+const amountFields={
+
+  bank:["balance"],
+
+  card:[
+    "limit",
+    "lumpSumAmount",
+    "installmentBalance"
+  ],
+
+  savings:[
+    "monthlyDeposit",
+    "currentSavings"
+  ],
+
+  loan:[
+    "originalLoanAmount",
+    "loanBalance",
+    "monthlyPayment"
+  ]
+
+}[selected]||[];
+
+
+if(amountFields.some(name=>num(f.get(name))<0)) {
+
+  alert("금액은 0원 이상 입력해주세요.");
+
+  return;
+
+}
+
+const data={
+
     const data={
 
       ...(old||{}),
