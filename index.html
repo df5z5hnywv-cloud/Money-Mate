@@ -4045,14 +4045,14 @@ function assetDayOccursOnDate(day,key){
 
 function customEventOccurs(event,key) {
 
-  if(key<event.date) return false;
-
-  function customEventOccurs(event,key) {
-
   if(!event?.date || key<event.date) return false;
 
   const [sy,sm,sd]=event.date.split("-").map(Number);
   const [y,m,d]=key.split("-").map(Number);
+
+  if(![sy,sm,sd,y,m,d].every(Number.isFinite)) {
+    return false;
+  }
 
   const date=new Date(sy,sm-1,sd);
   const target=new Date(y,m-1,d);
@@ -4060,15 +4060,18 @@ function customEventOccurs(event,key) {
   switch(event.repeat) {
 
     case "weekly":
+
       return date.getDay()===target.getDay();
 
     case "monthly":
+
       return d===Math.min(
         sd,
         daysInMonth(y,m-1)
       );
 
     case "yearly":
+
       return m===sm &&
         d===Math.min(
           sd,
@@ -4076,6 +4079,7 @@ function customEventOccurs(event,key) {
         );
 
     default:
+
       return key===event.date;
 
   }
