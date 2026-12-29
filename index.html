@@ -4269,7 +4269,9 @@ function renderCalendar() {
 
     calendarEventsForDate(key).forEach(x=>{
 
-      const id=`${x.kind}:${x.id}`;
+      const id = x.kind==="custom"
+  ? `${x.kind}:${x.id}:${key}`
+  : `${x.kind}:${x.id}`;
 
       if(!monthEvents.has(id)) {
         monthEvents.set(id,{...x,date:key});
