@@ -2344,9 +2344,64 @@ function transactionTable(list) {
 
 function renderAssets() {
 
-  const cards=state.assets.filter(x=>x.type==="card");
+  const row=(label,value)=>`
+    <div class="asset-info">
+      <span>${label}</span>
+      <b>${value}</b>
+    </div>
+  `;
 
-  const banks=state.assets.filter(x=>x.type==="bank");
+  const actions=a=>`
+    <div class="actions" style="margin-top:18px">
+      <button class="btn"
+        onclick="editAsset('${a.id}')">
+        ${t("edit")}
+      </button>
+
+      <button class="btn btn-danger"
+        onclick="deleteAsset('${a.id}')">
+        ${t("delete")}
+      </button>
+    </div>
+  `;
+
+  const renderGroup=(type,title,empty,tag,details)=>{
+
+    const list=state.assets.filter(a=>a.type===type);
+
+    return `
+      <div class="section-title">
+        ${title} (${list.length})
+      </div>
+
+      <div class="grid grid-3">
+
+        ${list.map(a=>`
+          <div class="panel asset-card">
+
+            <div class="asset-type">${tag}</div>
+
+            <div class="asset-name">
+              ${esc(a.name)}
+            </div>
+
+            <div class="asset-number">
+              ${esc(a.bankName||"")} ·
+              ${esc(a.number||"")}
+            </div>
+
+            ${details(a)}
+
+            ${actions(a)}
+
+          </div>
+        `).join("") || `
+          <div class="panel empty">${empty}</div>
+        `}
+
+      </div>
+    `;
+  };
 
   return `
 
@@ -2362,116 +2417,73 @@ function renderAssets() {
         ${t("addCard")}
       </button>
 
-    </div>
+      <button class="btn btn-primary"
+        onclick="openAsset('savings')">
+        ${t("addSavings")}
+      </button>
 
-    <div class="section-title">
-      ${t("bankAccounts")} (${banks.length})
-    </div>
-
-    <div class="grid grid-3">
-
-      ${banks.map(a=>`
-
-        <div class="panel asset-card">
-
-          <div class="asset-type">BANK ACCOUNT</div>
-
-          <div class="asset-name">${esc(a.name)}</div>
-
-          <div class="asset-number">
-            ${esc(a.bankName||"")} · ${esc(a.number||"")}
-          </div>
-
-          <div class="asset-info">
-            <span>${t("balance")}</span>
-            <b>${currency(a.balance)}</b>
-          </div>
-
-          <div class="actions" style="margin-top:18px">
-
-            <button class="btn"
-              onclick="editAsset('${a.id}')">
-              ${t("edit")}
-            </button>
-
-            <button class="btn btn-danger"
-              onclick="deleteAsset('${a.id}')">
-              ${t("delete")}
-            </button>
-
-          </div>
-
-        </div>
-
-      `).join("") || `
-        <div class="panel empty">${t("emptyBanks")}</div>
-      `}
+      <button class="btn btn-primary"
+        onclick="openAsset('loan')">
+        ${t("addLoan")}
+      </button>
 
     </div>
 
-    <div class="section-title">
-      ${t("cards")} (${cards.length})
-    </div>
+    ${renderGroup(
+      "bank",
+      t("bankAccounts"),
+      t("emptyBanks"),
+      "BANK ACCOUNT",
+      a=>row(t("balance"),currency(a.balance))
+    )}
 
-    <div class="grid grid-3">
+    ${renderGroup(
+      "card",
+      t("cards"),
+      t("emptyCards"),
+      "CREDIT CARD",
+      a=>`
+        ${row(t("paymentDay"),a.paymentDay||"-")}
+        ${row(t("cardLimit"),currency(a.limit))}
+        ${row(t("lumpSum"),currency(a.lumpSumAmount))}
+        ${row(t("installmentBalance"),currency(a.installmentBalance))}
+      `
+    )}
 
-      ${cards.map(a=>`
+    ${renderGroup(
+      "savings",
+      t("savingsAccounts"),
+      t("emptySavings"),
+      "SAVINGS",
+      a=>`
+        ${row(t("monthlyDeposit"),currency(a.monthlyDeposit))}
+        ${row(t("currentSavings"),currency(a.currentSavings))}
+        ${row(t("interestRate"),a.interestRate+"%")}
+        ${row(t("autoTransferDay"),a.autoTransferDay||"-")}
+        ${row(t("maturityDate"),formatDate(a.maturityDate))}
+      `
+    )}
 
-        <div class="panel asset-card">
-
-          <div class="asset-type">CREDIT CARD</div>
-
-          <div class="asset-name">${esc(a.name)}</div>
-
-          <div class="asset-number">
-            ${esc(a.bankName||"")} · ${esc(a.number||"")}
-          </div>
-
-          <div class="asset-info">
-            <span>${t("paymentDay")}</span>
-            <b>${a.paymentDay||"-"}</b>
-          </div>
-
-          <div class="asset-info">
-            <span>${t("cardLimit")}</span>
-            <b>${currency(a.limit)}</b>
-          </div>
-
-          <div class="asset-info">
-            <span>${t("lumpSum")}</span>
-            <b>${currency(a.lumpSumAmount)}</b>
-          </div>
-
-          <div class="asset-info">
-            <span>${t("installmentBalance")}</span>
-            <b>${currency(a.installmentBalance)}</b>
-          </div>
-
-          <div class="actions" style="margin-top:18px">
-
-            <button class="btn"
-              onclick="editAsset('${a.id}')">
-              ${t("edit")}
-            </button>
-
-            <button class="btn btn-danger"
-              onclick="deleteAsset('${a.id}')">
-              ${t("delete")}
-            </button>
-
-          </div>
-
-        </div>
-
-      `).join("") || `
-        <div class="panel empty">${t("emptyCards")}</div>
-      `}
-
-    </div>
+    ${renderGroup(
+      "loan",
+      t("loans"),
+      t("emptyLoans"),
+      "LOAN",
+      a=>`
+        ${row(t("originalLoanAmount"),currency(a.originalLoanAmount))}
+        ${row(t("loanBalance"),currency(a.loanBalance))}
+        ${row(t("interestRate"),a.interestRate+"%")}
+        ${row(t("repaymentType"),t(a.repaymentType||"otherRepayment"))}
+        ${row(t("monthlyPayment"),currency(a.monthlyPayment))}
+        ${row(t("repaymentDay"),a.repaymentDay||"-")}
+        ${row(t("loanMaturityDate"),formatDate(a.loanMaturityDate))}
+      `
+    )}
 
   `;
-
 }
+
+  
 
 /* =====================================
    ASSET FORM
