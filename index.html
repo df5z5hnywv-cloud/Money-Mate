@@ -3469,143 +3469,141 @@ function openAsset(type="bank",id=null) {
 
   bindMoneyInputs();
 
-  $("assetForm").onsubmit=async e=>{
+$("assetForm").onsubmit=async e=>{
 
-    e.preventDefault();
+  e.preventDefault();
 
-    const f=new FormData(e.target);
+  const f=new FormData(e.target);
 
-    const selected=f.get("type");
+  const selected=f.get("type");
 
-const f=new FormData(e.target);
+  // 자산 종류별 금액 항목 검사
+  const amountFields={
 
-const selected=f.get("type");
+    bank:["balance"],
 
+    card:[
+      "limit",
+      "lumpSumAmount",
+      "installmentBalance"
+    ],
 
-// 자산 종류별 금액 항목 검사
-const amountFields={
+    savings:[
+      "monthlyDeposit",
+      "currentSavings"
+    ],
 
-  bank:["balance"],
+    loan:[
+      "originalLoanAmount",
+      "loanBalance",
+      "monthlyPayment"
+    ]
 
-  card:[
-    "limit",
-    "lumpSumAmount",
-    "installmentBalance"
-  ],
-
-  savings:[
-    "monthlyDeposit",
-    "currentSavings"
-  ],
-
-  loan:[
-    "originalLoanAmount",
-    "loanBalance",
-    "monthlyPayment"
-  ]
-
-}[selected]||[];
+  }[selected]||[];
 
 
-if(amountFields.some(name=>num(f.get(name))<0)) {
+  if(amountFields.some(name=>num(f.get(name))<0)){
 
-  alert("금액은 0원 이상 입력해주세요.");
+    alert("금액은 0원 이상 입력해주세요.");
 
-  return;
+    return;
 
-}
+  }
 
-const data={
 
-    const data={
+  const data={
 
-      ...(old||{}),
+    ...(old||{}),
 
-      id:id||uid(),
+    id:id||uid(),
 
-      type:selected,
+    type:selected,
 
-      bankName:f.get("bankName"),
+    bankName:f.get("bankName"),
 
-      name:f.get("name"),
+    name:f.get("name"),
 
-      number:f.get("number"),
+    number:f.get("number"),
 
-      balance:selected==="bank"
-        ? num(f.get("balance")):0,
+    balance:selected==="bank"
+      ? num(f.get("balance")):0,
 
-      paymentDay:selected==="card"
-        ? num(f.get("paymentDay")):0,
+    paymentDay:selected==="card"
+      ? num(f.get("paymentDay")):0,
 
-      limit:selected==="card"
-        ? num(f.get("limit")):0,
+    limit:selected==="card"
+      ? num(f.get("limit")):0,
 
-      lumpSumAmount:selected==="card"
-        ? num(f.get("lumpSumAmount")):0,
+    lumpSumAmount:selected==="card"
+      ? num(f.get("lumpSumAmount")):0,
 
-      installmentBalance:selected==="card"
-        ? num(f.get("installmentBalance")):0,
+    installmentBalance:selected==="card"
+      ? num(f.get("installmentBalance")):0,
 
-      monthlyDeposit:selected==="savings"
-        ? num(f.get("monthlyDeposit")):0,
+    monthlyDeposit:selected==="savings"
+      ? num(f.get("monthlyDeposit")):0,
 
-      currentSavings:selected==="savings"
-        ? num(f.get("currentSavings")):0,
+    currentSavings:selected==="savings"
+      ? num(f.get("currentSavings")):0,
 
-      interestRate:
-        selected==="savings"||selected==="loan"
-        ? num(f.get("interestRate")):0,
+    interestRate:
+      selected==="savings"||selected==="loan"
+      ? num(f.get("interestRate")):0,
 
-      autoTransferDay:selected==="savings"
-  ? num(f.get("autoTransferDay")):0,
+    autoTransferDay:selected==="savings"
+      ? num(f.get("autoTransferDay")):0,
 
-savingsStartDate:selected==="savings"
-  ? f.get("savingsStartDate"):"",
+    savingsStartDate:selected==="savings"
+      ? f.get("savingsStartDate"):"",
 
-maturityDate:selected==="savings"
-  ? f.get("maturityDate"):"",
+    maturityDate:selected==="savings"
+      ? f.get("maturityDate"):"",
 
-loanStartDate:selected==="loan"
-  ? f.get("loanStartDate"):"",
+    loanStartDate:selected==="loan"
+      ? f.get("loanStartDate"):"",
 
-originalLoanAmount:selected==="loan"
-  ? num(f.get("originalLoanAmount")):0,
-      loanBalance:selected==="loan"
-        ? num(f.get("loanBalance")):0,
+    originalLoanAmount:selected==="loan"
+      ? num(f.get("originalLoanAmount")):0,
 
-      repaymentType:selected==="loan"
-        ? f.get("repaymentType"):"",
+    loanBalance:selected==="loan"
+      ? num(f.get("loanBalance")):0,
 
-      monthlyPayment:selected==="loan"
-        ? num(f.get("monthlyPayment")):0,
+    repaymentType:selected==="loan"
+      ? f.get("repaymentType"):"",
 
-      repaymentDay:selected==="loan"
-        ? num(f.get("repaymentDay")):0,
+    monthlyPayment:selected==="loan"
+      ? num(f.get("monthlyPayment")):0,
 
-      loanMaturityDate:selected==="loan"
-        ? f.get("loanMaturityDate"):""
+    repaymentDay:selected==="loan"
+      ? num(f.get("repaymentDay")):0,
 
-    };
-
-    if(id){
-
-      state.assets=state.assets.map(
-        x=>x.id===id?data:x
-      );
-
-    }else{
-
-      state.assets.push(data);
-
-    }
-
-    await save();
-
-    closeModal();
-
-    render();
+    loanMaturityDate:selected==="loan"
+      ? f.get("loanMaturityDate"):""
 
   };
+
+
+  if(id){
+
+    state.assets=state.assets.map(
+      x=>x.id===id?data:x
+    );
+
+  }else{
+
+    state.assets.push(data);
+
+  }
+
+
+  await save();
+
+  closeModal();
+
+  render();
+
+};
+
 
   showModal();
 
