@@ -3977,10 +3977,30 @@ function openTrip(id=null) {
     }
 
     if(id) {
-      state.trips=state.trips.map(x=>x.id===id?data:x);
-    } else {
-      state.trips.push(data);
-    }
+
+  // 현재 남아 있는 예산 항목 ID
+  const validBudgetIds=new Set(
+    budgetItems.map(x=>x.id)
+  );
+
+  // 삭제된 예산 항목을 참조하는 거래 연결 해제
+  state.transactions=state.transactions.map(x=>
+    x.tripId===id &&
+    x.tripBudgetItemId &&
+    !validBudgetIds.has(x.tripBudgetItemId)
+      ? {...x,tripBudgetItemId:""}
+      : x
+  );
+
+  state.trips=state.trips.map(x=>
+    x.id===id ? data : x
+  );
+
+} else {
+
+  state.trips.push(data);
+
+}
 
     await save();
 
