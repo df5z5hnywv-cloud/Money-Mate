@@ -1,13 +1,17 @@
-const CACHE_NAME = "chagok-v7";
+const CACHE_NAME = "chagok-v8";
 
 const FILES = [
+
   "./",
+
   "./index.html",
+
   "./manifest.json",
-  "./logo.png",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./apple-touch-icon.png"
+
+  "./icons/icon-192.png",
+
+  "./icons/icon-512.png"
+
 ];
 
 self.addEventListener("install", event => {
