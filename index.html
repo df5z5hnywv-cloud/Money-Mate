@@ -4457,7 +4457,11 @@ function renderCalendar() {
 
 function changeMonth(n) {
 
-  calendarDate.setMonth(calendarDate.getMonth()+n);
+  calendarDate = new Date(
+  calendarDate.getFullYear(),
+  calendarDate.getMonth()+n,
+  1
+);
 
   render();
 
