@@ -3180,14 +3180,19 @@ function openAsset(type="bank",id=null) {
         ? num(f.get("interestRate")):0,
 
       autoTransferDay:selected==="savings"
-        ? num(f.get("autoTransferDay")):0,
+  ? num(f.get("autoTransferDay")):0,
 
-      maturityDate:selected==="savings"
-        ? f.get("maturityDate"):"",
+savingsStartDate:selected==="savings"
+  ? f.get("savingsStartDate"):"",
 
-      originalLoanAmount:selected==="loan"
-        ? num(f.get("originalLoanAmount")):0,
+maturityDate:selected==="savings"
+  ? f.get("maturityDate"):"",
 
+loanStartDate:selected==="loan"
+  ? f.get("loanStartDate"):"",
+
+originalLoanAmount:selected==="loan"
+  ? num(f.get("originalLoanAmount")):0,
       loanBalance:selected==="loan"
         ? num(f.get("loanBalance")):0,
 
