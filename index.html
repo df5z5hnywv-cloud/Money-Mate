@@ -3084,7 +3084,15 @@ async function deleteAsset(id) {
 
   if(!confirm(t("confirmDelete"))) return;
 
+  // 자산 삭제
   state.assets=state.assets.filter(x=>x.id!==id);
+
+  // 기존 거래 내역은 보존하고 자산 연결만 해제
+  state.transactions=state.transactions.map(x=>
+    x.assetId===id
+      ? {...x,assetId:""}
+      : x
+  );
 
   await save();
 
