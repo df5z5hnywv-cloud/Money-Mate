@@ -1871,6 +1871,23 @@ function normalizeState(raw={}) {
         item.singlePaymentAmount ??
         0
       )
+      
+      monthlyDeposit:num(item.monthlyDeposit),
+
+currentSavings:num(item.currentSavings),
+
+interestRate:num(item.interestRate),
+
+autoTransferDay:num(item.autoTransferDay),
+
+originalLoanAmount:num(item.originalLoanAmount),
+
+loanBalance:num(item.loanBalance),
+
+monthlyPayment:num(item.monthlyPayment),
+
+repaymentDay:num(item.repaymentDay)
+      
     };
 
   });
