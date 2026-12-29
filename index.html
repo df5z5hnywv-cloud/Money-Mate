@@ -2162,13 +2162,25 @@ repaymentDay:num(item.repaymentDay)
 
     if(Array.isArray(x.budgetItems)) {
 
-      budgetItems=x.budgetItems.map(b=>({
-        id:b.id||uid(),
-        name:b.name||"기타 비용",
-        amount:num(b.amount)
-      }));
+  budgetItems=x.budgetItems
 
-    } else {
+    .filter(b=>
+      b &&
+      typeof b==="object" &&
+      !Array.isArray(b)
+    )
+
+    .map(b=>({
+
+      id:b.id||uid(),
+
+      name:b.name||"기타 비용",
+
+      amount:num(b.amount)
+
+    }));
+
+} else {
 
       budgetItems=[{
         id:uid(),
