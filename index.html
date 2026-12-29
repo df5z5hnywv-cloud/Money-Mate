@@ -4115,6 +4115,14 @@ function openTrip(id=null) {
       }))
       .filter(x=>x.name);
 
+if(budgetItems.some(x=>x.amount<0)) {
+
+  alert("여행 예산은 0원 이상 입력해주세요.");
+
+  return;
+
+}
+
     const total=sum(budgetItems,b=>b.amount);
 
     const data={
