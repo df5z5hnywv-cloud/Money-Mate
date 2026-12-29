@@ -2029,9 +2029,54 @@ function registeredSort(t) {
 
 function normalizeState(raw={}) {
 
-  const base = emptyState();
+  if(
+    !raw ||
+    typeof raw!=="object" ||
+    Array.isArray(raw)
+  ) {
 
-  const data = {
+    throw new Error("저장 데이터 형식이 올바르지 않습니다.");
+
+  }
+
+
+  const requiredArrays=[
+    "assets",
+    "transactions",
+    "trips",
+    "events"
+  ];
+
+
+  requiredArrays.forEach(key=>{
+
+    if(raw[key]!=null && !Array.isArray(raw[key])) {
+
+      throw new Error(
+        `${key} 데이터 형식이 올바르지 않습니다.`
+      );
+
+    }
+
+    if(
+      Array.isArray(raw[key]) &&
+      raw[key].some(x=>
+        !x || typeof x!=="object" || Array.isArray(x)
+      )
+    ) {
+
+      throw new Error(
+        `${key} 데이터에 잘못된 항목이 있습니다.`
+      );
+
+    }
+
+  });
+
+
+  const base=emptyState();
+
+  const data={
     ...base,
     ...raw
   };
