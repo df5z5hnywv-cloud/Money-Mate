@@ -5821,23 +5821,28 @@ async function initialize() {
   const splash=$("splash");
 
   try {
+   window.__CHAGOK_BOOT_STAGE__ = "DB 연결";
 
     db=await openDatabase();
+window.__CHAGOK_BOOT_STAGE__ = "데이터 읽기";
 
     const saved=await dbGet("appState");
-
+window.__CHAGOK_BOOT_STAGE__ = "데이터 정규화";
     const loadedState=saved
       ? normalizeState(saved)
       : emptyState();
 
     state=loadedState;
+   window.__CHAGOK_BOOT_STAGE__ = "데이터 저장";
 
     // 기존 데이터 정규화 및 저장
     await save();
+   window.__CHAGOK_BOOT_STAGE__ = "화면 렌더링";
 
     applyTheme();
 
     render();
+   window.__CHAGOK_BOOT_STAGE__ = "완료";
 
     setTimeout(()=>{
 
