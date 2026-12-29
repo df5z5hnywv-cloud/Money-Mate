@@ -5388,13 +5388,36 @@ document.addEventListener("change",async e=>{
     const data=JSON.parse(await file.text());
 
     if(
-      !data ||
-      !Array.isArray(data.assets) ||
-      !Array.isArray(data.transactions) ||
-      !Array.isArray(data.trips)
-    ) {
-      throw new Error(t("invalidBackup"));
-    }
+  !data ||
+  typeof data!=="object" ||
+  Array.isArray(data) ||
+
+  !Array.isArray(data.assets) ||
+
+  !Array.isArray(data.transactions) ||
+
+  !Array.isArray(data.trips) ||
+
+  (
+    data.events!=null &&
+    !Array.isArray(data.events)
+  ) ||
+
+  (
+    data.categories?.income!=null &&
+    !Array.isArray(data.categories.income)
+  ) ||
+
+  (
+    data.categories?.expense!=null &&
+    !Array.isArray(data.categories.expense)
+  )
+
+) {
+
+  throw new Error(t("invalidBackup"));
+
+}
 
     if(!confirm(t("confirmRestore"))) {
       e.target.value="";
