@@ -2340,34 +2340,38 @@ function dbGet(key) {
 
     let tx;
     let result;
-    let settled=false;
+    let finished=false;
 
     const finish=(callback,value)=>{
 
-      if(settled) return;
+      if(finished) return;
 
-      settled=true;
+      finished=true;
 
-      clearTimeout(timeout);
+      clearTimeout(timer);
 
       callback(value);
 
     };
 
-    const timeout=setTimeout(()=>{
+    const timer=setTimeout(()=>{
+
+      finish(
+        reject,
+        new Error("저장 데이터 읽기 시간 초과 (dbGet)")
+      );
 
       try {
         tx?.abort();
       } catch(error) {}
 
-      finish(
-        reject,
-        new Error("데이터 읽기 시간이 초과되었습니다.")
-      );
-
-    },10000);
+    },12000);
 
     try {
+
+      if(!db) {
+        throw new Error("데이터베이스가 연결되지 않았습니다.");
+      }
 
       tx=db.transaction("storage","readonly");
 
@@ -2383,7 +2387,7 @@ function dbGet(key) {
 
         finish(
           reject,
-          req.error || new Error("데이터 읽기에 실패했습니다.")
+          req.error || new Error("데이터 읽기 실패")
         );
 
       };
@@ -2398,7 +2402,7 @@ function dbGet(key) {
 
         finish(
           reject,
-          tx.error || new Error("데이터 읽기에 실패했습니다.")
+          tx.error || new Error("데이터 읽기 오류")
         );
 
       };
@@ -2407,7 +2411,7 @@ function dbGet(key) {
 
         finish(
           reject,
-          tx.error || new Error("데이터 읽기가 중단되었습니다.")
+          tx.error || new Error("데이터 읽기 중단")
         );
 
       };
@@ -2428,38 +2432,51 @@ function dbPut(key,value) {
   return new Promise((resolve,reject)=>{
 
     let tx;
-    let settled=false;
+    let finished=false;
 
-    const finish=(callback,value)=>{
+    const finish=(callback,result)=>{
 
-      if(settled) return;
+      if(finished) return;
 
-      settled=true;
+      finished=true;
 
-      clearTimeout(timeout);
+      clearTimeout(timer);
 
-      callback(value);
+      callback(result);
 
     };
 
-    const timeout=setTimeout(()=>{
+    const timer=setTimeout(()=>{
+
+      finish(
+        reject,
+        new Error("데이터 저장 시간 초과 (dbPut)")
+      );
 
       try {
         tx?.abort();
       } catch(error) {}
 
-      finish(
-        reject,
-        new Error("데이터 저장 시간이 초과되었습니다.")
-      );
-
-    },10000);
+    },12000);
 
     try {
 
+      if(!db) {
+        throw new Error("데이터베이스가 연결되지 않았습니다.");
+      }
+
       tx=db.transaction("storage","readwrite");
 
-      tx.objectStore("storage").put(value,key);
+      const req=tx.objectStore("storage").put(value,key);
+
+      req.onerror=()=>{
+
+        finish(
+          reject,
+          req.error || new Error("데이터 저장 실패")
+        );
+
+      };
 
       tx.oncomplete=()=>{
 
@@ -2471,7 +2488,7 @@ function dbPut(key,value) {
 
         finish(
           reject,
-          tx.error || new Error("데이터 저장에 실패했습니다.")
+          tx.error || new Error("데이터 저장 오류")
         );
 
       };
@@ -2480,7 +2497,7 @@ function dbPut(key,value) {
 
         finish(
           reject,
-          tx.error || new Error("데이터 저장이 중단되었습니다.")
+          tx.error || new Error("데이터 저장 중단")
         );
 
       };
@@ -2497,6 +2514,10 @@ function dbPut(key,value) {
 
 
 async function save() {
+
+  await dbPut("appState",state);
+
+}
 
   await dbPut("appState",state);
 
