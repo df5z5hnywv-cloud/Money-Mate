@@ -3837,6 +3837,21 @@ function cardDueOnDate(card,key) {
 
 }
 
+function assetDayOccursOnDate(day,key){
+
+  const target=num(day);
+
+  if(!target) return false;
+
+  const [y,m,d]=key.split("-").map(Number);
+
+  return d===Math.min(
+    target,
+    daysInMonth(y,m-1)
+  );
+
+}
+
 function customEventOccurs(event,key) {
 
   if(key<event.date) return false;
