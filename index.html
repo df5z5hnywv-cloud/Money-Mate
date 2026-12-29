@@ -4047,9 +4047,40 @@ function customEventOccurs(event,key) {
 
   if(key<event.date) return false;
 
-  const date=new Date(
-    ...event.date.split("-").map(Number)
-  );
+  function customEventOccurs(event,key) {
+
+  if(!event?.date || key<event.date) return false;
+
+  const [sy,sm,sd]=event.date.split("-").map(Number);
+  const [y,m,d]=key.split("-").map(Number);
+
+  const date=new Date(sy,sm-1,sd);
+  const target=new Date(y,m-1,d);
+
+  switch(event.repeat) {
+
+    case "weekly":
+      return date.getDay()===target.getDay();
+
+    case "monthly":
+      return d===Math.min(
+        sd,
+        daysInMonth(y,m-1)
+      );
+
+    case "yearly":
+      return m===sm &&
+        d===Math.min(
+          sd,
+          daysInMonth(y,m-1)
+        );
+
+    default:
+      return key===event.date;
+
+  }
+
+}
 
   const target=new Date(
     ...key.split("-").map(Number)
