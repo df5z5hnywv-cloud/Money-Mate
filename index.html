@@ -3810,6 +3810,106 @@ async function deleteTrip(id) {
 
   if(!confirm(t("confirmDelete"))) return;
 
+/* SAVINGS AUTO TRANSFER */
+
+state.assets
+  .filter(x=>
+    x.type==="savings" &&
+    assetDayOccursOnDate(x.autoTransferDay,key)
+  )
+  .forEach(x=>{
+
+    result.push({
+
+      kind:"savings-transfer",
+
+      id:x.id,
+
+      title:x.name,
+
+      label:`↗ ${x.name}`,
+
+      css:"event-savings"
+
+    });
+
+  });
+
+/* SAVINGS MATURITY */
+
+state.assets
+  .filter(x=>
+    x.type==="savings" &&
+    x.maturityDate===key
+  )
+  .forEach(x=>{
+
+    result.push({
+
+      kind:"savings-maturity",
+
+      id:x.id,
+
+      title:x.name,
+
+      label:`★ ${x.name}`,
+
+      css:"event-savings"
+
+    });
+
+  });
+
+/* LOAN REPAYMENT */
+
+state.assets
+  .filter(x=>
+    x.type==="loan" &&
+    assetDayOccursOnDate(x.repaymentDay,key)
+  )
+  .forEach(x=>{
+
+    result.push({
+
+      kind:"loan-payment",
+
+      id:x.id,
+
+      title:x.name,
+
+      label:`↘ ${x.name}`,
+
+      css:"event-loan"
+
+    });
+
+  });
+
+/* LOAN MATURITY */
+
+state.assets
+  .filter(x=>
+    x.type==="loan" &&
+    x.loanMaturityDate===key
+  )
+  .forEach(x=>{
+
+    result.push({
+
+      kind:"loan-maturity",
+
+      id:x.id,
+
+      title:x.name,
+
+      label:`◆ ${x.name}`,
+
+      css:"event-loan"
+
+    });
+
+  });
+
   state.trips=state.trips.filter(x=>x.id!==id);
 
   await save();
