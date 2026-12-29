@@ -2049,12 +2049,12 @@ function normalizeState(raw={}) {
       paymentDay:num(item.paymentDay),
       installmentBalance:num(item.installmentBalance),
       lumpSumAmount:num(
-        item.lumpSumAmount ??
-        item.singlePaymentAmount ??
-        0
-      )
-      
-      monthlyDeposit:num(item.monthlyDeposit),
+  item.lumpSumAmount ??
+  item.singlePaymentAmount ??
+  0
+),
+
+monthlyDeposit:num(item.monthlyDeposit),
 
 currentSavings:num(item.currentSavings),
 
