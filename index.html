@@ -4247,35 +4247,6 @@ function customEventOccurs(event,key) {
 
 }
 
-  const target=new Date(
-    ...key.split("-").map(Number)
-  );
-
-  switch(event.repeat) {
-
-    case "weekly":
-      return date.getDay()===target.getDay();
-
-    case "monthly":
-      return target.getDate()===Math.min(
-        date.getDate(),
-        daysInMonth(target.getFullYear(),target.getMonth())
-      );
-
-    case "yearly":
-      return target.getMonth()===date.getMonth() &&
-        target.getDate()===Math.min(
-          date.getDate(),
-          daysInMonth(target.getFullYear(),target.getMonth())
-        );
-
-    default:
-      return key===event.date;
-
-  }
-
-}
-
 function calendarEventsForDate(key) {
 
   const result=[];
