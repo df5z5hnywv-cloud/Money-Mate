@@ -3046,7 +3046,9 @@ function openTransaction(type="expense",id=null) {
 
   const registeredAt=old.registeredAt||localDateTime();
 
-  const assetOptions=state.assets.map(a=>`
+  const assetOptions=state.assets
+  .filter(a=>a.type!=="loan")
+  .map(a=>`
 
     <option value="${a.id}"
       ${old.assetId===a.id?"selected":""}>
