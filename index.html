@@ -3497,13 +3497,9 @@ $("assetForm").onsubmit=async e=>{
 
 balanceBaseDate:selected==="bank"
   ? (
-      num(f.get("balance"))!==num(old.balance)
-        ? today()
-        : (
-            f.get("balanceBaseDate") ||
-            old.balanceBaseDate ||
-            today()
-          )
+      f.get("balanceBaseDate") ||
+      old.balanceBaseDate ||
+      today()
     )
   : "",
 
@@ -5328,83 +5324,101 @@ function calendarEventsForDate(key) {
 
   const result=[];
 
+
+  // 1. 일반 수입 및 지출 일정
+
   state.transactions
-  .filter(x=>
-    x.dueDate===key &&
-    !(
-      num(x.installments)>1 &&
-      x.installmentFirstDueDate
+
+    .filter(tx=>
+      tx.dueDate===key &&
+      !(
+        num(tx.installments)>1 &&
+        tx.installmentFirstDueDate
+      )
     )
-  )
-    .forEach(x=>{
 
-// 카드 할부 납부 일정
-
-state.transactions
-
-  .filter(x=>
-    x.type==="expense" &&
-    num(x.installments)>1 &&
-    x.installmentFirstDueDate
-  )
-
-  .forEach(tx=>{
-
-    const card=state.assets.find(a=>
-      a.id===tx.assetId &&
-      a.type==="card"
-    );
-
-    if(!card) return;
-
-    const installment=installmentSchedule(tx).find(
-      x=>x.date===key
-    );
-
-    if(!installment) return;
-
-    result.push({
-
-      kind:"installment-payment",
-
-      id:tx.id,
-
-      title:tx.title,
-
-      label:
-        `💳 ${card.name} · ${tx.title} `+
-        `(${installment.installmentNo}/${installment.installmentCount})`,
-
-      amount:installment.amount,
-
-      css:"event-card"
-
-    });
-
-  });
+    .forEach(tx=>{
 
       result.push({
 
-  kind:"transaction",
+        kind:"transaction",
 
-  id:x.id,
+        id:tx.id,
 
-  title:x.title,
+        title:tx.title,
 
-  amount:x.amount,
+        amount:tx.amount,
 
-  type:x.type,
+        type:tx.type,
 
-  label:`${x.type==="income"?"↑":"↓"} ${x.title}`,
+        label:
+          `${tx.type==="income"?"↑":"↓"} ${tx.title}`,
 
-  css:x.type==="income"?"event-income":"event-expense"
+        css:
+          tx.type==="income"
+            ?"event-income"
+            :"event-expense"
 
-});
+      });
 
     });
 
+
+  // 2. 카드 할부 납부 일정
+
+  state.transactions
+
+    .filter(tx=>
+      tx.type==="expense" &&
+      num(tx.installments)>1 &&
+      tx.installmentFirstDueDate
+    )
+
+    .forEach(tx=>{
+
+      const card=state.assets.find(a=>
+        a.id===tx.assetId &&
+        a.type==="card"
+      );
+
+      if(!card) return;
+
+      const installment=installmentSchedule(tx).find(
+        item=>item.date===key
+      );
+
+      if(!installment) return;
+
+      result.push({
+
+        kind:"installment-payment",
+
+        id:tx.id,
+
+        title:tx.title,
+
+        label:
+          `💳 ${card.name} · ${tx.title} `+
+          `(${installment.installmentNo}/${installment.installmentCount})`,
+
+        amount:installment.amount,
+
+        css:"event-card"
+
+      });
+
+    });
+
+
+  // 3. 카드 결제일
+
   state.assets
-    .filter(x=>x.type==="card" && cardDueOnDate(x,key))
+
+    .filter(x=>
+      x.type==="card" &&
+      cardDueOnDate(x,key)
+    )
+
     .forEach(x=>{
 
       result.push({
@@ -5423,119 +5437,143 @@ state.transactions
 
     });
 
-// 적금 자동이체 일정
-state.assets
-  .filter(x=>
-    x.type==="savings" &&
-    x.savingsStartDate &&
-    key>=x.savingsStartDate &&
-    assetDayOccursOnDate(x.autoTransferDay,key) &&
-    (!x.maturityDate || key<x.maturityDate)
-  )
-  .forEach(x=>{
 
-    result.push({
+  // 4. 적금 자동이체
 
-      kind:"savings-transfer",
+  state.assets
 
-      id:x.id,
+    .filter(x=>
+      x.type==="savings" &&
+      x.savingsStartDate &&
+      key>=x.savingsStartDate &&
+      assetDayOccursOnDate(x.autoTransferDay,key) &&
+      (!x.maturityDate || key<x.maturityDate)
+    )
 
-      title:x.name,
+    .forEach(x=>{
 
-      label:`💰 ${x.name}`,
+      result.push({
 
-      css:"event-savings"
+        kind:"savings-transfer",
 
-amount:num(x.monthlyDeposit),
+        id:x.id,
 
-    });
+        title:x.name,
 
-  });
+        label:`💰 ${x.name}`,
 
+        css:"event-savings",
 
-// 적금 만기 일정
-state.assets
-  .filter(x=>
-    x.type==="savings" &&
-    x.maturityDate===key
-  )
-  .forEach(x=>{
+        amount:num(x.monthlyDeposit)
 
-    result.push({
-
-      kind:"savings-maturity",
-
-      id:x.id,
-
-      title:x.name,
-
-      label:`🎉 ${x.name} 만기`,
-
-      css:"event-savings"
-
-amount:getSavingsBalance(x),
+      });
 
     });
 
-  });
 
+  // 5. 적금 만기
 
-// 대출 상환 일정
-state.assets
-  .filter(x=>
-    x.type==="loan" &&
-    x.loanStartDate &&
-    key>=x.loanStartDate &&
-    getLoanBalance(x)>0 &&
-    assetDayOccursOnDate(x.repaymentDay,key) &&
-    (!x.loanMaturityDate || key<x.loanMaturityDate)
-  )
-  .forEach(x=>{
+  state.assets
 
-    result.push({
+    .filter(x=>
+      x.type==="savings" &&
+      x.maturityDate===key
+    )
 
-      kind:"loan-payment",
+    .forEach(x=>{
 
-      id:x.id,
+      result.push({
 
-      title:x.name,
+        kind:"savings-maturity",
 
-      label:`💳 ${x.name} 상환`,
+        id:x.id,
 
-      css:"event-loan"
+        title:x.name,
 
-    });
+        label:`🎉 ${x.name} 만기`,
 
-  });
+        css:"event-savings",
 
+        amount:getSavingsBalance(x)
 
-// 대출 만기 일정
-state.assets
-  .filter(x=>
-    x.type==="loan" &&
-    num(x.loanBalance)>0 &&
-    x.loanMaturityDate===key
-  )
-  .forEach(x=>{
-
-    result.push({
-
-      kind:"loan-maturity",
-
-      id:x.id,
-
-      title:x.name,
-
-      label:`🏦 ${x.name} 만기`,
-
-      css:"event-loan"
+      });
 
     });
 
-  });
+
+  // 6. 대출 상환
+
+  state.assets
+
+    .filter(x=>
+      x.type==="loan" &&
+      x.repaymentType!=="bulletRepayment" &&
+      x.loanStartDate &&
+      key>=x.loanStartDate &&
+      getLoanBalance(x)>0 &&
+      assetDayOccursOnDate(x.repaymentDay,key) &&
+      (!x.loanMaturityDate || key<x.loanMaturityDate)
+    )
+
+    .forEach(x=>{
+
+      result.push({
+
+        kind:"loan-payment",
+
+        id:x.id,
+
+        title:x.name,
+
+        label:`💳 ${x.name} 상환`,
+
+        css:"event-loan",
+
+        amount:num(x.monthlyPayment)
+
+      });
+
+    });
+
+
+  // 7. 대출 만기
+
+  state.assets
+
+    .filter(x=>
+      x.type==="loan" &&
+      num(x.loanBalance)>0 &&
+      x.loanMaturityDate===key
+    )
+
+    .forEach(x=>{
+
+      result.push({
+
+        kind:"loan-maturity",
+
+        id:x.id,
+
+        title:x.name,
+
+        label:`🏦 ${x.name} 만기`,
+
+        css:"event-loan"
+
+      });
+
+    });
+
+
+  // 8. 여행 일정
 
   state.trips
-    .filter(x=>key>=x.startDate && key<=x.endDate)
+
+    .filter(x=>
+      key>=x.startDate &&
+      key<=x.endDate
+    )
+
     .forEach(x=>{
 
       result.push({
@@ -5554,8 +5592,13 @@ state.assets
 
     });
 
+
+  // 9. 개인 일정
+
   state.events
+
     .filter(x=>customEventOccurs(x,key))
+
     .forEach(x=>{
 
       result.push({
@@ -5573,6 +5616,7 @@ state.assets
       });
 
     });
+
 
   return result;
 
@@ -6005,7 +6049,7 @@ else if(
 
     ${detailRow(t("monthlyDeposit"),currency(x.monthlyDeposit))}
 
-    ${detailRow(t("currentSavings"),currency(x.currentSavings))}
+    ${detailRow(t("currentSavings"),currency(getSavingsBalance(x)))}
 
     ${detailRow(t("interestRate"),x.interestRate+"%")}
 
@@ -6055,7 +6099,7 @@ else if(
 
     ${detailRow(t("originalLoanAmount"),currency(x.originalLoanAmount))}
 
-    ${detailRow(t("loanBalance"),currency(x.loanBalance))}
+    ${detailRow(t("loanBalance"),currency(getLoanBalance(x)))}
 
     ${detailRow(t("interestRate"),x.interestRate+"%")}
 
