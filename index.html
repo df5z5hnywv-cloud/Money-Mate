@@ -990,42 +990,7 @@ textarea {
   }
 
 }
-/* =====================================
-   MOBILE INPUT & FONT IMPROVEMENT
-===================================== */
 
-html {
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-}
-
-body {
-  font-family:
-    -apple-system,
-    BlinkMacSystemFont,
-    "Apple SD Gothic Neo",
-    "Noto Sans KR",
-    "Malgun Gothic",
-    sans-serif;
-}
-
-button,
-input,
-select,
-textarea {
-  font-family: inherit;
-}
-
-@media (max-width:700px) {
-
-  input,
-  select,
-  textarea {
-    font-size:16px !important;
-    line-height:1.45;
-  }
-
-}
 /* =========================================
    CHAGOK 6.1
    TYPOGRAPHY & MOBILE INPUT FIX
@@ -2742,10 +2707,47 @@ function renderDashboard() {
     .sort((a,b)=>registeredSort(b).localeCompare(registeredSort(a)))
     .slice(0,6);
 
-  const upcoming=state.transactions
-    .filter(x=>x.dueDate && x.dueDate>=today())
-    .sort((a,b)=>a.dueDate.localeCompare(b.dueDate))
-    .slice(0,5);
+  const upcoming=[];
+
+const baseDate=new Date();
+
+baseDate.setHours(12,0,0,0);
+
+for(let offset=0;offset<31;offset++){
+
+  const date=new Date(baseDate);
+
+  date.setDate(baseDate.getDate()+offset);
+
+  const key=dateKey(date);
+
+  calendarEventsForDate(key).forEach(event=>{
+
+    // 여행은 출발일에만 표시
+    if(event.kind==="trip"){
+
+      const trip=state.trips.find(
+        item=>item.id===event.id
+      );
+
+      if(!trip || trip.startDate!==key) return;
+
+    }
+
+    upcoming.push({
+      ...event,
+      date:key
+    });
+
+  });
+
+}
+
+upcoming.sort((a,b)=>
+  a.date.localeCompare(b.date)
+);
+
+const upcomingTop=upcoming.slice(0,5);
 
   return `
 
@@ -3617,6 +3619,109 @@ function renderTransactions() {
 
 }
 
+async function addCategory(type){
+
+  if(type!=="income" && type!=="expense") return;
+
+  const input=$( 
+    type==="income"
+      ? "newIncomeCategory"
+      : "newExpenseCategory"
+  );
+
+  if(!input) return;
+
+  const name=input.value.trim();
+
+  if(!name){
+
+    alert("카테고리 이름을 입력해주세요.");
+
+    return;
+
+  }
+
+  const list=state.categories[type];
+
+  if(list.some(x=>
+    String(x).toLowerCase()===name.toLowerCase()
+  )){
+
+    alert("이미 존재하는 카테고리입니다.");
+
+    return;
+
+  }
+
+  list.push(name);
+
+  try{
+
+    await save();
+
+    render();
+
+  }catch(error){
+
+    list.pop();
+
+    alert(error.message||"카테고리 저장 실패");
+
+  }
+
+}
+
+
+async function deleteCategory(type,index){
+
+  if(type!=="income" && type!=="expense") return;
+
+  const list=state.categories[type];
+
+  const name=list[index];
+
+  if(!name) return;
+
+  const used=state.transactions.some(x=>
+    x.type===type &&
+    x.category===name
+  );
+
+  if(used){
+
+    alert(
+      "기존 거래에서 사용 중인 카테고리입니다.\n"+
+      "기존 거래의 카테고리를 변경한 후 삭제해주세요."
+    );
+
+    return;
+
+  }
+
+  if(!confirm(`'${name}' 카테고리를 삭제할까요?`)){
+
+    return;
+
+  }
+
+  const removed=list.splice(index,1)[0];
+
+  try{
+
+    await save();
+
+    render();
+
+  }catch(error){
+
+    list.splice(index,0,removed);
+
+    alert(error.message||"카테고리 삭제 실패");
+
+  }
+
+}
+
 function categoryOptions(type,selected) {
 
   const list=state.categories[type]||[];
@@ -4019,6 +4124,14 @@ function renderTravel() {
         const remaining=total-spent;
 
         const expenses=tripExpenses(x.id);
+      
+      const unclassifiedSpent = sum(
+  expenses.filter(e=>
+    !e.tripBudgetItemId ||
+    !x.budgetItems.some(b=>b.id===e.tripBudgetItemId)
+  ),
+  e=>e.amount
+);
 
         return `
 
@@ -4084,6 +4197,18 @@ function renderTravel() {
               `;
 
             }).join("")}
+            
+                        <div class="budget-line">
+
+              <span>
+                ${t("unclassified")}
+              </span>
+
+              <b class="negative">
+                ${money(unclassifiedSpent)}
+              </b>
+
+            </div>
 
             <div class="sub-text">
               ${t("budgetUsage")}:
@@ -4588,17 +4713,21 @@ function calendarEventsForDate(key) {
 
       result.push({
 
-        kind:"transaction",
+  kind:"transaction",
 
-        id:x.id,
+  id:x.id,
 
-        title:x.title,
+  title:x.title,
 
-        label:`${x.type==="income"?"↑":"↓"} ${x.title}`,
+  amount:x.amount,
 
-        css:x.type==="income"?"event-income":"event-expense"
+  type:x.type,
 
-      });
+  label:`${x.type==="income"?"↑":"↓"} ${x.title}`,
+
+  css:x.type==="income"?"event-income":"event-expense"
+
+});
 
     });
 
@@ -4954,9 +5083,15 @@ function renderCalendar() {
             </span>
 
             <button class="btn"
-              onclick="openCalendarDetail('${x.kind}','${x.id}','${x.date}')">
-              ${t("edit")}
-            </button>
+  onclick="openCalendarDetail('${x.kind}','${x.id}','${x.date}')">
+
+  ${
+    state.settings.language==="en"
+      ? "View details"
+      : "상세 보기"
+  }
+
+</button>
 
           </div>
 
@@ -5537,6 +5672,101 @@ function renderSettings() {
       </div>
 
     </div>
+
+<div class="section-title">
+
+  ${state.settings.language==="en"
+    ? "Category Management"
+    : "카테고리 관리"}
+
+</div>
+
+<div class="grid grid-2">
+
+  <div class="panel">
+
+    <h3>
+      ${state.settings.language==="en"
+        ? "Income Categories"
+        : "수입 카테고리"}
+    </h3>
+
+    <div class="actions" style="margin-bottom:15px">
+
+      <input
+        id="newIncomeCategory"
+        type="text"
+        placeholder="새 수입 카테고리"
+        style="flex:1;min-width:0;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text)"
+      >
+
+      <button class="btn btn-primary"
+        onclick="addCategory('income')">
+        추가
+      </button>
+
+    </div>
+
+    ${state.categories.income.map((name,index)=>`
+
+      <div class="asset-info">
+
+        <span>${esc(name)}</span>
+
+        <button class="btn btn-danger"
+          onclick="deleteCategory('income',${index})">
+          삭제
+        </button>
+
+      </div>
+
+    `).join("")}
+
+  </div>
+
+
+  <div class="panel">
+
+    <h3>
+      ${state.settings.language==="en"
+        ? "Expense Categories"
+        : "지출 카테고리"}
+    </h3>
+
+    <div class="actions" style="margin-bottom:15px">
+
+      <input
+        id="newExpenseCategory"
+        type="text"
+        placeholder="새 지출 카테고리"
+        style="flex:1;min-width:0;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text)"
+      >
+
+      <button class="btn btn-primary"
+        onclick="addCategory('expense')">
+        추가
+      </button>
+
+    </div>
+
+    ${state.categories.expense.map((name,index)=>`
+
+      <div class="asset-info">
+
+        <span>${esc(name)}</span>
+
+        <button class="btn btn-danger"
+          onclick="deleteCategory('expense',${index})">
+          삭제
+        </button>
+
+      </div>
+
+    `).join("")}
+
+  </div>
+
+</div>
 
     <div class="section-title">
       ${t("dataManagement")}
