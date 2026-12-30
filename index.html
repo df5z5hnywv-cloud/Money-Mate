@@ -1394,77 +1394,7 @@ textarea {
 
 </script>
 
-<script>
 
-(function(){
-
-  const splash=document.getElementById("splash");
-
-  if(!splash) return;
-
-  function diagnostic(title,message){
-
-    splash.innerHTML="";
-
-    const box=document.createElement("div");
-
-    box.style.cssText=
-      "padding:25px;color:white;text-align:center;max-width:90%;";
-
-    const h=document.createElement("h2");
-
-    h.textContent=title;
-
-    const p=document.createElement("pre");
-
-    p.style.cssText=
-      "white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.7;";
-
-    p.textContent=message;
-
-    box.append(h,p);
-
-    splash.appendChild(box);
-
-  }
-
-  window.addEventListener("error",function(e){
-
-    diagnostic(
-      "JavaScript 실행 오류",
-      "내용: "+e.message+
-      "\n파일: "+e.filename+
-      "\n줄 번호: "+e.lineno
-    );
-
-  });
-
-  window.addEventListener("unhandledrejection",function(e){
-
-    diagnostic(
-      "비동기 실행 오류",
-      String(e.reason?.message||e.reason)
-    );
-
-  });
-
-  setTimeout(function(){
-
-    if(window.__CHAGOK_BOOT_STAGE__==="완료") return;
-
-    diagnostic(
-      "차곡 실행 진단",
-
-      "마지막 실행 단계: "+
-      (window.__CHAGOK_BOOT_STAGE__||"메인 스크립트 미실행")+
-      "\n\n페이지 JavaScript 실행 상태를 확인해야 합니다."
-    );
-
-  },12000);
-
-})();
-
-</script>
 <script>
 
 /* =====================================
