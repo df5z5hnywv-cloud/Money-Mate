@@ -5325,37 +5325,37 @@ function calendarEventsForDate(key) {
   const result=[];
 
 
-  // 1. 일반 수입 및 지출 일정
+  // 1. 일반 거래 일정
 
   state.transactions
 
-    .filter(tx=>
-      tx.dueDate===key &&
+    .filter(x=>
+      x.dueDate===key &&
       !(
-        num(tx.installments)>1 &&
-        tx.installmentFirstDueDate
+        num(x.installments)>1 &&
+        x.installmentFirstDueDate
       )
     )
 
-    .forEach(tx=>{
+    .forEach(x=>{
 
       result.push({
 
         kind:"transaction",
 
-        id:tx.id,
+        id:x.id,
 
-        title:tx.title,
+        title:x.title,
 
-        amount:tx.amount,
+        amount:num(x.amount),
 
-        type:tx.type,
+        type:x.type,
 
         label:
-          `${tx.type==="income"?"↑":"↓"} ${tx.title}`,
+          `${x.type==="income"?"↑":"↓"} ${x.title}`,
 
         css:
-          tx.type==="income"
+          x.type==="income"
             ?"event-income"
             :"event-expense"
 
@@ -5364,7 +5364,7 @@ function calendarEventsForDate(key) {
     });
 
 
-  // 2. 카드 할부 납부 일정
+  // 2. 카드 할부 일정
 
   state.transactions
 
@@ -5462,9 +5462,9 @@ function calendarEventsForDate(key) {
 
         label:`💰 ${x.name}`,
 
-        css:"event-savings",
+        amount:num(x.monthlyDeposit),
 
-        amount:num(x.monthlyDeposit)
+        css:"event-savings"
 
       });
 
@@ -5492,9 +5492,9 @@ function calendarEventsForDate(key) {
 
         label:`🎉 ${x.name} 만기`,
 
-        css:"event-savings",
+        amount:getSavingsBalance(x),
 
-        amount:getSavingsBalance(x)
+        css:"event-savings"
 
       });
 
@@ -5527,9 +5527,7 @@ function calendarEventsForDate(key) {
 
         label:`💳 ${x.name} 상환`,
 
-        css:"event-loan",
-
-        amount:num(x.monthlyPayment)
+        css:"event-loan"
 
       });
 
