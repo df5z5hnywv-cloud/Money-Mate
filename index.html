@@ -2819,27 +2819,38 @@ const upcomingTop=upcoming.slice(0,5);
     <div class="panel">
 
       ${
-        upcomingTop.length
-? upcomingTop.map(x=>`
+  upcomingTop.length
+    ? upcomingTop.map(x=>`
 
-          <div class="asset-info">
+      <div class="asset-info">
 
-            <span>
-              ${esc(x.title)}
-              <div class="sub-text">
-                ${formatDate(x.dueDate)}
-              </div>
-            </span>
+        <span>
 
-            <b class="${x.type==="income"?"positive":"negative"}">
-              ${currency(x.amount)}
-            </b>
+          ${esc(x.label||x.title||"일정")}
 
+          <div class="sub-text">
+            ${formatDate(x.date)}
           </div>
 
-        `).join("")
-        : `<div class="empty">${t("noUpcoming")}</div>`
-      }
+        </span>
+
+        <b class="${
+          x.type==="income"
+            ?"positive"
+            :x.type==="expense"
+            ?"negative"
+            :""
+        }">
+
+          ${x.amount==null?"예정":currency(x.amount)}
+
+        </b>
+
+      </div>
+
+    `).join("")
+    : `<div class="empty">${t("noUpcoming")}</div>`
+}
 
     </div>
 
@@ -3247,13 +3258,18 @@ function openAsset(type="bank",id=null) {
 
 </div>
 
-          <input name="interestRate"
-            type="number"
-            step="0.01"
-            min="0"
-            max="100"
-            value="${old.interestRate||""}">
-        </div>
+<div class="form-group">
+
+  <label>${t("interestRate")}</label>
+
+  <input name="interestRate"
+    type="number"
+    step="0.01"
+    min="0"
+    max="100"
+    value="${old.interestRate||""}">
+
+</div>
 
         <div class="form-group">
           <label>${t("autoTransferDay")}</label>
@@ -3523,13 +3539,9 @@ balanceBaseDate:selected==="bank"
 
 savingsBalanceBaseDate:selected==="savings"
   ? (
-      num(f.get("currentSavings"))!==num(old.currentSavings)
-        ? today()
-        : (
-            f.get("savingsBalanceBaseDate") ||
-            old.savingsBalanceBaseDate ||
-            today()
-          )
+      f.get("savingsBalanceBaseDate") ||
+      old.savingsBalanceBaseDate ||
+      today()
     )
   : "",
 
@@ -3557,13 +3569,9 @@ savingsBalanceBaseDate:selected==="savings"
 
 loanBalanceBaseDate:selected==="loan"
   ? (
-      num(f.get("loanBalance"))!==num(old.loanBalance)
-        ? today()
-        : (
-            f.get("loanBalanceBaseDate") ||
-            old.loanBalanceBaseDate ||
-            today()
-          )
+      f.get("loanBalanceBaseDate") ||
+      old.loanBalanceBaseDate ||
+      today()
     )
   : "",
 
