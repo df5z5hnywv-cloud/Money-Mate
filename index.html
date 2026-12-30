@@ -4467,7 +4467,7 @@ function renderTravel() {
 
             </div>
 
-<div class="budget-line">
+<<div class="budget-line">
 
   <span>미분류 지출</span>
 
@@ -4476,7 +4476,6 @@ function renderTravel() {
   </b>
 
 </div>
-
             <div class="sub-text">
               ${t("budgetUsage")}:
               ${total>0?Math.round(spent/total*100):0}%
@@ -5138,14 +5137,32 @@ function getLoanBalance(asset){
 
   const maturity=asset.loanMaturityDate||"";
 
-  if(!asset.loanStartDate || !num(asset.repaymentDay)){
-    return balance;
-  }
-
-
   // 만기일시상환
 
-  if(asset.repaymentType==="bulletRepayment"){
+if(asset.repaymentType==="bulletRepayment"){
+
+  if(
+    maturity &&
+    maturity>baseDate &&
+    maturity<=today()
+  ){
+
+    return 0;
+
+  }
+
+  return balance;
+
+}
+
+
+// 일반 상환 방식
+
+if(!asset.loanStartDate || !num(asset.repaymentDay)){
+
+  return balance;
+
+}
 
     if(
       maturity &&
