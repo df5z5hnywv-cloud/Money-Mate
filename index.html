@@ -5137,9 +5137,8 @@ function getLoanBalance(asset){
 
   const maturity=asset.loanMaturityDate||"";
 
-  // 만기일시상환
 
-if(asset.repaymentType==="bulletRepayment"){
+  // 만기 도달 확인
 
   if(
     maturity &&
@@ -5151,33 +5150,26 @@ if(asset.repaymentType==="bulletRepayment"){
 
   }
 
-  return balance;
 
-}
+  // 만기일시상환
 
-
-// 일반 상환 방식
-
-if(!asset.loanStartDate || !num(asset.repaymentDay)){
-
-  return balance;
-
-}
-
-    if(
-      maturity &&
-      maturity>baseDate &&
-      maturity<=today()
-    ){
-
-      return 0;
-
-    }
+  if(asset.repaymentType==="bulletRepayment"){
 
     return balance;
 
   }
 
+
+  // 일반 상환 방식
+
+  if(!asset.loanStartDate || !num(asset.repaymentDay)){
+
+    return balance;
+
+  }
+
+
+  // 월별 상환일 생성
 
   const dates=monthlyOccurrenceDates(
     asset.loanStartDate,
@@ -5189,6 +5181,8 @@ if(!asset.loanStartDate || !num(asset.repaymentDay)){
   );
 
 
+  // 전체 대출 기간 계산
+
   const [sy,sm]=
     asset.loanStartDate.slice(0,7).split("-").map(Number);
 
@@ -5197,11 +5191,14 @@ if(!asset.loanStartDate || !num(asset.repaymentDay)){
       ? maturity.slice(0,7).split("-").map(Number)
       : [0,0];
 
+
   const termMonths=
     maturity && ey && em
       ? Math.max(1,(ey-sy)*12+(em-sm))
       : 0;
 
+
+  // 상환 내역 계산
 
   dates.forEach(()=>{
 
@@ -5257,18 +5254,6 @@ if(!asset.loanStartDate || !num(asset.repaymentDay)){
 
   });
 
-
-  // 만기일 도달 시 잔액 정리
-
-  if(
-    maturity &&
-    maturity>baseDate &&
-    maturity<=today()
-  ){
-
-    balance=0;
-
-  }
 
   return Math.round(balance);
 
