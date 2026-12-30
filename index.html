@@ -1374,6 +1374,9 @@ let db;
 
 let state;
 
+// IndexedDB 데이터 버전 관리
+let stateRevision = 0;
+
 let currentPage = "dashboard";
 
 let calendarDate = new Date();
@@ -2163,6 +2166,11 @@ function normalizeState(raw={}) {
   return {
     ...item,
       balance:num(item.balance),
+      balanceBaseDate:item.balanceBaseDate || today(),
+
+savingsBalanceBaseDate:item.savingsBalanceBaseDate || today(),
+
+loanBalanceBaseDate:item.loanBalanceBaseDate || today(),
       limit:num(item.limit),
       paymentDay:num(item.paymentDay),
       installmentBalance:num(item.installmentBalance),
@@ -2205,6 +2213,7 @@ repaymentDay:num(item.repaymentDay)
       amount:num(x.amount),
       installments:num(x.installments)||1,
       installmentMonthly:num(x.installmentMonthly),
+      installmentFirstDueDate:x.installmentFirstDueDate || "",
       tripBudgetItemId:x.tripBudgetItemId||""
     };
 
@@ -4657,6 +4666,364 @@ function assetDayOccursOnDate(day,key){
     target,
     daysInMonth(y,m-1)
   );
+
+}
+
+/* =====================================
+   CHAGOK FINANCIAL ENGINE
+===================================== */
+
+
+// 월별 납부일 생성
+
+function monthlyOccurrenceDates(
+  startDate,
+  day,
+  endDate,
+  afterDate=""
+){
+
+  if(!startDate || !endDate || !num(day)) {
+    return [];
+  }
+
+  const [sy,sm]=startDate.slice(0,7).split("-").map(Number);
+
+  const [ey,em]=endDate.slice(0,7).split("-").map(Number);
+
+  if(!sy || !sm || !ey || !em) return [];
+
+  const startIndex=sy*12+sm-1;
+
+  const endIndex=ey*12+em-1;
+
+  const result=[];
+
+  for(
+    let index=startIndex;
+    index<=endIndex && index-startIndex<1200;
+    index++
+  ){
+
+    const year=Math.floor(index/12);
+
+    const month=index%12+1;
+
+    const date=Math.min(
+      Math.floor(num(day)),
+      daysInMonth(year,month-1)
+    );
+
+    const key=`${year}-${pad(month)}-${pad(date)}`;
+
+    if(key<startDate || key>endDate) continue;
+
+    if(afterDate && key<=afterDate) continue;
+
+    result.push(key);
+
+  }
+
+  return result;
+
+}
+
+
+// 월 추가 및 말일 보정
+
+function addMonthsKeepingDay(dateString,months){
+
+  const [y,m,d]=dateString.split("-").map(Number);
+
+  const index=y*12+(m-1)+months;
+
+  const year=Math.floor(index/12);
+
+  const month=index%12+1;
+
+  const day=Math.min(
+    d,
+    daysInMonth(year,month-1)
+  );
+
+  return `${year}-${pad(month)}-${pad(day)}`;
+
+}
+
+
+// 할부 금액 계산
+
+function installmentAmounts(totalAmount,countValue){
+
+  const total=Math.round(num(totalAmount));
+
+  const count=Math.max(
+    1,
+    Math.floor(num(countValue)||1)
+  );
+
+  if(count===1) return [total];
+
+  if(total<count) return [];
+
+  const monthly=Math.ceil(total/count);
+
+  const last=total-monthly*(count-1);
+
+  if(last<0) return [];
+
+  return Array.from(
+    {length:count},
+    (_,index)=>
+      index===count-1
+        ? last
+        : monthly
+  );
+
+}
+
+
+// 할부 일정 생성
+
+function installmentSchedule(transaction){
+
+  const count=Math.max(
+    1,
+    Math.floor(num(transaction.installments)||1)
+  );
+
+  const firstDate=transaction.installmentFirstDueDate;
+
+  if(count<=1 || !firstDate) return [];
+
+  const amounts=installmentAmounts(
+    transaction.amount,
+    count
+  );
+
+  if(amounts.length!==count) return [];
+
+  return amounts.map((amount,index)=>({
+
+    date:addMonthsKeepingDay(firstDate,index),
+
+    amount,
+
+    installmentNo:index+1,
+
+    installmentCount:count
+
+  }));
+
+}
+
+
+// 은행 잔액 계산
+
+function getBankBalance(asset){
+
+  const baseDate=asset.balanceBaseDate||today();
+
+  const transactions=state.transactions.filter(x=>
+    x.assetId===asset.id &&
+    registeredDate(x)>=baseDate
+  );
+
+  const movement=sum(
+    transactions,
+    x=>
+      x.type==="income"
+        ? num(x.amount)
+        : x.type==="expense"
+        ? -num(x.amount)
+        : 0
+  );
+
+  return num(asset.balance)+movement;
+
+}
+
+
+// 적금 잔액 계산
+
+function getSavingsBalance(asset){
+
+  const baseDate=
+    asset.savingsBalanceBaseDate||today();
+
+  const dates=monthlyOccurrenceDates(
+    asset.savingsStartDate||baseDate,
+    asset.autoTransferDay,
+    today(),
+    baseDate
+  ).filter(date=>
+    !asset.maturityDate ||
+    date<asset.maturityDate
+  );
+
+  return (
+    num(asset.currentSavings)+
+    dates.length*num(asset.monthlyDeposit)
+  );
+
+}
+
+
+// 대출 잔액 계산
+
+function getLoanBalance(asset){
+
+  let balance=num(asset.loanBalance);
+
+  const baseDate=
+    asset.loanBalanceBaseDate||today();
+
+  const maturity=asset.loanMaturityDate||"";
+
+  if(!asset.loanStartDate || !num(asset.repaymentDay)){
+    return balance;
+  }
+
+
+  // 만기일시상환
+
+  if(asset.repaymentType==="bulletRepayment"){
+
+    if(
+      maturity &&
+      maturity>baseDate &&
+      maturity<=today()
+    ){
+
+      return 0;
+
+    }
+
+    return balance;
+
+  }
+
+
+  const dates=monthlyOccurrenceDates(
+    asset.loanStartDate,
+    asset.repaymentDay,
+    today(),
+    baseDate
+  ).filter(date=>
+    !maturity || date<maturity
+  );
+
+
+  const [sy,sm]=
+    asset.loanStartDate.slice(0,7).split("-").map(Number);
+
+  const [ey,em]=
+    maturity
+      ? maturity.slice(0,7).split("-").map(Number)
+      : [0,0];
+
+  const termMonths=
+    maturity && ey && em
+      ? Math.max(1,(ey-sy)*12+(em-sm))
+      : 0;
+
+
+  dates.forEach(()=>{
+
+    if(balance<=0) return;
+
+    let principal=0;
+
+
+    // 원리금균등상환
+
+    if(asset.repaymentType==="equalPayment"){
+
+      const interest=Math.round(
+        balance*num(asset.interestRate)/100/12
+      );
+
+      principal=Math.max(
+        0,
+        Math.round(
+          num(asset.monthlyPayment)-interest
+        )
+      );
+
+    }
+
+
+    // 원금균등상환
+
+    else if(asset.repaymentType==="equalPrincipal"){
+
+      principal=termMonths
+        ? Math.ceil(
+            num(asset.originalLoanAmount)/termMonths
+          )
+        : num(asset.monthlyPayment);
+
+    }
+
+
+    // 기타 상환 방식
+
+    else{
+
+      principal=num(asset.monthlyPayment);
+
+    }
+
+
+    balance=Math.max(
+      0,
+      balance-principal
+    );
+
+  });
+
+
+  // 만기일 도달 시 잔액 정리
+
+  if(
+    maturity &&
+    maturity>baseDate &&
+    maturity<=today()
+  ){
+
+    balance=0;
+
+  }
+
+  return Math.round(balance);
+
+}
+
+
+// 카드 할부 잔액 계산
+
+function getCardInstallmentBalance(card){
+
+  const transactions=state.transactions.filter(x=>
+    x.type==="expense" &&
+    x.assetId===card.id &&
+    num(x.installments)>1 &&
+    x.installmentFirstDueDate
+  );
+
+  const scheduled=sum(
+    transactions,
+    tx=>sum(
+      installmentSchedule(tx).filter(x=>
+        x.date>=today()
+      ),
+      x=>x.amount
+    )
+  );
+
+  // 기존 수동 입력 잔액은 보존
+
+  return num(card.installmentBalance)+scheduled;
 
 }
 
