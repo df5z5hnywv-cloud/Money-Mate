@@ -2819,8 +2819,8 @@ const upcomingTop=upcoming.slice(0,5);
     <div class="panel">
 
       ${
-        upcoming.length
-        ? upcoming.map(x=>`
+        upcomingTop.length
+? upcomingTop.map(x=>`
 
           <div class="asset-info">
 
@@ -3024,7 +3024,7 @@ function renderAssets() {
       t("bankAccounts"),
       t("emptyBanks"),
       "BANK ACCOUNT",
-      a=>row(t("balance"),currency(a.balance))
+      a=>row(t("balance"),currency(getBankBalance(a)))
     )}
 
     ${renderGroup(
@@ -3036,7 +3036,7 @@ function renderAssets() {
         ${row(t("paymentDay"),a.paymentDay||"-")}
         ${row(t("cardLimit"),currency(a.limit))}
         ${row(t("lumpSum"),currency(a.lumpSumAmount))}
-        ${row(t("installmentBalance"),currency(a.installmentBalance))}
+        ${row(t("installmentBalance"),currency(getCardInstallmentBalance(a)))}
       `
     )}
 
@@ -3047,7 +3047,7 @@ function renderAssets() {
       "SAVINGS",
       a=>`
         ${row(t("monthlyDeposit"),currency(a.monthlyDeposit))}
-        ${row(t("currentSavings"),currency(a.currentSavings))}
+        ${row(t("currentSavings"),currency(getSavingsBalance(a)))}
         ${row(t("interestRate"),a.interestRate+"%")}
         ${row(t("autoTransferDay"),a.autoTransferDay||"-")}
         ${row(t("maturityDate"),formatDate(a.maturityDate))}
@@ -3061,7 +3061,7 @@ function renderAssets() {
       "LOAN",
       a=>`
         ${row(t("originalLoanAmount"),currency(a.originalLoanAmount))}
-        ${row(t("loanBalance"),currency(a.loanBalance))}
+        ${row(t("loanBalance"),currency(getLoanBalance(a)))}
         ${row(t("interestRate"),a.interestRate+"%")}
         ${row(t("repaymentType"),t(a.repaymentType||"otherRepayment"))}
         ${row(t("monthlyPayment"),currency(a.monthlyPayment))}
@@ -3151,6 +3151,21 @@ function openAsset(type="bank",id=null) {
 
       </div>
 
+<div class="form-group">
+
+  <label>기준 잔액 기준일</label>
+
+  <input
+    name="balanceBaseDate"
+    type="date"
+    value="${old.balanceBaseDate||today()}">
+
+  <div class="sub-text">
+    입력한 잔액을 기준으로 이후 거래 내역을 반영합니다.
+  </div>
+
+</div>
+
       <!-- CARD -->
 
       <div id="cardFields"
@@ -3221,6 +3236,17 @@ function openAsset(type="bank",id=null) {
         <div class="form-group">
           <label>${t("interestRate")}</label>
 
+<div class="form-group">
+
+  <label>현재 잔액 기준일</label>
+
+  <input
+    name="savingsBalanceBaseDate"
+    type="date"
+    value="${old.savingsBalanceBaseDate||today()}">
+
+</div>
+
           <input name="interestRate"
             type="number"
             step="0.01"
@@ -3287,6 +3313,17 @@ function openAsset(type="bank",id=null) {
             inputmode="numeric"
             value="${old.loanBalance?money(old.loanBalance):""}">
         </div>
+      
+      <div class="form-group">
+
+  <label>현재 대출 잔액 기준일</label>
+
+  <input
+    name="loanBalanceBaseDate"
+    type="date"
+    value="${old.loanBalanceBaseDate||today()}">
+
+</div>
 
         <div class="form-group">
           <label>${t("interestRate")}</label>
@@ -3456,7 +3493,19 @@ $("assetForm").onsubmit=async e=>{
     number:f.get("number"),
 
     balance:selected==="bank"
-      ? num(f.get("balance")):0,
+  ? num(f.get("balance")):0,
+
+balanceBaseDate:selected==="bank"
+  ? (
+      num(f.get("balance"))!==num(old.balance)
+        ? today()
+        : (
+            f.get("balanceBaseDate") ||
+            old.balanceBaseDate ||
+            today()
+          )
+    )
+  : "",
 
     paymentDay:selected==="card"
       ? num(f.get("paymentDay")):0,
@@ -3475,6 +3524,18 @@ $("assetForm").onsubmit=async e=>{
 
     currentSavings:selected==="savings"
       ? num(f.get("currentSavings")):0,
+
+savingsBalanceBaseDate:selected==="savings"
+  ? (
+      num(f.get("currentSavings"))!==num(old.currentSavings)
+        ? today()
+        : (
+            f.get("savingsBalanceBaseDate") ||
+            old.savingsBalanceBaseDate ||
+            today()
+          )
+    )
+  : "",
 
     interestRate:
       selected==="savings"||selected==="loan"
@@ -3497,6 +3558,18 @@ $("assetForm").onsubmit=async e=>{
 
     loanBalance:selected==="loan"
       ? num(f.get("loanBalance")):0,
+
+loanBalanceBaseDate:selected==="loan"
+  ? (
+      num(f.get("loanBalance"))!==num(old.loanBalance)
+        ? today()
+        : (
+            f.get("loanBalanceBaseDate") ||
+            old.loanBalanceBaseDate ||
+            today()
+          )
+    )
+  : "",
 
     repaymentType:selected==="loan"
       ? f.get("repaymentType"):"",
@@ -3833,10 +3906,11 @@ function openTransaction(type="expense",id=null) {
         <label>${t("amount")}</label>
 
         <input name="amount"
-          class="money-input"
-          inputmode="numeric"
-          required
-          value="${old.amount?money(old.amount):""}">
+  id="txAmount"
+  class="money-input"
+  inputmode="numeric"
+  required
+  value="${old.amount?money(old.amount):""}">
       </div>
 
       <div class="form-group">
@@ -3871,7 +3945,7 @@ function openTransaction(type="expense",id=null) {
       <div class="form-group">
         <label>${t("paymentMethod")}</label>
 
-        <select name="assetId">
+        <select name="assetId" id="txAsset">
 
           <option value="">
             ${t("select")}
@@ -3889,19 +3963,55 @@ function openTransaction(type="expense",id=null) {
           <label>${t("installmentMonths")}</label>
 
           <input name="installments"
-            type="number"
-            min="1"
-            value="${old.installments||1}">
+  id="txInstallments"
+  type="number"
+  min="1"
+  max="60"
+  value="${old.installments||1}">
         </div>
 
         <div class="form-group">
           <label>${t("monthlyInstallment")}</label>
 
           <input name="installmentMonthly"
-            class="money-input"
-            inputmode="numeric"
-            value="${old.installmentMonthly?money(old.installmentMonthly):""}">
+  id="installmentMonthly"
+  class="money-input"
+  inputmode="numeric"
+  readonly
+  value="${old.installmentMonthly?money(old.installmentMonthly):""}">
         </div>
+
+<div class="form-group"
+  id="installmentFirstDueDateGroup"
+  style="${
+    num(old.installments)>1 &&
+    currentType==="expense" &&
+    state.assets.some(a=>
+      a.id===old.assetId &&
+      a.type==="card"
+    )
+      ? ""
+      : "display:none"
+  }">
+
+  <label>할부 첫 납부일</label>
+
+  <input
+    type="date"
+    name="installmentFirstDueDate"
+    value="${old.installmentFirstDueDate||old.dueDate||""}">
+
+  <div class="sub-text">
+    선택한 날짜를 기준으로 매월 동일한 날짜에 납부 일정이 생성됩니다.
+    해당 월에 날짜가 없으면 말일로 조정됩니다.
+  </div>
+
+</div>
+
+<div
+  id="installmentPreview"
+  class="sub-text">
+</div>
 
       </div>
 
@@ -3977,7 +4087,79 @@ function openTransaction(type="expense",id=null) {
 
   });
 
+// 할부 입력 자동 계산
+
+const updateInstallmentFields=()=>{
+
+  const months=Math.max(
+    1,
+    Math.floor(num($("txInstallments").value)||1)
+  );
+
+  const asset=state.assets.find(
+    a=>a.id===$("txAsset").value
+  );
+
+  const active=
+    $("txType").value==="expense" &&
+    asset?.type==="card" &&
+    months>1;
+
+  $("installmentFirstDueDateGroup").style.display=
+    active?"":"none";
+
+  const amount=Math.round(
+    num($("txAmount").value)
+  );
+
+  const monthly=
+    active && amount>=months
+      ? Math.ceil(amount/months)
+      : 0;
+
+  $("installmentMonthly").value=
+    monthly?money(monthly):"";
+
+  if(active && monthly){
+
+    const last=
+      amount-monthly*(months-1);
+
+    $("installmentPreview").textContent=
+      `1~${months-1}회차 ${money(monthly)}원 / `+
+      `마지막 회차 ${money(last)}원`;
+
+  }else{
+
+    $("installmentPreview").textContent="";
+
+  }
+
+};
+
+
+$("txAmount").addEventListener(
+  "input",
+  updateInstallmentFields
+);
+
+$("txInstallments").addEventListener(
+  "input",
+  updateInstallmentFields
+);
+
+$("txAsset").addEventListener(
+  "change",
+  updateInstallmentFields
+);
+
+$("txType").addEventListener(
+  "change",
+  updateInstallmentFields
+);
+
   bindMoneyInputs();
+updateInstallmentFields();
 
   $("txForm").onsubmit=async e=>{
 
@@ -3986,6 +4168,67 @@ function openTransaction(type="expense",id=null) {
     const f=new FormData(e.target);
 
     const amount=num(f.get("amount"));
+
+const rawInstallments=Math.floor(
+  num(f.get("installments"))||1
+);
+
+if(rawInstallments<1 || rawInstallments>60){
+
+  alert("할부 개월 수는 1~60개월로 입력해주세요.");
+
+  return;
+
+}
+
+const installments=rawInstallments;
+
+const paymentAsset=state.assets.find(
+  a=>a.id===f.get("assetId")
+);
+
+let installmentMonthly=0;
+
+let installmentFirstDueDate="";
+
+
+if(installments>1){
+
+  if(
+    f.get("type")!=="expense" ||
+    paymentAsset?.type!=="card"
+  ){
+
+    alert("할부는 신용카드 지출에서만 사용할 수 있습니다.");
+
+    return;
+
+  }
+
+  installmentFirstDueDate=
+    String(f.get("installmentFirstDueDate")||"");
+
+  if(!installmentFirstDueDate){
+
+    alert("할부 첫 납부일을 선택해주세요.");
+
+    return;
+
+  }
+
+  if(Math.round(amount)<installments){
+
+    alert("할부 총액은 할부 개월 수보다 커야 합니다.");
+
+    return;
+
+  }
+
+  installmentMonthly=Math.ceil(
+    Math.round(amount)/installments
+  );
+
+}
 
     if(amount<=0) {
   alert(t("enterAmount"));
@@ -4017,10 +4260,11 @@ function openTransaction(type="expense",id=null) {
 
       assetId:f.get("assetId"),
 
-      installments:num(f.get("installments"))||1,
+      installments,
 
-      installmentMonthly:num(f.get("installmentMonthly")),
+installmentMonthly,
 
+installmentFirstDueDate,
       tripId:f.get("tripId"),
 
       tripBudgetItemId:f.get("tripBudgetItemId"),
@@ -4218,6 +4462,16 @@ function renderTravel() {
               </b>
 
             </div>
+
+<div class="budget-line">
+
+  <span>미분류 지출</span>
+
+  <b class="negative">
+    ${money(unclassifiedSpent)}
+  </b>
+
+</div>
 
             <div class="sub-text">
               ${t("budgetUsage")}:
@@ -5075,8 +5329,59 @@ function calendarEventsForDate(key) {
   const result=[];
 
   state.transactions
-    .filter(x=>x.dueDate===key)
+  .filter(x=>
+    x.dueDate===key &&
+    !(
+      num(x.installments)>1 &&
+      x.installmentFirstDueDate
+    )
+  )
     .forEach(x=>{
+
+// 카드 할부 납부 일정
+
+state.transactions
+
+  .filter(x=>
+    x.type==="expense" &&
+    num(x.installments)>1 &&
+    x.installmentFirstDueDate
+  )
+
+  .forEach(tx=>{
+
+    const card=state.assets.find(a=>
+      a.id===tx.assetId &&
+      a.type==="card"
+    );
+
+    if(!card) return;
+
+    const installment=installmentSchedule(tx).find(
+      x=>x.date===key
+    );
+
+    if(!installment) return;
+
+    result.push({
+
+      kind:"installment-payment",
+
+      id:tx.id,
+
+      title:tx.title,
+
+      label:
+        `💳 ${card.name} · ${tx.title} `+
+        `(${installment.installmentNo}/${installment.installmentCount})`,
+
+      amount:installment.amount,
+
+      css:"event-card"
+
+    });
+
+  });
 
       result.push({
 
@@ -5141,6 +5446,8 @@ state.assets
 
       css:"event-savings"
 
+amount:num(x.monthlyDeposit),
+
     });
 
   });
@@ -5166,6 +5473,8 @@ state.assets
 
       css:"event-savings"
 
+amount:getSavingsBalance(x),
+
     });
 
   });
@@ -5177,7 +5486,7 @@ state.assets
     x.type==="loan" &&
     x.loanStartDate &&
     key>=x.loanStartDate &&
-    num(x.loanBalance)>0 &&
+    getLoanBalance(x)>0 &&
     assetDayOccursOnDate(x.repaymentDay,key) &&
     (!x.loanMaturityDate || key<x.loanMaturityDate)
   )
@@ -5555,6 +5864,77 @@ function openCalendarDetail(kind,id,date) {
 
   }
 
+else if(kind==="installment-payment"){
+
+  const tx=state.transactions.find(
+    x=>x.id===id
+  );
+
+  if(!tx) return;
+
+  const installment=installmentSchedule(tx).find(
+    x=>x.date===date
+  );
+
+  if(!installment) return;
+
+  $("modal").innerHTML=`
+
+    <h2>카드 할부 납부</h2>
+
+    ${detailRow(
+      "거래명",
+      esc(tx.title)
+    )}
+
+    ${detailRow(
+      "카드",
+      esc(assetName(tx.assetId))
+    )}
+
+    ${detailRow(
+      "총 구매금액",
+      currency(tx.amount)
+    )}
+
+    ${detailRow(
+      "할부 회차",
+      `${installment.installmentNo}/${installment.installmentCount}`
+    )}
+
+    ${detailRow(
+      "이번 회차 납부액",
+      currency(installment.amount)
+    )}
+
+    ${detailRow(
+      "납부 예정일",
+      formatDate(installment.date)
+    )}
+
+    <div class="modal-actions">
+
+      <button class="btn"
+        onclick="closeModal()">
+        ${t("close")}
+      </button>
+
+      <button class="btn btn-primary"
+        onclick="editTransaction('${tx.id}')">
+        ${t("edit")}
+      </button>
+
+      <button class="btn btn-danger"
+        onclick="deleteTransaction('${tx.id}')">
+        ${t("delete")}
+      </button>
+
+    </div>
+
+  `;
+
+}
+
   else if(kind==="card") {
 
     const x=state.assets.find(x=>x.id===id);
@@ -5575,7 +5955,10 @@ function openCalendarDetail(kind,id,date) {
 
       ${detailRow(t("lumpSum"),currency(x.lumpSumAmount))}
 
-      ${detailRow(t("installmentBalance"),currency(x.installmentBalance))}
+      ${detailRow(
+  t("installmentBalance"),
+  currency(getCardInstallmentBalance(x))
+)}
 
       ${detailRow(t("cardLimit"),currency(x.limit))}
 
