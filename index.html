@@ -4751,6 +4751,37 @@ function openTrip(id=null) {
 
     const type=f.get("tripType");
 
+const regionValue=String(
+  f.get("region")||""
+).trim();
+
+const countryValue=String(
+  f.get("country")||""
+).trim();
+
+const cityValue=String(
+  f.get("city")||""
+).trim();
+
+if(type==="domestic" && !regionValue){
+
+  alert("국내 여행 지역을 입력해주세요.");
+
+  return;
+
+}
+
+if(
+  type==="international" &&
+  (!countryValue || !cityValue)
+){
+
+  alert("해외 여행 국가와 도시를 모두 입력해주세요.");
+
+  return;
+
+}
+
     const budgetItems=[...document.querySelectorAll(".budget-item-row")]
       .map(row=>({
 
