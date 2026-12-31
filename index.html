@@ -4812,16 +4812,21 @@ if(budgetItems.some(x=>x.amount<0)) {
 
       tripType:type,
 
-      region:f.get("region"),
+      region:type==="domestic"
+  ? regionValue
+  : "",
 
-      country:f.get("country"),
+country:type==="international"
+  ? countryValue
+  : "",
 
-      city:f.get("city"),
+city:type==="international"
+  ? cityValue
+  : "",
 
-      destination:type==="domestic"
-        ? f.get("region")
-        : `${f.get("country")} ${f.get("city")}`.trim(),
-
+destination:type==="domestic"
+  ? regionValue
+  : `${countryValue} ${cityValue}`.trim(),
       startDate:f.get("startDate"),
 
       endDate:f.get("endDate"),
