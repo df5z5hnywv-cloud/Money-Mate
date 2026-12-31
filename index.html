@@ -3148,31 +3148,33 @@ function openAsset(type="bank",id=null) {
 
       <!-- BANK -->
 
-      <div id="bankFields"
-        style="${type==="bank"?"":"display:none"}">
+<div id="bankFields"
+  style="${type==="bank"?"":"display:none"}">
 
-        <div class="form-group">
-          <label>${t("balance")}</label>
+  <div class="form-group">
 
-          <input name="balance"
-            class="money-input"
-            inputmode="numeric"
-            value="${old.balance?money(old.balance):""}">
-        </div>
+    <label>${t("balance")}</label>
 
-      </div>
+    <input name="balance"
+      class="money-input"
+      inputmode="numeric"
+      value="${old.balance?money(old.balance):""}">
 
-<div class="form-group">
+  </div>
 
-  <label>기준 잔액 기준일</label>
+  <div class="form-group">
 
-  <input
-    name="balanceBaseDate"
-    type="date"
-    value="${old.balanceBaseDate||today()}">
+    <label>잔액 기준일</label>
 
-  <div class="sub-text">
-    입력한 잔액을 기준으로 이후 거래 내역을 반영합니다.
+    <input
+      name="balanceBaseDate"
+      type="date"
+      value="${old.balanceBaseDate||today()}">
+
+    <div class="sub-text">
+      입력한 잔액을 기준으로 기준일 이후 거래 내역을 반영합니다.
+    </div>
+
   </div>
 
 </div>
