@@ -5081,10 +5081,20 @@ function getBankBalance(asset){
 
   const baseDate=asset.balanceBaseDate||today();
 
-  const transactions=state.transactions.filter(x=>
-    x.assetId===asset.id &&
-    registeredDate(x)>=baseDate
-  );
+  const transactions=state.transactions.filter(x=>{
+
+    if(x.assetId!==asset.id) return false;
+
+    const effectiveDate=
+      x.dueDate || registeredDate(x);
+
+    return (
+      effectiveDate &&
+      effectiveDate>baseDate &&
+      effectiveDate<=today()
+    );
+
+  });
 
   const movement=sum(
     transactions,
