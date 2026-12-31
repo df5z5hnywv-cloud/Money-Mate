@@ -3225,81 +3225,67 @@ function openAsset(type="bank",id=null) {
 
       <!-- SAVINGS -->
 
-      <div id="savingsFields"
-        style="${type==="savings"?"":"display:none"}">
+<div id="savingsFields"
+  style="${type==="savings"?"":"display:none"}">
 
-        <div class="form-group">
-          <label>${t("monthlyDeposit")}</label>
+  <div class="form-group">
+    <label>${t("monthlyDeposit")}</label>
+    <input name="monthlyDeposit"
+      class="money-input"
+      inputmode="numeric"
+      value="${old.monthlyDeposit?money(old.monthlyDeposit):""}">
+  </div>
 
-          <input name="monthlyDeposit"
-            class="money-input"
-            inputmode="numeric"
-            value="${old.monthlyDeposit?money(old.monthlyDeposit):""}">
-        </div>
+  <div class="form-group">
+    <label>${t("currentSavings")}</label>
+    <input name="currentSavings"
+      class="money-input"
+      inputmode="numeric"
+      value="${old.currentSavings?money(old.currentSavings):""}">
+  </div>
 
-        <div class="form-group">
-          <label>${t("currentSavings")}</label>
+  <div class="form-group">
+    <label>현재 적립액 기준일</label>
+    <input
+      name="savingsBalanceBaseDate"
+      type="date"
+      value="${old.savingsBalanceBaseDate||today()}">
+  </div>
 
-          <input name="currentSavings"
-            class="money-input"
-            inputmode="numeric"
-            value="${old.currentSavings?money(old.currentSavings):""}">
-        </div>
+  <div class="form-group">
+    <label>${t("interestRate")}</label>
+    <input name="interestRate"
+      type="number"
+      step="0.01"
+      min="0"
+      max="100"
+      value="${old.interestRate||""}">
+  </div>
 
-        <div class="form-group">
-          <label>${t("interestRate")}</label>
+  <div class="form-group">
+    <label>${t("autoTransferDay")}</label>
+    <input name="autoTransferDay"
+      type="number"
+      min="1"
+      max="31"
+      value="${old.autoTransferDay||""}">
+  </div>
 
-<div class="form-group">
+  <div class="form-group">
+    <label>${t("savingsStartDate")}</label>
+    <input name="savingsStartDate"
+      type="date"
+      value="${old.savingsStartDate||(!id?today():"")}">
+  </div>
 
-  <label>현재 적립액 기준일</label>
-
-  <input
-    name="savingsBalanceBaseDate"
-    type="date"
-    value="${old.savingsBalanceBaseDate||today()}">
+  <div class="form-group">
+    <label>${t("maturityDate")}</label>
+    <input name="maturityDate"
+      type="date"
+      value="${old.maturityDate||""}">
+  </div>
 
 </div>
-
-<div class="form-group">
-
-  <label>${t("interestRate")}</label>
-
-  <input name="interestRate"
-    type="number"
-    step="0.01"
-    min="0"
-    max="100"
-    value="${old.interestRate||""}">
-
-</div>
-
-        <div class="form-group">
-          <label>${t("autoTransferDay")}</label>
-
-          <input name="autoTransferDay"
-            type="number"
-            min="1"
-            max="31"
-            value="${old.autoTransferDay||""}">
-        </div>
-      
-<div class="form-group">
-  <label>${t("savingsStartDate")}</label>
-
-  <input name="savingsStartDate"
-    type="date"
-    value="${old.savingsStartDate||(!id?today():"")}">
-</div>
-
-        <div class="form-group">
-          <label>${t("maturityDate")}</label>
-
-          <input name="maturityDate"
-            type="date"
-            value="${old.maturityDate||""}">
-        </div>
-
-      </div>
 
       <!-- LOAN -->
 
