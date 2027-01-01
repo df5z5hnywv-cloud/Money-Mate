@@ -454,6 +454,72 @@ tr:last-child td {
   color:var(--muted);
 }
 
+/* =====================================
+   TRAVEL RECOMMENDATION
+===================================== */
+
+.trip-recommendation {
+  margin-top:12px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--bg);
+  overflow:hidden;
+}
+
+.trip-recommendation summary {
+  padding:13px;
+  cursor:pointer;
+  font-size:12px;
+  font-weight:700;
+  color:var(--primary);
+}
+
+body[data-theme="dark"] .trip-recommendation summary {
+  color:#D8E4DA;
+}
+
+.trip-rec-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  padding:0 12px 12px;
+}
+
+.trip-rec-item {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:12px;
+  min-width:0;
+}
+
+.trip-rec-item b {
+  display:block;
+  font-size:11px;
+  margin-bottom:7px;
+}
+
+.trip-rec-item p {
+  margin:0;
+  font-size:11px;
+  line-height:1.7;
+  color:var(--muted);
+  word-break:keep-all;
+}
+
+.trip-rec-notice {
+  padding:0 12px 12px;
+  font-size:10px;
+  color:var(--muted);
+  line-height:1.6;
+}
+
+@media(max-width:700px) {
+  .trip-rec-grid {
+    grid-template-columns:1fr;
+  }
+}
+
 .budget-line {
   padding:10px 0;
   border-bottom:1px solid var(--border);
@@ -2141,6 +2207,54 @@ loanBalanceBaseDate:item.loanBalanceBaseDate || today(),
       limit:num(item.limit),
       paymentDay:num(item.paymentDay),
       installmentBalance:num(item.installmentBalance),
+      installmentBalanceMode:
+  item.installmentBalanceMode==="snapshot"
+    ? "snapshot"
+    : "all",
+
+installmentBalanceBaseDate:
+  item.installmentBalanceBaseDate||"",
+
+savingsTrackingMode:
+  item.savingsTrackingMode==="actual" ||
+  (Array.isArray(item.savingsEntries)&&item.savingsEntries.length)
+    ? "actual"
+    : "",
+
+savingsEntries:Array.isArray(item.savingsEntries)
+  ? item.savingsEntries
+      .filter(x=>x && typeof x==="object" && !Array.isArray(x))
+      .map(x=>({
+        ...x,
+        id:x.id||uid(),
+        date:String(x.date||""),
+        type:x.type==="withdrawal"?"withdrawal":"deposit",
+        amount:num(x.amount),
+        memo:String(x.memo||""),
+        createdAt:x.createdAt||""
+      }))
+  : [],
+
+loanTrackingMode:
+  item.loanTrackingMode==="actual" ||
+  (Array.isArray(item.loanPayments)&&item.loanPayments.length)
+    ? "actual"
+    : "",
+
+loanPayments:Array.isArray(item.loanPayments)
+  ? item.loanPayments
+      .filter(x=>x && typeof x==="object" && !Array.isArray(x))
+      .map(x=>({
+        ...x,
+        id:x.id||uid(),
+        date:String(x.date||""),
+        principal:num(x.principal),
+        interest:num(x.interest),
+        fee:num(x.fee),
+        memo:String(x.memo||""),
+        createdAt:x.createdAt||""
+      }))
+  : [],
       lumpSumAmount:num(
   item.lumpSumAmount ??
   item.singlePaymentAmount ??
@@ -2922,6 +3036,42 @@ function renderAssets() {
   const actions=a=>`
     <div class="actions" style="margin-top:18px">
       <button class="btn"
+      ${a.type==="savings" ? `
+
+  <button class="btn btn-primary"
+    onclick="openSavingsEntry('${a.id}')">
+
+    + 납입 / 인출 등록
+
+  </button>
+
+  <button class="btn"
+    onclick="showSavingsHistory('${a.id}')">
+
+    납입 내역
+
+  </button>
+
+` : ""}
+
+
+${a.type==="loan" ? `
+
+  <button class="btn btn-primary"
+    onclick="openLoanPayment('${a.id}')">
+
+    + 대출 상환 등록
+
+  </button>
+
+  <button class="btn"
+    onclick="showLoanHistory('${a.id}')">
+
+    상환 내역
+
+  </button>
+
+` : ""}
         onclick="editAsset('${a.id}')">
         ${t("edit")}
       </button>
@@ -3189,6 +3339,44 @@ function openAsset(type="bank",id=null) {
         </div>
 
       </div>
+
+<div class="form-group">
+
+  <label>할부 잔액 계산 기준</label>
+
+  <select name="installmentBalanceMode">
+
+    <option value="all"
+      ${(old.installmentBalanceMode||"all")==="all"?"selected":""}>
+      수동 입력 잔액 + 앱 등록 할부
+    </option>
+
+    <option value="snapshot"
+      ${old.installmentBalanceMode==="snapshot"?"selected":""}>
+      기준일 스냅샷 방식
+    </option>
+
+  </select>
+
+  <div class="sub-text">
+
+    기준일 스냅샷 방식은 입력한 잔액에
+    기준일까지 등록한 앱 할부가 포함되어 있다는 기준입니다.
+
+  </div>
+
+</div>
+
+<div class="form-group">
+
+  <label>수동 입력 할부 잔액 기준일</label>
+
+  <input
+    name="installmentBalanceBaseDate"
+    type="date"
+    value="${old.installmentBalanceBaseDate||today()}">
+
+</div>
 
       <!-- SAVINGS -->
 
@@ -3486,6 +3674,20 @@ balanceBaseDate:selected==="bank"
     installmentBalance:selected==="card"
       ? num(f.get("installmentBalance")):0,
 
+installmentBalanceMode:selected==="card"
+  ? (
+      f.get("installmentBalanceMode")==="snapshot"
+        ? "snapshot"
+        : "all"
+    )
+  : "all",
+
+installmentBalanceBaseDate:selected==="card"
+  ? (
+      f.get("installmentBalanceBaseDate")||today()
+    )
+  : "",
+
     monthlyDeposit:selected==="savings"
       ? num(f.get("monthlyDeposit")):0,
 
@@ -3594,6 +3796,375 @@ async function deleteAsset(id) {
   );
 
   await save();
+
+  render();
+
+}
+
+/* =====================================
+   SAVINGS PAYMENT MANAGEMENT
+===================================== */
+
+function openSavingsEntry(assetId,entryId=null){
+
+  const asset=state.assets.find(x=>
+    x.id===assetId && x.type==="savings"
+  );
+
+  if(!asset) return;
+
+  const entries=asset.savingsEntries||[];
+
+  const old=entryId
+    ? entries.find(x=>x.id===entryId)
+    : null;
+
+  const baseDate=
+    asset.savingsBalanceBaseDate||today();
+
+  const defaultDate=
+    old?.date ||
+    (today()>baseDate ? today() : dateAfterKey(baseDate));
+
+
+  $("modal").innerHTML=`
+
+    <h2>
+      ${entryId?"적금 기록 수정":"적금 납입 / 인출 등록"}
+    </h2>
+
+    <form id="savingsEntryForm">
+
+      <div class="form-group">
+
+        <label>거래 구분</label>
+
+        <select name="type">
+
+          <option value="deposit"
+            ${old?.type!=="withdrawal"?"selected":""}>
+            납입
+          </option>
+
+          <option value="withdrawal"
+            ${old?.type==="withdrawal"?"selected":""}>
+            인출
+          </option>
+
+        </select>
+
+      </div>
+
+      <div class="form-group">
+
+        <label>거래일</label>
+
+        <input
+          name="date"
+          type="date"
+          required
+          value="${defaultDate}">
+
+      </div>
+
+      <div class="form-group">
+
+        <label>금액</label>
+
+        <input
+          name="amount"
+          class="money-input"
+          inputmode="numeric"
+          required
+          value="${old?.amount?money(old.amount):""}">
+
+      </div>
+
+      <div class="form-group">
+
+        <label>메모</label>
+
+        <input
+          name="memo"
+          value="${esc(old?.memo||"")}">
+
+      </div>
+
+      <div class="sub-text">
+
+        기준 잔액 기준일 이후의 납입 및 인출 내역을 반영합니다.
+
+      </div>
+
+      <div class="modal-actions">
+
+        <button type="button"
+          class="btn"
+          onclick="closeModal()">
+          취소
+        </button>
+
+        <button class="btn btn-primary">
+          저장
+        </button>
+
+      </div>
+
+    </form>
+
+  `;
+
+  bindMoneyInputs();
+
+  $("savingsEntryForm").onsubmit=async e=>{
+
+    e.preventDefault();
+
+    const f=new FormData(e.target);
+
+    const date=String(f.get("date")||"");
+
+    const type=f.get("type");
+
+    const amount=num(f.get("amount"));
+
+    const memo=String(f.get("memo")||"").trim();
+
+    const currentBaseDate=
+      asset.savingsBalanceBaseDate||today();
+
+    if(!date || date<=currentBaseDate){
+
+      alert(
+        "기준일 이후 날짜를 선택해주세요."
+      );
+
+      return;
+
+    }
+
+    if(amount<=0){
+
+      alert("금액은 0원보다 커야 합니다.");
+
+      return;
+
+    }
+
+    const firstEntry=
+      asset.savingsTrackingMode!=="actual" &&
+      entries.length===0;
+
+    const snapshotDate=dateBeforeKey(date);
+
+    const snapshotBalance=firstEntry
+      ? getSavingsProjectedBalance(asset,snapshotDate)
+      : num(asset.currentSavings);
+
+
+    const balanceWithoutOld=firstEntry
+      ? snapshotBalance
+      : num(asset.currentSavings)+sum(
+          entries.filter(x=>
+            x.id!==entryId &&
+            x.date>currentBaseDate
+          ),
+          x=>x.type==="withdrawal"
+            ? -num(x.amount)
+            : num(x.amount)
+        );
+
+
+    if(
+      type==="withdrawal" &&
+      amount>balanceWithoutOld
+    ){
+
+      alert("현재 적립액보다 많이 인출할 수 없습니다.");
+
+      return;
+
+    }
+
+
+    /* 최초 실제 기록 등록 시 기존 예상 잔액 확정 */
+
+    if(firstEntry){
+
+      asset.currentSavings=snapshotBalance;
+
+      asset.savingsBalanceBaseDate=snapshotDate;
+
+      asset.savingsTrackingMode="actual";
+
+    }
+
+
+    const data={
+
+      ...(old||{}),
+
+      id:entryId||uid(),
+
+      date,
+
+      type,
+
+      amount,
+
+      memo,
+
+      createdAt:old?.createdAt||localDateTime()
+
+    };
+
+
+    if(entryId){
+
+      asset.savingsEntries=entries.map(x=>
+        x.id===entryId ? data : x
+      );
+
+    }else{
+
+      asset.savingsEntries=[
+        ...entries,
+        data
+      ];
+
+    }
+
+    asset.savingsTrackingMode="actual";
+
+    await save();
+
+    closeModal();
+
+    render();
+
+  };
+
+  showModal();
+
+}
+
+
+/* 적금 납입 내역 */
+
+function showSavingsHistory(assetId){
+
+  const asset=state.assets.find(x=>
+    x.id===assetId && x.type==="savings"
+  );
+
+  if(!asset) return;
+
+  const entries=[...(asset.savingsEntries||[])].sort(
+    (a,b)=>b.date.localeCompare(a.date)
+  );
+
+  $("modal").innerHTML=`
+
+    <h2>${esc(asset.name)} 납입 내역</h2>
+
+    <div class="detail-row">
+
+      <span>현재 적립액</span>
+
+      <b>${currency(getSavingsBalance(asset))}</b>
+
+    </div>
+
+    <div class="detail-row">
+
+      <span>기준 잔액</span>
+
+      <b>${currency(asset.currentSavings)}</b>
+
+    </div>
+
+    ${entries.map(x=>`
+
+      <div class="panel" style="margin-top:10px">
+
+        <div class="detail-row">
+
+          <span>${formatDate(x.date)}</span>
+
+          <b class="${x.type==="withdrawal"?"negative":"positive"}">
+
+            ${x.type==="withdrawal"?"-":"+"}
+            ${currency(x.amount)}
+
+          </b>
+
+        </div>
+
+        <div class="sub-text">
+          ${esc(x.memo||"-")}
+        </div>
+
+        <div class="actions" style="margin-top:10px">
+
+          <button class="btn"
+            onclick="openSavingsEntry('${assetId}','${x.id}')">
+            수정
+          </button>
+
+          <button class="btn btn-danger"
+            onclick="deleteSavingsEntry('${assetId}','${x.id}')">
+            삭제
+          </button>
+
+        </div>
+
+      </div>
+
+    `).join("")||`
+
+      <div class="empty">
+        등록된 납입 내역이 없습니다.
+      </div>
+
+    `}
+
+    <div class="modal-actions">
+
+      <button class="btn"
+        onclick="closeModal()">
+        닫기
+      </button>
+
+      <button class="btn btn-primary"
+        onclick="openSavingsEntry('${assetId}')">
+        기록 추가
+      </button>
+
+    </div>
+
+  `;
+
+  showModal();
+
+}
+
+
+/* 적금 기록 삭제 */
+
+async function deleteSavingsEntry(assetId,entryId){
+
+  if(!confirm("해당 적금 기록을 삭제할까요?")) return;
+
+  const asset=state.assets.find(x=>x.id===assetId);
+
+  if(!asset) return;
+
+  asset.savingsEntries=(asset.savingsEntries||[])
+    .filter(x=>x.id!==entryId);
+
+  await save();
+
+  closeModal();
 
   render();
 
@@ -4308,6 +4879,280 @@ function tripSpent(id) {
 
 }
 
+/* =====================================
+   TRAVEL RECOMMENDATION ENGINE
+===================================== */
+
+const TRIP_RECOMMENDATION_DATA = {
+
+  domestic:[
+
+    {
+      keywords:["제주","서귀포"],
+      foods:"흑돼지 · 갈치조림 · 전복죽 · 감귤 디저트",
+      attractions:"성산일출봉 · 섭지코지 · 한라산 · 오름",
+      activities:"오름 트레킹 · 해안도로 드라이브 · 해양 액티비티"
+    },
+
+    {
+      keywords:["부산"],
+      foods:"돼지국밥 · 밀면 · 어묵 · 씨앗호떡",
+      attractions:"해운대 · 감천문화마을 · 태종대 · 광안리",
+      activities:"해변열차 · 요트 체험 · 해안 산책"
+    },
+
+    {
+      keywords:["강릉"],
+      foods:"초당순두부 · 장칼국수 · 감자옹심이 · 커피",
+      attractions:"경포대 · 안목해변 · 오죽헌 · 정동진",
+      activities:"해변 자전거 · 서핑 관람 · 바다 산책"
+    },
+
+    {
+      keywords:["속초"],
+      foods:"오징어순대 · 아바이순대 · 닭강정 · 물회",
+      attractions:"속초해수욕장 · 영금정 · 설악산 · 아바이마을",
+      activities:"설악산 케이블카 · 호수 산책 · 해변 액티비티"
+    },
+
+    {
+      keywords:["경주"],
+      foods:"경주 한정식 · 황남빵 · 찰보리빵 · 쌈밥",
+      attractions:"불국사 · 동궁과 월지 · 대릉원 · 첨성대",
+      activities:"한복 체험 · 야경 투어 · 자전거 여행"
+    },
+
+    {
+      keywords:["전주"],
+      foods:"전주비빔밥 · 콩나물국밥 · 한옥마을 간식",
+      attractions:"전주한옥마을 · 경기전 · 남부시장",
+      activities:"한복 체험 · 전통문화 체험 · 먹거리 투어"
+    },
+
+    {
+      keywords:["여수"],
+      foods:"게장 · 갓김치 · 해산물 · 장어구이",
+      attractions:"오동도 · 여수해상케이블카 · 이순신광장",
+      activities:"해상케이블카 · 요트 체험 · 야경 감상"
+    }
+
+  ],
+
+  international:[
+
+    {
+      keywords:["오사카"],
+      foods:"타코야키 · 오코노미야키 · 쿠시카츠",
+      attractions:"도톤보리 · 오사카성 · 우메다",
+      activities:"도톤보리 먹거리 투어 · 리버크루즈"
+    },
+
+    {
+      keywords:["도쿄"],
+      foods:"초밥 · 라멘 · 몬자야키 · 규카츠",
+      attractions:"아사쿠사 · 시부야 · 우에노 · 도쿄타워",
+      activities:"도시 관광 · 쇼핑 · 스미다강 크루즈"
+    },
+
+    {
+      keywords:["상하이"],
+      foods:"샤오롱바오 · 셩젠바오 · 파기름국수",
+      attractions:"와이탄 · 예원 · 상하이박물관",
+      activities:"황푸강 유람선 · 프랑스 조계지 산책"
+    },
+
+    {
+      keywords:["타이베이","타이페이"],
+      foods:"우육면 · 샤오롱바오 · 망고빙수",
+      attractions:"타이베이101 · 지우펀 · 중정기념당",
+      activities:"야시장 투어 · 온천 체험 · 근교 여행"
+    }
+
+  ]
+
+};
+
+
+/* 계절 구분 */
+
+function getTripSeason(date){
+
+  const month=Number(
+    (date||today()).slice(5,7)
+  );
+
+  if([3,4,5].includes(month)){
+    return "봄";
+  }
+
+  if([6,7,8].includes(month)){
+    return "여름";
+  }
+
+  if([9,10,11].includes(month)){
+    return "가을";
+  }
+
+  return "겨울";
+
+}
+
+
+/* 계절별 추천 */
+
+function getSeasonRecommendation(season){
+
+  const data={
+
+    "봄":
+      "벚꽃 명소 · 꽃 축제 · 야외 산책 · 봄철 지역 축제",
+
+    "여름":
+      "해수욕장 · 계곡 · 수상 액티비티 · 야외 레저",
+
+    "가을":
+      "단풍 명소 · 억새밭 · 지역 특산물 · 가을 축제",
+
+    "겨울":
+      "겨울 축제 · 온천 · 실내 체험 · 겨울철 먹거리"
+
+  };
+
+  return data[season]||"지역 관광 및 체험";
+
+}
+
+
+/* 여행지 추천 데이터 검색 */
+
+function getTripRecommendations(trip){
+
+  const type=
+    trip.tripType==="international"
+      ? "international"
+      : "domestic";
+
+  const location=tripLocation(trip)
+    .replace(/\s/g,"")
+    .toLowerCase();
+
+  const list=TRIP_RECOMMENDATION_DATA[type];
+
+  const matched=list.find(item=>
+    item.keywords.some(keyword=>
+      location.includes(
+        keyword.replace(/\s/g,"").toLowerCase()
+      )
+    )
+  );
+
+  const season=getTripSeason(trip.startDate);
+
+  if(matched){
+
+    return {
+
+      foods:matched.foods,
+
+      attractions:matched.attractions,
+
+      activities:matched.activities,
+
+      season,
+
+      seasonal:getSeasonRecommendation(season)
+
+    };
+
+  }
+
+
+  /* 등록되지 않은 지역의 기본 추천 */
+
+  return {
+
+    foods:type==="domestic"
+      ? "지역 전통시장 · 향토음식 · 지역 특산물"
+      : "현지 대표 음식 · 전통시장 · 지역 특산물",
+
+    attractions:
+      "지역 대표 관광지 · 역사문화 명소 · 전망 명소",
+
+    activities:
+      "현지 체험 · 액티비티 · 지역 명소 탐방",
+
+    season,
+
+    seasonal:getSeasonRecommendation(season)
+
+  };
+
+}
+
+
+/* 추천 정보 화면 출력 */
+
+function renderTripRecommendations(trip){
+
+  const rec=getTripRecommendations(trip);
+
+  return `
+
+    <details class="trip-recommendation">
+
+      <summary>
+        🧭 ${rec.season} 여행지 추천 정보
+      </summary>
+
+      <div class="trip-rec-grid">
+
+        <div class="trip-rec-item">
+
+          <b>🍽 대표 음식 및 특산물</b>
+
+          <p>${esc(rec.foods)}</p>
+
+        </div>
+
+        <div class="trip-rec-item">
+
+          <b>📍 추천 관광지</b>
+
+          <p>${esc(rec.attractions)}</p>
+
+        </div>
+
+        <div class="trip-rec-item">
+
+          <b>🎯 추천 체험 및 액티비티</b>
+
+          <p>${esc(rec.activities)}</p>
+
+        </div>
+
+        <div class="trip-rec-item">
+
+          <b>🌿 계절별 추천</b>
+
+          <p>${esc(rec.seasonal)}</p>
+
+        </div>
+
+      </div>
+
+      <div class="trip-rec-notice">
+
+        기본 여행 정보입니다.
+        방문 전 운영시간, 휴무일, 예약 가능 여부를 확인해주세요.
+
+      </div>
+
+    </details>
+
+  `;
+
+}
+
 function renderTravel() {
 
   return `
@@ -4360,6 +5205,8 @@ function renderTravel() {
             <div class="trip-date">
               ${formatDate(x.startDate)} ~ ${formatDate(x.endDate)}
             </div>
+
+${renderTripRecommendations(x)}
 
             <div class="asset-info">
               <span>${t("people")}</span>
@@ -5093,9 +5940,17 @@ function getBankBalance(asset){
 }
 
 
-// 적금 잔액 계산
+/* =====================================
+   SAVINGS BALANCE ENGINE
+===================================== */
 
-function getSavingsBalance(asset){
+
+/* 기존 예상 적립액 계산 */
+
+function getSavingsProjectedBalance(
+  asset,
+  asOfDate=today()
+){
 
   const baseDate=
     asset.savingsBalanceBaseDate||today();
@@ -5103,7 +5958,7 @@ function getSavingsBalance(asset){
   const dates=monthlyOccurrenceDates(
     asset.savingsStartDate||baseDate,
     asset.autoTransferDay,
-    today(),
+    asOfDate,
     baseDate
   ).filter(date=>
     !asset.maturityDate ||
@@ -5118,9 +5973,53 @@ function getSavingsBalance(asset){
 }
 
 
-// 대출 잔액 계산
+/* 실제 납입 내역 기반 잔액 */
 
-function getLoanBalance(asset){
+function getSavingsBalance(asset){
+
+  const entries=Array.isArray(asset.savingsEntries)
+    ? asset.savingsEntries
+    : [];
+
+  if(
+    asset.savingsTrackingMode==="actual" ||
+    entries.length>0
+  ){
+
+    const baseDate=
+      asset.savingsBalanceBaseDate||today();
+
+    const movement=sum(
+      entries.filter(x=>x.date>baseDate),
+      x=>
+        x.type==="withdrawal"
+          ? -num(x.amount)
+          : num(x.amount)
+    );
+
+    return Math.max(
+      0,
+      Math.round(num(asset.currentSavings)+movement)
+    );
+
+  }
+
+  return getSavingsProjectedBalance(asset,today());
+
+}
+
+
+/* =====================================
+   LOAN BALANCE ENGINE
+===================================== */
+
+
+/* 기존 예상 상환 잔액 계산 */
+
+function getLoanProjectedBalance(
+  asset,
+  asOfDate=today()
+){
 
   let balance=num(asset.loanBalance);
 
@@ -5130,20 +6029,16 @@ function getLoanBalance(asset){
   const maturity=asset.loanMaturityDate||"";
 
 
-  // 만기 도달 확인
-
   if(
     maturity &&
     maturity>baseDate &&
-    maturity<=today()
+    maturity<=asOfDate
   ){
 
     return 0;
 
   }
 
-
-  // 만기일시상환
 
   if(asset.repaymentType==="bulletRepayment"){
 
@@ -5152,28 +6047,25 @@ function getLoanBalance(asset){
   }
 
 
-  // 일반 상환 방식
-
-  if(!asset.loanStartDate || !num(asset.repaymentDay)){
+  if(
+    !asset.loanStartDate ||
+    !num(asset.repaymentDay)
+  ){
 
     return balance;
 
   }
 
 
-  // 월별 상환일 생성
-
   const dates=monthlyOccurrenceDates(
     asset.loanStartDate,
     asset.repaymentDay,
-    today(),
+    asOfDate,
     baseDate
   ).filter(date=>
     !maturity || date<maturity
   );
 
-
-  // 전체 대출 기간 계산
 
   const [sy,sm]=
     asset.loanStartDate.slice(0,7).split("-").map(Number);
@@ -5190,16 +6082,12 @@ function getLoanBalance(asset){
       : 0;
 
 
-  // 상환 내역 계산
-
   dates.forEach(()=>{
 
     if(balance<=0) return;
 
     let principal=0;
 
-
-    // 원리금균등상환
 
     if(asset.repaymentType==="equalPayment"){
 
@@ -5216,9 +6104,6 @@ function getLoanBalance(asset){
 
     }
 
-
-    // 원금균등상환
-
     else if(asset.repaymentType==="equalPrincipal"){
 
       principal=termMonths
@@ -5228,9 +6113,6 @@ function getLoanBalance(asset){
         : num(asset.monthlyPayment);
 
     }
-
-
-    // 기타 상환 방식
 
     else{
 
@@ -5252,26 +6134,557 @@ function getLoanBalance(asset){
 }
 
 
+/* 실제 상환 기록 기반 잔액 */
+
+function getLoanBalance(asset){
+
+  const payments=Array.isArray(asset.loanPayments)
+    ? asset.loanPayments
+    : [];
+
+  if(
+    asset.loanTrackingMode==="actual" ||
+    payments.length>0
+  ){
+
+    const baseDate=
+      asset.loanBalanceBaseDate||today();
+
+    const principalPaid=sum(
+      payments.filter(x=>
+        x.date>baseDate
+      ),
+      x=>num(x.principal)
+    );
+
+    return Math.max(
+      0,
+      Math.round(
+        num(asset.loanBalance)-principalPaid
+      )
+    );
+
+  }
+
+  return getLoanProjectedBalance(asset,today());
+
+}
+
+/* =====================================
+   LOAN PAYMENT MANAGEMENT
+===================================== */
+
+
+/* 대출 상환 등록 */
+
+function openLoanPayment(assetId,paymentId=null){
+
+  const asset=state.assets.find(x=>
+    x.id===assetId && x.type==="loan"
+  );
+
+  if(!asset) return;
+
+  const payments=asset.loanPayments||[];
+
+  const old=paymentId
+    ? payments.find(x=>x.id===paymentId)
+    : null;
+
+  const baseDate=
+    asset.loanBalanceBaseDate||today();
+
+  const defaultDate=
+    old?.date ||
+    (today()>baseDate ? today() : dateAfterKey(baseDate));
+
+
+  $("modal").innerHTML=`
+
+    <h2>
+      ${paymentId?"대출 상환 수정":"대출 상환 등록"}
+    </h2>
+
+    <form id="loanPaymentForm">
+
+      <div class="form-group">
+
+        <label>상환일</label>
+
+        <input
+          type="date"
+          name="date"
+          required
+          value="${defaultDate}">
+
+      </div>
+
+      <div class="form-group">
+
+        <label>상환 원금</label>
+
+        <input
+          id="loanPrincipal"
+          name="principal"
+          class="money-input"
+          inputmode="numeric"
+          required
+          value="${old?.principal?money(old.principal):""}">
+
+      </div>
+
+      <div class="form-group">
+
+        <label>납부 이자</label>
+
+        <input
+          id="loanInterest"
+          name="interest"
+          class="money-input"
+          inputmode="numeric"
+          value="${old?.interest?money(old.interest):""}">
+
+      </div>
+
+      <div class="form-group">
+
+        <label>중도상환수수료 및 기타 수수료</label>
+
+        <input
+          id="loanFee"
+          name="fee"
+          class="money-input"
+          inputmode="numeric"
+          value="${old?.fee?money(old.fee):""}">
+
+      </div>
+
+      <div class="budget-total">
+
+        <span>총 납부액</span>
+
+        <b id="loanPaymentTotal">
+          ${currency(
+            num(old?.principal)+
+            num(old?.interest)+
+            num(old?.fee)
+          )}
+        </b>
+
+      </div>
+
+      <div class="form-group" style="margin-top:15px">
+
+        <label>메모</label>
+
+        <input
+          name="memo"
+          value="${esc(old?.memo||"")}">
+
+      </div>
+
+      <div class="modal-actions">
+
+        <button type="button"
+          class="btn"
+          onclick="closeModal()">
+          취소
+        </button>
+
+        <button class="btn btn-primary">
+          저장
+        </button>
+
+      </div>
+
+    </form>
+
+  `;
+
+
+  bindMoneyInputs();
+
+
+  const updateTotal=()=>{
+
+    const total=
+      num($("loanPrincipal").value)+
+      num($("loanInterest").value)+
+      num($("loanFee").value);
+
+    $("loanPaymentTotal").textContent=
+      currency(total);
+
+  };
+
+
+  ["loanPrincipal","loanInterest","loanFee"].forEach(id=>{
+
+    $(id).addEventListener("input",updateTotal);
+
+  });
+
+
+  $("loanPaymentForm").onsubmit=async e=>{
+
+    e.preventDefault();
+
+    const f=new FormData(e.target);
+
+    const date=String(f.get("date")||"");
+
+    const principal=num(f.get("principal"));
+
+    const interest=num(f.get("interest"));
+
+    const fee=num(f.get("fee"));
+
+    const memo=String(f.get("memo")||"").trim();
+
+
+    if(!date || date<=baseDate){
+
+      alert("대출 잔액 기준일 이후 날짜를 선택해주세요.");
+
+      return;
+
+    }
+
+
+    if(
+      principal<0 ||
+      interest<0 ||
+      fee<0 ||
+      principal+interest+fee<=0
+    ){
+
+      alert("상환 금액을 올바르게 입력해주세요.");
+
+      return;
+
+    }
+
+
+    const firstEntry=
+      asset.loanTrackingMode!=="actual" &&
+      payments.length===0;
+
+    const snapshotDate=dateBeforeKey(date);
+
+    const snapshotBalance=firstEntry
+      ? getLoanProjectedBalance(asset,snapshotDate)
+      : getLoanBalance(asset);
+
+
+    const availableBalance=firstEntry
+      ? snapshotBalance
+      : snapshotBalance+num(old?.principal);
+
+
+    if(principal>availableBalance){
+
+      alert("현재 대출 잔액보다 많은 원금을 상환할 수 없습니다.");
+
+      return;
+
+    }
+
+
+    /* 최초 실제 상환 기록 등록 */
+
+    if(firstEntry){
+
+      asset.loanBalance=snapshotBalance;
+
+      asset.loanBalanceBaseDate=snapshotDate;
+
+      asset.loanTrackingMode="actual";
+
+    }
+
+
+    const data={
+
+      ...(old||{}),
+
+      id:paymentId||uid(),
+
+      date,
+
+      principal,
+
+      interest,
+
+      fee,
+
+      memo,
+
+      createdAt:old?.createdAt||localDateTime()
+
+    };
+
+
+    if(paymentId){
+
+      asset.loanPayments=payments.map(x=>
+        x.id===paymentId ? data : x
+      );
+
+    }else{
+
+      asset.loanPayments=[
+        ...payments,
+        data
+      ];
+
+    }
+
+    asset.loanTrackingMode="actual";
+
+    await save();
+
+    closeModal();
+
+    render();
+
+  };
+
+
+  showModal();
+
+}
+
+
+/* 대출 상환 내역 */
+
+function showLoanHistory(assetId){
+
+  const asset=state.assets.find(x=>
+    x.id===assetId && x.type==="loan"
+  );
+
+  if(!asset) return;
+
+  const payments=[...(asset.loanPayments||[])].sort(
+    (a,b)=>b.date.localeCompare(a.date)
+  );
+
+
+  $("modal").innerHTML=`
+
+    <h2>${esc(asset.name)} 상환 내역</h2>
+
+    <div class="detail-row">
+
+      <span>현재 대출 잔액</span>
+
+      <b>${currency(getLoanBalance(asset))}</b>
+
+    </div>
+
+    ${payments.map(x=>`
+
+      <div class="panel" style="margin-top:10px">
+
+        <div class="detail-row">
+
+          <span>${formatDate(x.date)}</span>
+
+          <b>${currency(
+            num(x.principal)+
+            num(x.interest)+
+            num(x.fee)
+          )}</b>
+
+        </div>
+
+        <div class="detail-row">
+
+          <span>상환 원금</span>
+
+          <b>${currency(x.principal)}</b>
+
+        </div>
+
+        <div class="detail-row">
+
+          <span>납부 이자</span>
+
+          <b>${currency(x.interest)}</b>
+
+        </div>
+
+        <div class="detail-row">
+
+          <span>수수료</span>
+
+          <b>${currency(x.fee)}</b>
+
+        </div>
+
+        <div class="sub-text">
+          ${esc(x.memo||"-")}
+        </div>
+
+        <div class="actions" style="margin-top:10px">
+
+          <button class="btn"
+            onclick="openLoanPayment('${assetId}','${x.id}')">
+            수정
+          </button>
+
+          <button class="btn btn-danger"
+            onclick="deleteLoanPayment('${assetId}','${x.id}')">
+            삭제
+          </button>
+
+        </div>
+
+      </div>
+
+    `).join("")||`
+
+      <div class="empty">
+        등록된 상환 내역이 없습니다.
+      </div>
+
+    `}
+
+    <div class="modal-actions">
+
+      <button class="btn"
+        onclick="closeModal()">
+        닫기
+      </button>
+
+      <button class="btn btn-primary"
+        onclick="openLoanPayment('${assetId}')">
+        상환 추가
+      </button>
+
+    </div>
+
+  `;
+
+  showModal();
+
+}
+
+
+/* 대출 상환 기록 삭제 */
+
+async function deleteLoanPayment(assetId,paymentId){
+
+  if(!confirm("해당 상환 기록을 삭제할까요?")) return;
+
+  const asset=state.assets.find(x=>x.id===assetId);
+
+  if(!asset) return;
+
+  asset.loanPayments=(asset.loanPayments||[])
+    .filter(x=>x.id!==paymentId);
+
+  await save();
+
+  closeModal();
+
+  render();
+
+}
+
 // 카드 할부 잔액 계산
+
+/* =====================================
+   CARD INSTALLMENT BALANCE
+===================================== */
 
 function getCardInstallmentBalance(card){
 
+  const mode=card.installmentBalanceMode||"all";
+
+  const baseDate=
+    card.installmentBalanceBaseDate||today();
+
+
   const transactions=state.transactions.filter(x=>
+
     x.type==="expense" &&
+
     x.assetId===card.id &&
+
     num(x.installments)>1 &&
+
     x.installmentFirstDueDate
+
   );
 
-  const scheduled=sum(
-    transactions,
+
+  /* 기존 방식 */
+
+  if(mode==="all"){
+
+    const scheduled=sum(
+      transactions,
+      tx=>sum(
+        installmentSchedule(tx).filter(x=>
+          x.date>=today()
+        ),
+        x=>x.amount
+      )
+    );
+
+    return num(card.installmentBalance)+scheduled;
+
+  }
+
+
+  /* 기준일 스냅샷 방식 */
+
+  const previousTransactions=transactions.filter(tx=>
+    registeredDate(tx)<=baseDate
+  );
+
+
+  const newTransactions=transactions.filter(tx=>
+    registeredDate(tx)>baseDate
+  );
+
+
+  /* 기준일 이후 이미 납부된 할부 차감 */
+
+  const paidAfterSnapshot=sum(
+    previousTransactions,
     tx=>sum(
-      installmentSchedule(tx).filter(x=>
-        x.date>=today()
+      installmentSchedule(tx).filter(item=>
+        item.date>baseDate &&
+        item.date<today()
       ),
-      x=>x.amount
+      item=>item.amount
     )
   );
+
+
+  /* 기준일 이후 새롭게 등록한 할부 */
+
+  const newInstallments=sum(
+    newTransactions,
+    tx=>sum(
+      installmentSchedule(tx).filter(item=>
+        item.date>=today()
+      ),
+      item=>item.amount
+    )
+  );
+
+
+  return Math.max(
+    0,
+    num(card.installmentBalance)
+    -paidAfterSnapshot
+    +newInstallments
+  );
+
+}
 
   // 기존 수동 입력 잔액은 보존
 
@@ -6162,6 +7575,8 @@ else if(
         esc(budgetLabel(b.name)),
         currency(b.amount)
       )).join("")}
+
+${renderTripRecommendations(x)}
 
       <div class="modal-actions">
 
