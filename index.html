@@ -1392,7 +1392,7 @@ textarea {
 
   <div class="sidebar-bottom">
     CHAGOK PERSONAL FINANCE<br>
-    VERSION 6.0<br>
+    VERSION 7.0<br>
     LOCAL DATA STORAGE
   </div>
 
@@ -1564,7 +1564,7 @@ textarea {
 <script>
 
 /* =====================================
-   CHAGOK 6.0
+   CHAGOK 7.0
    LOCAL INDEXEDDB
 ===================================== */
 
@@ -5152,8 +5152,8 @@ $("txAmount").addEventListener(
 
 // 결제 인원 변경 시 금액 갱신
 
-$("tripSplitPeople").addEventListener(
-  "input",
+$("tripSplitParticipants").addEventListener(
+  "change",
   updateTripPaymentSplitPreview
 );
 
@@ -5173,16 +5173,11 @@ $("tripSplitPeople").addEventListener(
 
   if(trip) {
 
-    $("tripSplitPeople").value=String(
-      Math.max(
-        1,
-        Math.floor(num(trip.people)||1)
-      )
-    );
+  renderTripSplitControls(trip,{});
 
-  }
+}
 
-  updateTripPaymentSplitPreview();
+updateTripPaymentSplitPreview();
 
 });
 
@@ -5338,7 +5333,7 @@ if(installments>1){
     const fixedRegisteredAt=
       old.registeredAt || localDateTime(new Date());
 
-// 여행 지출 결제 인원 저장
+// 여행별 실제 분담 참여자 저장
 
 const splitTripId=String(
   f.get("tripId")||""
@@ -5348,23 +5343,43 @@ const splitTrip=state.trips.find(
   x=>x.id===splitTripId
 );
 
-const splitTripPeople=Math.max(
-  1,
-  Math.floor(num(splitTrip?.people)||1)
+const validParticipantIds=new Set(
+  splitTrip
+    ? tripParticipants(splitTrip).map(x=>x.id)
+    : []
 );
 
-const splitPeople=
+const splitParticipantIds=
   f.get("type")==="expense" && splitTrip
-    ? Math.min(
-        splitTripPeople,
-        Math.max(
-          1,
-          Math.floor(
-            num(f.get("splitPeople"))||splitTripPeople
-          )
-        )
-      )
-    : 0;
+    ? [...document.querySelectorAll(
+        '#tripSplitParticipants input:checked'
+      )]
+      .map(x=>x.value)
+      .filter(x=>validParticipantIds.has(x))
+    : [];
+
+if(
+  f.get("type")==="expense" &&
+  splitTrip &&
+  !splitParticipantIds.length
+) {
+
+  alert(t("selectSplitMembers"));
+
+  return;
+
+}
+
+const paidByCandidate=String(
+  f.get("paidByParticipantId")||""
+);
+
+const paidByParticipantId=
+  validParticipantIds.has(paidByCandidate)
+    ? paidByCandidate
+    : "";
+
+const splitPeople=splitParticipantIds.length;
 
     const data={
 
@@ -5398,6 +5413,10 @@ installmentFirstDueDate,
 tripBudgetItemId:f.get("tripBudgetItemId"),
 
 splitPeople,
+
+splitParticipantIds,
+
+paidByParticipantId,
 
       memo:f.get("memo")
 
@@ -5491,6 +5510,154 @@ function tripExpenses(id) {
 function tripSpent(id) {
 
   return sum(tripExpenses(id),x=>x.amount);
+
+}
+
+/* =====================================
+   TRIP INDIVIDUAL SETTLEMENT
+===================================== */
+
+function renderTripSettlement(trip) {
+
+  const participants=tripParticipants(trip);
+
+  const stats=new Map(
+
+    participants.map(p=>[
+      p.id,
+      {
+        share:0,
+        paid:0
+      }
+    ])
+
+  );
+
+  let unassignedPayer=0;
+
+  let sharedCount=0;
+
+  tripExpenses(trip.id).forEach(tx=>{
+
+    const selected=getExpenseSplitParticipants(
+      tx,
+      trip
+    );
+
+    if(!selected.length) return;
+
+    sharedCount++;
+
+    splitAmountEntries(
+      tx.amount,
+      selected
+    ).forEach(x=>{
+
+      const item=stats.get(
+        x.participant.id
+      );
+
+      if(item) {
+        item.share+=x.amount;
+      }
+
+    });
+
+    const payerId=String(
+      tx.paidByParticipantId||""
+    );
+
+    if(payerId && stats.has(payerId)) {
+
+      stats.get(payerId).paid+=num(tx.amount);
+
+    } else {
+
+      unassignedPayer+=num(tx.amount);
+
+    }
+
+  });
+
+  if(!sharedCount) return "";
+
+  return `
+
+    <div class="trip-settlement">
+
+      <div class="trip-split-heading">
+        ${t("tripSettlement")}
+      </div>
+
+      ${participants.map(p=>{
+
+        const item=stats.get(p.id);
+
+        const net=item.paid-item.share;
+
+        const status=
+          net>0
+            ? t("toReceive")
+            : net<0
+            ? t("toPay")
+            : t("settled");
+
+        return `
+
+          <div class="trip-settlement-row">
+
+            <div>
+
+              <b>${esc(p.name)}</b>
+
+              <div class="trip-settlement-meta">
+
+                ${t("shareAmount")}
+                ${currency(item.share)}
+
+                ·
+
+                ${t("paidAmount")}
+                ${currency(item.paid)}
+
+              </div>
+
+            </div>
+
+            <b class="${
+              net>0
+                ? "positive"
+                : net<0
+                ? "negative"
+                : ""
+            }">
+
+              ${status}
+
+              ${currency(Math.abs(net))}
+
+            </b>
+
+          </div>
+
+        `;
+
+      }).join("")}
+
+      ${unassignedPayer>0?`
+
+        <div class="sub-text">
+
+          ${t("unassignedPayer")}:
+          ${currency(unassignedPayer)}
+
+        </div>
+
+      `:""}
+
+    </div>
+
+  `;
 
 }
 
@@ -5895,6 +6062,8 @@ ${renderTripRecommendations(x)}
               ${t("budgetUsage")}:
               ${total>0?Math.round(spent/total*100):0}%
             </div>
+
+${renderTripSettlement(x)}
 
             <div class="actions">
 
@@ -8321,10 +8490,18 @@ const linkedTrip=state.trips.find(
   trip=>trip.id===x.tripId
 );
 
-const splitCount=
+const splitParticipants=
   x.type==="expense" && linkedTrip
-    ? getExpenseSplitCount(x,linkedTrip)
-    : 0;
+    ? getExpenseSplitParticipants(x,linkedTrip)
+    : [];
+
+const splitCount=splitParticipants.length;
+
+const paidByParticipant=linkedTrip
+  ? tripParticipants(linkedTrip).find(
+      p=>p.id===x.paidByParticipantId
+    )
+  : null;
 
     $("modal").innerHTML=`
 
@@ -8349,7 +8526,7 @@ ${splitCount ? `
       ${t("splitAmount")}
     </div>
 
-    ${splitAmountRowsHTML(x.amount,splitCount)}
+    ${splitAmountRowsHTML(x.amount,splitParticipants)}
 
   </div>
 
@@ -9165,7 +9342,7 @@ function renderSettings() {
 
     <div class="panel">
 
-      <b>차곡 6.0</b>
+      <b>차곡 7.0</b>
 
       <p class="sub-text">
         PERSONAL FINANCE MANAGEMENT
