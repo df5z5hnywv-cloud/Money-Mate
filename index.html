@@ -529,6 +529,33 @@ body[data-theme="dark"] .trip-recommendation summary {
   font-size:12px;
 }
 
+/* 여행 지출 인원별 분담금 */
+
+.trip-split-preview {
+  margin-top:12px;
+  padding:12px;
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:10px;
+  max-height:240px;
+  overflow-y:auto;
+}
+
+.trip-split-heading {
+  font-size:12px;
+  font-weight:700;
+  margin-bottom:8px;
+}
+
+.trip-split-preview .budget-line {
+  padding:9px 0;
+  font-size:12px;
+}
+
+.trip-split-preview .budget-line:last-child {
+  border-bottom:0;
+}
+
 .budget-item-row {
   display:grid;
   grid-template-columns:
@@ -1630,6 +1657,11 @@ legendLoan:"대출 일정",
   monthlyInstallmentDesc:"개별 거래에 해당하는 월 납부액을 입력하세요.",
   trip:"연결 여행",
   tripBudgetCategory:"여행 예산 항목",
+perPersonBudget:"1인당 예상 비용",
+splitPeople:"결제 인원",
+splitAmount:"인원별 결제금액",
+personLabel:"번",
+splitHint:"이번 지출을 나누어 부담할 여행 인원수를 입력하세요.",
   memo:"메모",
 
   date:"날짜",
@@ -1891,6 +1923,11 @@ legendLoan:"Loan Schedule",
   monthlyInstallmentDesc:"Enter the monthly payment for this individual transaction.",
   trip:"Linked Trip",
   tripBudgetCategory:"Trip Budget Category",
+perPersonBudget:"Estimated Cost per Person",
+splitPeople:"People Sharing This Expense",
+splitAmount:"Per-person Payment Amount",
+personLabel:"Person",
+splitHint:"Enter the number of travelers sharing this expense.",
   memo:"Memo",
 
   date:"Date",
@@ -2350,7 +2387,13 @@ repaymentDay:num(item.repaymentDay)
       installments:num(x.installments)||1,
       installmentMonthly:num(x.installmentMonthly),
       installmentFirstDueDate:x.installmentFirstDueDate || "",
-      tripBudgetItemId:x.tripBudgetItemId||""
+
+tripBudgetItemId:x.tripBudgetItemId||"",
+
+splitPeople:Math.max(
+  0,
+  Math.floor(num(x.splitPeople))
+)
     };
 
   });
@@ -4434,6 +4477,154 @@ function tripBudgetOptions(tripId,selected) {
 
 }
 
+/* =====================================
+   TRIP EXPENSE SPLIT
+===================================== */
+
+// 저장된 결제 인원 확인
+
+function getExpenseSplitCount(transaction,trip) {
+
+  const totalPeople=Math.max(
+    1,
+    Math.floor(num(trip?.people)||1)
+  );
+
+  const savedPeople=Math.floor(
+    num(transaction?.splitPeople)
+  );
+
+  if(savedPeople<=0) return 0;
+
+  return Math.min(
+    totalPeople,
+    Math.max(1,savedPeople)
+  );
+
+}
+
+
+// 인원별 금액 계산 및 출력
+
+function splitAmountRowsHTML(amount,people) {
+
+  const total=Math.max(
+    0,
+    Math.round(num(amount))
+  );
+
+  const count=Math.max(
+    1,
+    Math.floor(num(people)||1)
+  );
+
+  const base=Math.floor(total/count);
+
+  const remainder=total%count;
+
+  return Array.from(
+    {length:count},
+    (_,index)=>{
+
+      const personAmount=
+        base+(index<remainder?1:0);
+
+      const personName=
+        state.settings.language==="en"
+          ? `${t("personLabel")} ${index+1}`
+          : `${index+1}${t("personLabel")}`;
+
+      return `
+
+        <div class="budget-line">
+
+          <span>${personName}</span>
+
+          <b>${currency(personAmount)}</b>
+
+        </div>
+
+      `;
+
+    }
+  ).join("");
+
+}
+
+
+// 여행 선택 및 금액 변경 시 자동 계산
+
+function updateTripPaymentSplitPreview() {
+
+  const group=$("tripSplitGroup");
+  const tripSelect=$("txTrip");
+  const typeSelect=$("txType");
+
+  if(!group || !tripSelect || !typeSelect) return;
+
+  const trip=state.trips.find(
+    x=>x.id===tripSelect.value
+  );
+
+  const active=
+    typeSelect.value==="expense" &&
+    !!trip;
+
+  group.style.display=active?"":"none";
+
+  if(!active) return;
+
+  const peopleInput=$("tripSplitPeople");
+  const preview=$("tripSplitPreview");
+
+  if(!peopleInput || !preview) return;
+
+  const tripPeople=Math.max(
+    1,
+    Math.floor(num(trip.people)||1)
+  );
+
+  peopleInput.max=String(tripPeople);
+
+  let count;
+
+  if(peopleInput.value==="") {
+
+    count=tripPeople;
+
+  } else {
+
+    count=Math.min(
+      tripPeople,
+      Math.max(
+        1,
+        Math.floor(num(peopleInput.value)||1)
+      )
+    );
+
+    if(peopleInput.value!==String(count)) {
+      peopleInput.value=String(count);
+    }
+
+  }
+
+  const amount=Math.max(
+    0,
+    Math.round(num($("txAmount")?.value))
+  );
+
+  preview.innerHTML=`
+
+    <div class="trip-split-heading">
+      ${t("splitAmount")}
+    </div>
+
+    ${splitAmountRowsHTML(amount,count)}
+
+  `;
+
+}
+
 function openTransaction(type="expense",id=null) {
 
   const old=id
@@ -4631,6 +4822,46 @@ function openTransaction(type="expense",id=null) {
 
       </div>
 
+<!-- 여행 결제 인원 설정 -->
+
+<div class="form-group"
+  id="tripSplitGroup"
+  style="${
+    old.tripId && currentType==="expense"
+      ? ""
+      : "display:none"
+  }">
+
+  <label>${t("splitPeople")}</label>
+
+  <input
+    type="number"
+    name="splitPeople"
+    id="tripSplitPeople"
+    min="1"
+    max="${Math.max(
+      1,
+      Math.floor(
+        num(state.trips.find(x=>x.id===old.tripId)?.people)||1
+      )
+    )}"
+    step="1"
+    value="${Math.min(
+      Math.max(1,Math.floor(num(state.trips.find(x=>x.id===old.tripId)?.people)||1)),
+      Math.max(1,Math.floor(num(old.splitPeople)||num(state.trips.find(x=>x.id===old.tripId)?.people)||1))
+    )}">
+
+  <div class="sub-text">
+    ${t("splitHint")}
+  </div>
+
+  <div
+    id="tripSplitPreview"
+    class="trip-split-preview">
+  </div>
+
+</div>
+
       <div class="form-group">
         <label>${t("memo")}</label>
 
@@ -4656,21 +4887,55 @@ function openTransaction(type="expense",id=null) {
 
   $("txType").addEventListener("change",e=>{
 
-    $("txCategory").innerHTML=
-      categoryOptions(e.target.value,"");
+  $("txCategory").innerHTML=
+    categoryOptions(e.target.value,"");
 
-  });
+  updateTripPaymentSplitPreview();
+
+});
+
+// 지출 금액 변경 시 인원별 금액 갱신
+
+$("txAmount").addEventListener(
+  "input",
+  updateTripPaymentSplitPreview
+);
+
+// 결제 인원 변경 시 금액 갱신
+
+$("tripSplitPeople").addEventListener(
+  "input",
+  updateTripPaymentSplitPreview
+);
 
   $("txTrip").addEventListener("change",e=>{
 
-    const id=e.target.value;
+  const id=e.target.value;
 
-    $("tripBudgetGroup").style.display=id?"":"none";
+  $("tripBudgetGroup").style.display=
+    id?"":"none";
 
-    $("tripBudgetSelect").innerHTML=
-      tripBudgetOptions(id,"");
+  $("tripBudgetSelect").innerHTML=
+    tripBudgetOptions(id,"");
 
-  });
+  const trip=state.trips.find(
+    x=>x.id===id
+  );
+
+  if(trip) {
+
+    $("tripSplitPeople").value=String(
+      Math.max(
+        1,
+        Math.floor(num(trip.people)||1)
+      )
+    );
+
+  }
+
+  updateTripPaymentSplitPreview();
+
+});
 
 // 할부 입력 자동 계산
 
@@ -4745,6 +5010,7 @@ $("txType").addEventListener(
 
   bindMoneyInputs();
 updateInstallmentFields();
+updateTripPaymentSplitPreview();
 
   $("txForm").onsubmit=async e=>{
 
@@ -4823,6 +5089,34 @@ if(installments>1){
     const fixedRegisteredAt=
       old.registeredAt || localDateTime(new Date());
 
+// 여행 지출 결제 인원 저장
+
+const splitTripId=String(
+  f.get("tripId")||""
+);
+
+const splitTrip=state.trips.find(
+  x=>x.id===splitTripId
+);
+
+const splitTripPeople=Math.max(
+  1,
+  Math.floor(num(splitTrip?.people)||1)
+);
+
+const splitPeople=
+  f.get("type")==="expense" && splitTrip
+    ? Math.min(
+        splitTripPeople,
+        Math.max(
+          1,
+          Math.floor(
+            num(f.get("splitPeople"))||splitTripPeople
+          )
+        )
+      )
+    : 0;
+
     const data={
 
       ...(old||{}),
@@ -4850,9 +5144,11 @@ if(installments>1){
 installmentMonthly,
 
 installmentFirstDueDate,
-      tripId:f.get("tripId"),
+      tripId:splitTripId,
 
-      tripBudgetItemId:f.get("tripBudgetItemId"),
+tripBudgetItemId:f.get("tripBudgetItemId"),
+
+splitPeople,
 
       memo:f.get("memo")
 
@@ -4917,6 +5213,21 @@ function tripLocation(x) {
 function tripBudget(x) {
 
   return sum(x.budgetItems||[],b=>b.amount);
+
+}
+
+// 여행 1인당 예상 비용
+
+function tripBudgetPerPerson(trip) {
+
+  const people=Math.max(
+    1,
+    Math.floor(num(trip?.people)||1)
+  );
+
+  return Math.ceil(
+    tripBudget(trip)/people
+  );
 
 }
 
@@ -5231,7 +5542,9 @@ function renderTravel() {
 
         const total=tripBudget(x);
 
-        const spent=tripSpent(x.id);
+const perPerson=tripBudgetPerPerson(x);
+
+const spent=tripSpent(x.id);
 
         const remaining=total-spent;
 
@@ -5272,6 +5585,11 @@ ${renderTripRecommendations(x)}
               <span>${t("totalBudget")}</span>
               <b>${currency(total)}</b>
             </div>
+            
+            <div class="asset-info">
+  <span>${t("perPersonBudget")}</span>
+  <b>${currency(perPerson)}</b>
+</div>
 
             <div class="asset-info">
               <span>${t("actualExpense")}</span>
@@ -5533,19 +5851,44 @@ function moveBudgetRow(btn,direction) {
 
 function updateTripBudgetTotal() {
 
-  const rows=document.querySelectorAll(".budget-item-row");
+  const rows=document.querySelectorAll(
+    "#budgetRows .budget-item-row"
+  );
 
   let total=0;
 
   rows.forEach(row=>{
 
-    total+=num(row.querySelector('[name="budgetAmount"]').value);
+    total+=num(
+      row.querySelector('[name="budgetAmount"]').value
+    );
 
   });
 
-  const el=$("budgetTotal");
+  const totalEl=$("budgetTotal");
 
-  if(el) el.textContent=currency(total);
+  if(totalEl) {
+    totalEl.textContent=currency(total);
+  }
+
+  const peopleInput=document.querySelector(
+    '#tripForm [name="people"]'
+  );
+
+  const people=Math.max(
+    1,
+    Math.floor(num(peopleInput?.value)||1)
+  );
+
+  const perPersonEl=$("budgetPerPerson");
+
+  if(perPersonEl) {
+
+    perPersonEl.textContent=currency(
+      Math.ceil(total/people)
+    );
+
+  }
 
 }
 
@@ -5649,9 +5992,11 @@ function openTrip(id=null) {
         <label>${t("people")}</label>
 
         <input name="people"
-          type="number"
-          min="1"
-          value="${old?.people||1}">
+  type="number"
+  min="1"
+  step="1"
+  required
+  value="${old?.people||1}">
       </div>
 
       <div class="section-title">
@@ -5677,6 +6022,21 @@ function openTrip(id=null) {
         <span id="budgetTotal">
           ${currency(sum(budgetItems,b=>b.amount))}
         </span>
+      
+      <div class="budget-total">
+
+  <span>${t("perPersonBudget")}</span>
+
+  <span id="budgetPerPerson">
+    ${currency(
+      Math.ceil(
+        sum(budgetItems,b=>b.amount) /
+        Math.max(1,num(old?.people)||1)
+      )
+    )}
+  </span>
+
+</div>
 
       </div>
 
@@ -5716,6 +6076,15 @@ function openTrip(id=null) {
   bindMoneyInputs();
 
   $("budgetRows").addEventListener("input",updateTripBudgetTotal);
+
+// 여행 인원 변경 시 1인당 예산 재계산
+
+$("tripForm").elements.people.addEventListener(
+  "input",
+  updateTripBudgetTotal
+);
+
+updateTripBudgetTotal();
 
   refreshBudgetOrderButtons();
 
@@ -5807,7 +6176,10 @@ destination:type==="domestic"
 
       endDate:f.get("endDate"),
 
-      people:num(f.get("people"))||1,
+      people:Math.max(
+  1,
+  Math.floor(num(f.get("people"))||1)
+),
 
       budgetItems,
 
@@ -7434,6 +7806,15 @@ function openCalendarDetail(kind,id,date) {
 
     if(!x) return;
 
+const linkedTrip=state.trips.find(
+  trip=>trip.id===x.tripId
+);
+
+const splitCount=
+  x.type==="expense" && linkedTrip
+    ? getExpenseSplitCount(x,linkedTrip)
+    : 0;
+
     $("modal").innerHTML=`
 
       <h2>${t("transactionDetail")}</h2>
@@ -7443,6 +7824,25 @@ function openCalendarDetail(kind,id,date) {
       ${detailRow(t("title"),esc(x.title))}
 
       ${detailRow(t("amount"),currency(x.amount))}
+
+${splitCount ? detailRow(
+  t("splitPeople"),
+  `${splitCount} / ${linkedTrip.people}`
+) : ""}
+
+${splitCount ? `
+
+  <div class="trip-split-preview">
+
+    <div class="trip-split-heading">
+      ${t("splitAmount")}
+    </div>
+
+    ${splitAmountRowsHTML(x.amount,splitCount)}
+
+  </div>
+
+` : ""}
 
       ${detailRow(t("category"),esc(categoryLabel(x.category)))}
 
@@ -7722,6 +8122,11 @@ else if(
       ${detailRow(t("people"),x.people)}
 
       ${detailRow(t("totalBudget"),currency(total))}
+
+${detailRow(
+  t("perPersonBudget"),
+  currency(tripBudgetPerPerson(x))
+)}
 
       ${detailRow(t("actualExpense"),currency(spent))}
 
