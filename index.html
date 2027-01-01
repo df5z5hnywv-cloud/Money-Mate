@@ -531,9 +531,53 @@ body[data-theme="dark"] .trip-recommendation summary {
 
 .budget-item-row {
   display:grid;
-  grid-template-columns:1fr 1fr auto;
-  gap:8px;
+  grid-template-columns:
+    minmax(0,1fr)
+    minmax(0,1fr)
+    36px
+    36px;
+  align-items:center;
+  gap:6px;
   margin-bottom:10px;
+}
+
+/* 예산 항목 순서 변경 버튼 */
+
+.budget-order-controls {
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+}
+
+.budget-order-btn {
+  width:36px;
+  height:29px;
+  padding:0;
+  border:1px solid var(--border);
+  border-radius:7px;
+  background:var(--surface);
+  color:var(--text);
+  font-size:15px;
+  line-height:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.budget-order-btn:disabled {
+  opacity:.3;
+  cursor:not-allowed;
+}
+
+/* 예산 항목 삭제 버튼 */
+
+.budget-remove-btn {
+  width:36px;
+  min-height:46px;
+  padding:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
 }
 
 .budget-total {
@@ -885,9 +929,14 @@ body[data-theme="dark"] .event-custom {
 
   .form-row {grid-template-columns:1fr}
 
-  .budget-item-row {
-    grid-template-columns:1fr 1fr auto;
-  }
+.budget-item-row {
+  grid-template-columns:
+    minmax(0,1fr)
+    minmax(0,1fr)
+    36px
+    36px;
+  gap:6px;
+}
 
 }
 
@@ -1619,6 +1668,9 @@ legendLoan:"대출 일정",
   budgetUsage:"예산 사용률",
   addBudgetName:"항목명",
   addBudgetAmount:"예상 금액",
+budgetOrder:"예산 항목 순서 변경",
+moveBudgetUp:"위로 이동",
+moveBudgetDown:"아래로 이동",
   unclassified:"미분류 지출",
 
   travelPlans:"나의 여행 계획",
@@ -1877,6 +1929,9 @@ legendLoan:"Loan Schedule",
   budgetUsage:"Budget Usage",
   addBudgetName:"Category",
   addBudgetAmount:"Estimated Amount",
+budgetOrder:"Change budget item order",
+moveBudgetUp:"Move up",
+moveBudgetDown:"Move down",
   unclassified:"Unclassified Expenses",
 
   travelPlans:"My Trips",
@@ -5332,9 +5387,35 @@ function budgetRowHTML(item) {
         value="${item.amount?money(item.amount):""}"
         placeholder="${t("addBudgetAmount")}">
 
+      <div class="budget-order-controls"
+        role="group"
+        aria-label="${t("budgetOrder")}">
+
+        <button type="button"
+          class="budget-order-btn"
+          data-budget-move="up"
+          onclick="moveBudgetRow(this,-1)"
+          aria-label="${t("moveBudgetUp")}"
+          title="${t("moveBudgetUp")}">
+          ↑
+        </button>
+
+        <button type="button"
+          class="budget-order-btn"
+          data-budget-move="down"
+          onclick="moveBudgetRow(this,1)"
+          aria-label="${t("moveBudgetDown")}"
+          title="${t("moveBudgetDown")}">
+          ↓
+        </button>
+
+      </div>
+
       <button type="button"
-        class="btn btn-danger"
-        onclick="removeBudgetRow(this)">
+        class="btn btn-danger budget-remove-btn"
+        onclick="removeBudgetRow(this)"
+        aria-label="${t("delete")}"
+        title="${t("delete")}">
         ×
       </button>
 
@@ -5361,6 +5442,9 @@ function addTripBudgetRow(name="",amount=0) {
 
   updateTripBudgetTotal();
 
+refreshBudgetOrderButtons();
+
+
 }
 
 function removeBudgetRow(btn) {
@@ -5368,6 +5452,82 @@ function removeBudgetRow(btn) {
   btn.closest(".budget-item-row").remove();
 
   updateTripBudgetTotal();
+
+refreshBudgetOrderButtons();
+
+}
+
+/* =====================================
+   TRIP BUDGET ORDER MANAGEMENT
+===================================== */
+
+// 위아래 버튼 활성화 상태 관리
+
+function refreshBudgetOrderButtons() {
+
+  const container=$("budgetRows");
+
+  if(!container) return;
+
+  const rows=[
+    ...container.querySelectorAll(".budget-item-row")
+  ];
+
+  rows.forEach((row,index)=>{
+
+    const upBtn=row.querySelector(
+      '[data-budget-move="up"]'
+    );
+
+    const downBtn=row.querySelector(
+      '[data-budget-move="down"]'
+    );
+
+    if(upBtn) {
+      upBtn.disabled=index===0;
+    }
+
+    if(downBtn) {
+      downBtn.disabled=index===rows.length-1;
+    }
+
+  });
+
+}
+
+
+// 예산 항목 순서 변경
+
+function moveBudgetRow(btn,direction) {
+
+  const row=btn.closest(".budget-item-row");
+
+  if(!row) return;
+
+  const target=direction<0
+    ? row.previousElementSibling
+    : row.nextElementSibling;
+
+  if(
+    !target ||
+    !target.classList.contains("budget-item-row")
+  ) {
+    return;
+  }
+
+  const parent=row.parentElement;
+
+  if(direction<0) {
+
+    parent.insertBefore(row,target);
+
+  } else {
+
+    parent.insertBefore(target,row);
+
+  }
+
+  refreshBudgetOrderButtons();
 
 }
 
@@ -5556,6 +5716,8 @@ function openTrip(id=null) {
   bindMoneyInputs();
 
   $("budgetRows").addEventListener("input",updateTripBudgetTotal);
+
+  refreshBudgetOrderButtons();
 
   $("tripForm").onsubmit=async e=>{
 
