@@ -1759,6 +1759,20 @@ splitPeople:"결제 인원",
 splitAmount:"인원별 결제금액",
 personLabel:"번",
 splitHint:"이번 지출을 나누어 부담할 여행 인원수를 입력하세요.",
+participantNames:"여행 참여자 이름",
+participantNamesHint:"이름을 쉼표 또는 줄바꿈으로 구분하세요.",
+splitParticipants:"이번 지출 분담 인원",
+paidBy:"실제 결제자",
+selectPayer:"결제자 선택",
+selectSplitMembers:"분담할 인원을 한 명 이상 선택하세요.",
+unassignedPayer:"결제자 미지정 지출",
+unassignedPayerShort:"미지정",
+tripSettlement:"개인별 정산 현황",
+shareAmount:"개인 부담액",
+paidAmount:"실제 결제액",
+toReceive:"받을 금액",
+toPay:"보낼 금액",
+settled:"정산 완료",
   memo:"메모",
 
   date:"날짜",
@@ -2030,6 +2044,20 @@ splitPeople:"People Sharing This Expense",
 splitAmount:"Per-person Payment Amount",
 personLabel:"Person",
 splitHint:"Enter the number of travelers sharing this expense.",
+participantNames:"Traveler Names",
+participantNamesHint:"Separate names with commas or line breaks.",
+splitParticipants:"People Sharing This Expense",
+paidBy:"Paid By",
+selectPayer:"Select Payer",
+selectSplitMembers:"Select at least one participant.",
+unassignedPayer:"Expenses without a payer",
+unassignedPayerShort:"Unassigned",
+tripSettlement:"Individual Settlement",
+shareAmount:"Individual Share",
+paidAmount:"Amount Paid",
+toReceive:"To Receive",
+toPay:"To Pay",
+settled:"Settled",
   memo:"Memo",
 
   date:"Date",
@@ -2496,15 +2524,55 @@ splitPeople:Math.max(
   0,
   Math.floor(num(x.splitPeople))
 )
+
+,
+
+splitParticipantIds:Array.isArray(x.splitParticipantIds)
+  ? x.splitParticipantIds.map(String).filter(Boolean)
+  : [],
+
+paidByParticipantId:String(
+  x.paidByParticipantId||""
+)
+
     };
 
   });
 
   data.trips = (raw.trips||[]).map(x=>{
 
-    const tripType=x.tripType||"domestic";
+  const tripType=x.tripType||"domestic";
 
-    let budgetItems;
+  const people=Math.max(
+    1,
+    Math.floor(num(x.people)||1)
+  );
+
+  const sourceParticipants=Array.isArray(x.participants)
+    ? x.participants
+    : [];
+
+  const participants=Array.from(
+    {length:people},
+    (_,index)=>{
+
+      const p=sourceParticipants[index]||{};
+
+      return {
+
+        id:String(p.id||uid()),
+
+        name:String(
+          p.name ||
+          `${index+1}번`
+        )
+
+      };
+
+    }
+  );
+
+  let budgetItems;
 
     if(Array.isArray(x.budgetItems)) {
 
@@ -2544,8 +2612,9 @@ splitPeople:Math.max(
       ),
       country:x.country||"",
       city:x.city||"",
-      people:num(x.people)||1,
-      budgetItems,
+      people,
+participants,
+budgetItems,
       budget:sum(budgetItems,b=>b.amount)
     };
 
@@ -4803,147 +4872,7 @@ function tripBudgetOptions(tripId,selected) {
 
 // 저장된 결제 인원 확인
 
-function getExpenseSplitCount(transaction,trip) {
-
-  const totalPeople=Math.max(
-    1,
-    Math.floor(num(trip?.people)||1)
-  );
-
-  const savedPeople=Math.floor(
-    num(transaction?.splitPeople)
-  );
-
-  if(savedPeople<=0) return 0;
-
-  return Math.min(
-    totalPeople,
-    Math.max(1,savedPeople)
-  );
-
-}
-
-
-// 인원별 금액 계산 및 출력
-
-function splitAmountRowsHTML(amount,people) {
-
-  const total=Math.max(
-    0,
-    Math.round(num(amount))
-  );
-
-  const count=Math.max(
-    1,
-    Math.floor(num(people)||1)
-  );
-
-  const base=Math.floor(total/count);
-
-  const remainder=total%count;
-
-  return Array.from(
-    {length:count},
-    (_,index)=>{
-
-      const personAmount=
-        base+(index<remainder?1:0);
-
-      const personName=
-        state.settings.language==="en"
-          ? `${t("personLabel")} ${index+1}`
-          : `${index+1}${t("personLabel")}`;
-
-      return `
-
-        <div class="budget-line">
-
-          <span>${personName}</span>
-
-          <b>${currency(personAmount)}</b>
-
-        </div>
-
-      `;
-
-    }
-  ).join("");
-
-}
-
-
-// 여행 선택 및 금액 변경 시 자동 계산
-
-function updateTripPaymentSplitPreview() {
-
-  const group=$("tripSplitGroup");
-  const tripSelect=$("txTrip");
-  const typeSelect=$("txType");
-
-  if(!group || !tripSelect || !typeSelect) return;
-
-  const trip=state.trips.find(
-    x=>x.id===tripSelect.value
-  );
-
-  const active=
-    typeSelect.value==="expense" &&
-    !!trip;
-
-  group.style.display=active?"":"none";
-
-  if(!active) return;
-
-  const peopleInput=$("tripSplitPeople");
-  const preview=$("tripSplitPreview");
-
-  if(!peopleInput || !preview) return;
-
-  const tripPeople=Math.max(
-    1,
-    Math.floor(num(trip.people)||1)
-  );
-
-  peopleInput.max=String(tripPeople);
-
-  let count;
-
-  if(peopleInput.value==="") {
-
-    count=tripPeople;
-
-  } else {
-
-    count=Math.min(
-      tripPeople,
-      Math.max(
-        1,
-        Math.floor(num(peopleInput.value)||1)
-      )
-    );
-
-    if(peopleInput.value!==String(count)) {
-      peopleInput.value=String(count);
-    }
-
-  }
-
-  const amount=Math.max(
-    0,
-    Math.round(num($("txAmount")?.value))
-  );
-
-  preview.innerHTML=`
-
-    <div class="trip-split-heading">
-      ${t("splitAmount")}
-    </div>
-
-    ${splitAmountRowsHTML(amount,count)}
-
-  `;
-
-}
+updateTripPaymentSplitPreview
 
 function openTransaction(type="expense",id=null) {
 
@@ -6318,6 +6247,25 @@ function openTrip(id=null) {
   required
   value="${old?.people||1}">
       </div>
+      
+      <div class="form-group">
+
+  <label>${t("participantNames")}</label>
+
+  <textarea
+    name="participantNames"
+    rows="2"
+    placeholder="${t("participantNames")}">${esc(
+      (old?.participants||[])
+        .map(x=>x.name)
+        .join(", ")
+    )}</textarea>
+
+  <div class="sub-text">
+    ${t("participantNamesHint")}
+  </div>
+
+</div>
 
       <div class="section-title">
         ${t("budgetDetail")}
@@ -6469,6 +6417,34 @@ if(budgetItems.some(x=>x.amount<0)) {
 
     const total=sum(budgetItems,b=>b.amount);
 
+// 여행 참여자 정보 생성
+
+const peopleCount=Math.max(
+  1,
+  Math.floor(num(f.get("people"))||1)
+);
+
+const participantNames=String(
+  f.get("participantNames")||""
+)
+.split(/[,\n]/)
+.map(x=>x.trim())
+.filter(Boolean);
+
+const oldParticipants=old?.participants||[];
+
+const participants=Array.from(
+  {length:peopleCount},
+  (_,index)=>({
+
+    id:oldParticipants[index]?.id||uid(),
+
+    name:participantNames[index] ||
+      `${index+1}번`
+
+  })
+);
+
     const data={
 
       ...(old||{}),
@@ -6496,10 +6472,9 @@ destination:type==="domestic"
 
       endDate:f.get("endDate"),
 
-      people:Math.max(
-  1,
-  Math.floor(num(f.get("people"))||1)
-),
+      people:peopleCount,
+
+participants,
 
       budgetItems,
 
