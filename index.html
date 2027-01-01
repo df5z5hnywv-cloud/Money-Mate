@@ -556,6 +556,98 @@ body[data-theme="dark"] .trip-recommendation summary {
   border-bottom:0;
 }
 
+/* =====================================
+   DASHBOARD ANALYTICS - CHAGOK 7.0
+===================================== */
+
+.dashboard-analytics-grid {
+  display:grid;
+  grid-template-columns:
+    minmax(0,1.35fr)
+    minmax(0,1fr);
+  gap:18px;
+}
+
+.analytics-month {
+  padding:12px 0;
+  border-bottom:1px solid var(--border);
+}
+
+.analytics-month:last-child {
+  border-bottom:0;
+}
+
+.analytics-month-label {
+  font-size:12px;
+  font-weight:700;
+  margin-bottom:10px;
+}
+
+.analytics-bar-row {
+  display:grid;
+  grid-template-columns:40px minmax(40px,1fr) auto;
+  gap:8px;
+  align-items:center;
+  margin:8px 0;
+  font-size:11px;
+}
+
+.analytics-track {
+  height:8px;
+  background:var(--bg);
+  border-radius:20px;
+  overflow:hidden;
+}
+
+.analytics-fill {
+  display:block;
+  height:100%;
+  border-radius:20px;
+}
+
+.analytics-fill.income {
+  background:var(--green);
+}
+
+.analytics-fill.expense {
+  background:var(--red);
+}
+
+.analytics-category-row {
+  padding:11px 0;
+  border-bottom:1px solid var(--border);
+}
+
+.analytics-category-head {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  font-size:12px;
+  margin-bottom:8px;
+}
+
+.analytics-category-track {
+  height:7px;
+  background:var(--bg);
+  border-radius:20px;
+  overflow:hidden;
+}
+
+.analytics-category-fill {
+  display:block;
+  height:100%;
+  background:var(--secondary);
+  border-radius:20px;
+}
+
+@media(max-width:700px) {
+
+  .dashboard-analytics-grid {
+    grid-template-columns:1fr;
+  }
+
+}
+
 .budget-item-row {
   display:grid;
   grid-template-columns:
@@ -1569,6 +1661,11 @@ ko:{
   monthIncomeDesc:"이번 달 등록된 수입",
   monthExpenseDesc:"이번 달 등록된 지출",
   monthBalanceDesc:"수입 - 지출",
+cashflowAnalysis:"소비 및 금융 분석",
+sixMonthTrend:"최근 6개월 수입·지출",
+expenseCategoryTop:"이번 달 지출 카테고리 TOP 5",
+analyticsNote:"거래 등록일 기준으로 집계됩니다.",
+noExpenseCategory:"이번 달 지출 내역이 없습니다.",
 
   quickRegister:"빠른 등록",
   recentTransactions:"최근 거래 내역",
@@ -1835,6 +1932,11 @@ en:{
   monthIncomeDesc:"Income recorded this month",
   monthExpenseDesc:"Expenses recorded this month",
   monthBalanceDesc:"Income - Expense",
+cashflowAnalysis:"Financial Analysis",
+sixMonthTrend:"Last 6 Months Income & Expenses",
+expenseCategoryTop:"Top 5 Expense Categories",
+analyticsNote:"Based on transaction registration dates.",
+noExpenseCategory:"No expenses registered this month.",
 
   quickRegister:"Quick Actions",
   recentTransactions:"Recent Transactions",
@@ -2961,6 +3063,8 @@ const upcomingTop=upcoming.slice(0,5);
 
     </div>
 
+    ${renderDashboardAnalytics()}
+
     <div class="section-title">${t("quickRegister")}</div>
 
     <div class="actions">
@@ -3030,6 +3134,220 @@ const upcomingTop=upcoming.slice(0,5);
     `).join("")
     : `<div class="empty">${t("noUpcoming")}</div>`
 }
+
+    </div>
+
+  `;
+
+}
+
+/* =====================================
+   DASHBOARD ANALYTICS
+===================================== */
+
+// 최근 6개월 수입 및 지출
+
+function getDashboardMonthlyData(count=6) {
+
+  const now=new Date();
+
+  const start=new Date(
+    now.getFullYear(),
+    now.getMonth()-(count-1),
+    1
+  );
+
+  return Array.from(
+    {length:count},
+    (_,index)=>{
+
+      const date=new Date(
+        start.getFullYear(),
+        start.getMonth()+index,
+        1
+      );
+
+      const key=
+        `${date.getFullYear()}-${pad(date.getMonth()+1)}`;
+
+      const transactions=state.transactions.filter(
+        x=>registeredDate(x).slice(0,7)===key
+      );
+
+      return {
+
+        key,
+
+        label:date.toLocaleDateString(
+          state.settings.language==="en"
+            ? "en-US"
+            : "ko-KR",
+          {month:"short"}
+        ),
+
+        income:sum(
+          transactions.filter(x=>x.type==="income"),
+          x=>num(x.amount)
+        ),
+
+        expense:sum(
+          transactions.filter(x=>x.type==="expense"),
+          x=>num(x.amount)
+        )
+
+      };
+
+    }
+
+  );
+
+}
+
+
+// 대시보드 분석 화면
+
+function renderDashboardAnalytics() {
+
+  const monthly=getDashboardMonthlyData(6);
+
+  const maxAmount=Math.max(
+    1,
+    ...monthly.map(x=>Math.max(x.income,x.expense))
+  );
+
+  const mk=monthKey();
+
+  const categoryMap=new Map();
+
+  state.transactions
+    .filter(x=>
+      x.type==="expense" &&
+      registeredDate(x).startsWith(mk)
+    )
+    .forEach(x=>{
+
+      const category=x.category||"기타";
+
+      categoryMap.set(
+        category,
+        (categoryMap.get(category)||0)+num(x.amount)
+      );
+
+    });
+
+  const categories=[
+    ...categoryMap.entries()
+  ]
+    .map(([name,amount])=>({name,amount}))
+    .sort((a,b)=>b.amount-a.amount)
+    .slice(0,5);
+
+  const maxCategory=Math.max(
+    1,
+    ...categories.map(x=>x.amount)
+  );
+
+  return `
+
+    <div class="section-title">
+      ${t("cashflowAnalysis")}
+    </div>
+
+    <div class="dashboard-analytics-grid">
+
+      <div class="panel">
+
+        <div class="panel-title">
+          ${t("sixMonthTrend")}
+        </div>
+
+        ${monthly.map(x=>`
+
+          <div class="analytics-month">
+
+            <div class="analytics-month-label">
+              ${esc(x.label)}
+            </div>
+
+            <div class="analytics-bar-row">
+
+              <span>${t("income")}</span>
+
+              <div class="analytics-track">
+
+                <i class="analytics-fill income"
+                  style="width:${x.income/maxAmount*100}%">
+                </i>
+
+              </div>
+
+              <b>${currency(x.income)}</b>
+
+            </div>
+
+            <div class="analytics-bar-row">
+
+              <span>${t("expense")}</span>
+
+              <div class="analytics-track">
+
+                <i class="analytics-fill expense"
+                  style="width:${x.expense/maxAmount*100}%">
+                </i>
+
+              </div>
+
+              <b>${currency(x.expense)}</b>
+
+            </div>
+
+          </div>
+
+        `).join("")}
+
+        <div class="sub-text">
+          ${t("analyticsNote")}
+        </div>
+
+      </div>
+
+
+      <div class="panel">
+
+        <div class="panel-title">
+          ${t("expenseCategoryTop")}
+        </div>
+
+        ${categories.length
+          ? categories.map(x=>`
+
+            <div class="analytics-category-row">
+
+              <div class="analytics-category-head">
+
+                <span>
+                  ${esc(categoryLabel(x.name))}
+                </span>
+
+                <b>${currency(x.amount)}</b>
+
+              </div>
+
+              <div class="analytics-category-track">
+
+                <i class="analytics-category-fill"
+                  style="width:${x.amount/maxCategory*100}%">
+                </i>
+
+              </div>
+
+            </div>
+
+          `).join("")
+          : `<div class="empty">${t("noExpenseCategory")}</div>`
+        }
+
+      </div>
 
     </div>
 
@@ -6437,6 +6755,222 @@ function installmentSchedule(transaction){
 
 }
 
+/* =====================================
+   CARD PAYMENT FORECAST - CHAGOK 7.0
+===================================== */
+
+// 다음 카드 결제 예정 월
+
+function getNextCardPaymentMonth(card) {
+
+  const day=Math.floor(num(card.paymentDay));
+
+  if(day<1 || day>31) return "";
+
+  const now=new Date();
+
+  function makeDueDate(year,monthIndex) {
+
+    const dueDay=Math.min(
+      day,
+      daysInMonth(year,monthIndex)
+    );
+
+    return `${year}-${pad(monthIndex+1)}-${pad(dueDay)}`;
+
+  }
+
+  let dueDate=makeDueDate(
+    now.getFullYear(),
+    now.getMonth()
+  );
+
+  if(dueDate<today()) {
+
+    const next=new Date(
+      now.getFullYear(),
+      now.getMonth()+1,
+      1
+    );
+
+    dueDate=makeDueDate(
+      next.getFullYear(),
+      next.getMonth()
+    );
+
+  }
+
+  return dueDate.slice(0,7);
+
+}
+
+
+// 향후 카드 결제 금액 계산
+
+function getCardPaymentForecast(count=3) {
+
+  const now=new Date();
+
+  const cards=state.assets.filter(
+    x=>x.type==="card"
+  );
+
+  const months=Array.from(
+    {length:count},
+    (_,index)=>{
+
+      const date=new Date(
+        now.getFullYear(),
+        now.getMonth()+index,
+        1
+      );
+
+      const key=
+        `${date.getFullYear()}-${pad(date.getMonth()+1)}`;
+
+      const cardDetails=cards.map(card=>{
+
+        const transactions=state.transactions.filter(
+          tx=>
+            tx.type==="expense" &&
+            tx.assetId===card.id &&
+            num(tx.installments)>1
+        );
+
+        const installmentAmount=sum(
+          transactions,
+          tx=>sum(
+            installmentSchedule(tx).filter(item=>
+              item.date>=today() &&
+              item.date.slice(0,7)===key
+            ),
+            item=>item.amount
+          )
+        );
+
+        const oneTimeAmount=
+          getNextCardPaymentMonth(card)===key
+            ? num(card.lumpSumAmount)
+            : 0;
+
+        return {
+
+          name:card.name,
+
+          installmentAmount,
+
+          oneTimeAmount,
+
+          total:
+            installmentAmount+
+            oneTimeAmount
+
+        };
+
+      }).filter(x=>x.total>0);
+
+      return {
+
+        key,
+
+        label:date.toLocaleDateString(
+          state.settings.language==="en"
+            ? "en-US"
+            : "ko-KR",
+          {year:"numeric",month:"long"}
+        ),
+
+        cards:cardDetails,
+
+        total:sum(cardDetails,x=>x.total)
+
+      };
+
+    }
+
+  );
+
+  return months;
+
+}
+
+
+// 카드 결제 예상 화면
+
+function renderCardPaymentForecast() {
+
+  const cards=state.assets.filter(
+    x=>x.type==="card"
+  );
+
+  if(!cards.length) return "";
+
+  const forecast=getCardPaymentForecast(3);
+
+  return `
+
+    <div class="section-title">
+      ${t("cardForecastTitle")}
+    </div>
+
+    <div class="grid grid-3">
+
+      ${forecast.map(month=>`
+
+        <div class="panel">
+
+          <div class="panel-title">
+            ${esc(month.label)}
+          </div>
+
+          <div class="amount">
+            ${currency(month.total)}
+          </div>
+
+          ${month.cards.length
+            ? month.cards.map(card=>`
+
+              <div class="asset-info">
+
+                <span>
+
+                  ${esc(card.name)}
+
+                  <div class="sub-text">
+
+                    ${t("installmentForecast")}
+                    ${currency(card.installmentAmount)}
+
+                    <br>
+
+                    ${t("oneTimeForecast")}
+                    ${currency(card.oneTimeAmount)}
+
+                  </div>
+
+                </span>
+
+                <b>${currency(card.total)}</b>
+
+              </div>
+
+            `).join("")
+            : `<div class="empty">${t("noCardForecast")}</div>`
+          }
+
+        </div>
+
+      `).join("")}
+
+    </div>
+
+    <div class="sub-text">
+      ${t("cardForecastNote")}
+    </div>
+
+  `;
+
+}
 
 // 은행 잔액 계산
 
