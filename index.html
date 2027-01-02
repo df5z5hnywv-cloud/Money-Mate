@@ -4867,12 +4867,274 @@ function tripBudgetOptions(tripId,selected) {
 }
 
 /* =====================================
-   TRIP EXPENSE SPLIT
+   TRIP EXPENSE SPLIT - CHAGOK 7.0
 ===================================== */
 
-// 저장된 결제 인원 확인
 
-updateTripPaymentSplitPreview
+// 여행 참여자 목록
+
+function tripParticipants(trip) {
+
+  const count=Math.max(
+    1,
+    Math.floor(num(trip?.people)||1)
+  );
+
+  const source=Array.isArray(trip?.participants)
+    ? trip.participants
+    : [];
+
+  return Array.from(
+    {length:count},
+    (_,index)=>{
+
+      const p=source[index]||{};
+
+      return {
+
+        id:String(
+          p.id||`legacy-${trip?.id||"trip"}-${index+1}`
+        ),
+
+        name:String(
+          p.name||`${index+1}번`
+        )
+
+      };
+
+    }
+  );
+
+}
+
+
+// 지출 분담 참여자 확인
+
+function getExpenseSplitParticipants(tx,trip) {
+
+  const participants=tripParticipants(trip);
+
+  const ids=Array.isArray(tx?.splitParticipantIds)
+    ? tx.splitParticipantIds.map(String)
+    : [];
+
+  if(ids.length) {
+
+    const selected=new Set(ids);
+
+    return participants.filter(
+      p=>selected.has(p.id)
+    );
+
+  }
+
+  // 기존 숫자 방식으로 저장된 거래 호환
+
+  const count=Math.min(
+    participants.length,
+    Math.max(0,Math.floor(num(tx?.splitPeople)))
+  );
+
+  return count
+    ? participants.slice(0,count)
+    : [];
+
+}
+
+
+// 금액 균등 분배
+
+function splitAmountEntries(amount,participants) {
+
+  if(!participants.length) return [];
+
+  const total=Math.max(
+    0,
+    Math.round(num(amount))
+  );
+
+  const base=Math.floor(
+    total/participants.length
+  );
+
+  const remainder=total%participants.length;
+
+  return participants.map((person,index)=>({
+
+    participant:person,
+
+    amount:base+(index<remainder?1:0)
+
+  }));
+
+}
+
+
+// 인원별 금액 표시
+
+function splitAmountRowsHTML(amount,participants) {
+
+  const rows=splitAmountEntries(
+    amount,
+    participants
+  );
+
+  if(!rows.length) {
+
+    return `<div class="sub-text">
+      ${t("selectSplitMembers")}
+    </div>`;
+
+  }
+
+  return rows.map(x=>`
+
+    <div class="budget-line">
+
+      <span>${esc(x.participant.name)}</span>
+
+      <b>${currency(x.amount)}</b>
+
+    </div>
+
+  `).join("");
+
+}
+
+
+// 지출 분담 및 실제 결제자 설정
+
+function renderTripSplitControls(trip,transaction={}) {
+
+  const group=$("tripSplitGroup");
+  const list=$("tripSplitParticipants");
+  const payer=$("tripPaidBy");
+
+  if(!group || !list || !payer || !trip) return;
+
+  const participants=tripParticipants(trip);
+
+  let selected=getExpenseSplitParticipants(
+    transaction,
+    trip
+  );
+
+  // 신규 지출은 전체 인원을 기본 선택
+
+  if(!transaction?.id) {
+    selected=participants;
+  }
+
+  const selectedIds=new Set(
+    selected.map(x=>x.id)
+  );
+
+  list.innerHTML=participants.map(p=>`
+
+    <label class="trip-person-option">
+
+      <input
+        type="checkbox"
+        name="splitParticipantIds"
+        value="${esc(p.id)}"
+        ${selectedIds.has(p.id)?"checked":""}>
+
+      <span>${esc(p.name)}</span>
+
+    </label>
+
+  `).join("");
+
+  payer.innerHTML=`
+
+    <option value="">
+      ${t("selectPayer")}
+    </option>
+
+    ${participants.map(p=>`
+
+      <option value="${esc(p.id)}">
+        ${esc(p.name)}
+      </option>
+
+    `).join("")}
+
+  `;
+
+  const payerId=
+    transaction?.paidByParticipantId ||
+    (!transaction?.id ? selected[0]?.id : "");
+
+  if(
+    participants.some(p=>p.id===payerId)
+  ) {
+
+    payer.value=payerId;
+
+  }
+
+  group.dataset.tripId=trip.id;
+
+  group.style.display="";
+
+}
+
+
+// 인원별 결제금액 미리보기
+
+function updateTripPaymentSplitPreview() {
+
+  const group=$("tripSplitGroup");
+  const tripSelect=$("txTrip");
+  const typeSelect=$("txType");
+
+  if(!group || !tripSelect || !typeSelect) return;
+
+  const trip=state.trips.find(
+    x=>x.id===tripSelect.value
+  );
+
+  const active=
+    typeSelect.value==="expense" &&
+    !!trip;
+
+  group.style.display=active?"":"none";
+
+  if(!active) return;
+
+  if(group.dataset.tripId!==trip.id) {
+
+    renderTripSplitControls(trip,{});
+
+  }
+
+  const participants=tripParticipants(trip);
+
+  const checkedIds=new Set(
+    [...document.querySelectorAll(
+      '#tripSplitParticipants input:checked'
+    )].map(x=>x.value)
+  );
+
+  const selected=participants.filter(
+    p=>checkedIds.has(p.id)
+  );
+
+  const amount=num($("txAmount")?.value);
+
+  $("tripSplitPreview").innerHTML=`
+
+    <div class="trip-split-heading">
+      ${t("splitAmount")}
+    </div>
+
+    ${splitAmountRowsHTML(amount,selected)}
+
+  `;
+
+}
+
+// 저장된 결제 인원 확인
 
 function openTransaction(type="expense",id=null) {
 
